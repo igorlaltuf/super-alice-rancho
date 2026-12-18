@@ -8,7 +8,7 @@ Jogo 3D em português para uma ou duas crianças explorarem o rancho, cuidarem d
 
 Toque em **Mapa → Trem**, aperte **J** ou escolha uma estação no cenário. Em dupla, escolha se os dois vão embarcar ou se só a criança selecionada vai passear. A câmera do passeio é compartilhada.
 
-O trem passa pelo Rancho, Savana, Lago, Base dos Heróis, Vale da Lua, Neve, Cidade, Praia e Ilha Coral. Para completar a volta, basta esperar. O botão amarelo, **E** ou **A** no controle pede a próxima parada. Com o trem parado, o mesmo botão desembarca. **Voltar** ou **Esc** deixa a criança na última estação.
+Os trilhos elevados ficam em terra firme e passam pelo Rancho, Savana, Lago, Base dos Heróis, Vale da Lua, Neve, Cidade, Praia e Campo de Flores. Para visitar as ilhas, use o barco ou uma montaria voadora. Para completar a volta, basta esperar. O botão amarelo, **E** ou **A** no controle pede a próxima parada. Com o trem parado, o mesmo botão desembarca. **Voltar** ou **Esc** deixa a criança na última estação.
 
 ## Trilhas e brincadeiras
 

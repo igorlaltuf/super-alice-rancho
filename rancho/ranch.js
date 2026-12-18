@@ -3774,6 +3774,7 @@ function updateGameSites(){
 $('play').onclick=games.menu
 $('mapGames').onclick=()=>{$('mapDialog').close();games.menu()}
 const train=railway({T,$,world,group,box,cyl,ball,ring,bake,badge,wall,girl,addOutfits,wear,
+ canBuild:p=>!walls.some(b=>insideWall(p,b)),
  whistle(){
   if(!ac||!music)return
   for(const hz of [523,659,784])for(const [delay,duration] of [[0,.22],[.31,.56]]){
