@@ -3719,13 +3719,14 @@ function friendsMenu(){
   card(portrait(i),name,()=>friendPage(i),companion===i?'Com você':places[region(v.x,v.z)])
  })
 }
+const followGap=3.1,personalSpace=2.75
 function friendPage(i,j=0){
  if(i===data.girl||i===partnerId||action)return
  keys={}
  beginBook(girls[i],companion===i?'Adoro passear com você!':'Oi, '+girls[j?partnerId:data.girl]+'! Vamos passear?',girlLine('talk',i))
  card(portrait(i),companion===i?'Até logo!':'Venha comigo!',launch(()=>{
   companion=companion===i?-1:i
-  if(companion===i)walkers[i].pos.copy(player.position).add(point(-1.4,1))
+  if(companion===i)walkers[i].pos.copy(player.position).addScaledVector(point(-.8,.6),followGap)
   if(companion===i)speak(girlLine('follow',i))
   else speak(girlLine('bye',i))
  }),'',true)
@@ -3779,9 +3780,15 @@ function friendsFrame(dt){
   else if(!follow&&state.rest>0){
    state.rest-=dt
    turn(m.root,.18,dt)
-  }else if(dist>(follow&&next===target?2.16:.09)){
+  }else if(follow&&next===target&&dist<personalSpace-.001){
+   // Give a little space on turns without constantly correcting small changes.
+   step=Math.sin(time*8+i)
+   v.addScaledVector(dir.normalize(),-Math.min(dt*3,personalSpace-dist))
+   turn(m.root,Math.atan2(dir.x,dir.z),dt)
+  }else if(dist>(follow&&next===target?followGap+.001:.09)){
    step=Math.sin(time*(follow?13:6)+i)
-   v.addScaledVector(dir.normalize(),Math.min(dt*speed,dist))
+   const remaining=follow&&next===target?dist-followGap:dist
+   v.addScaledVector(dir.normalize(),Math.min(dt*speed,remaining))
    turn(m.root,Math.atan2(dir.x,dir.z),dt)
   }else if(!follow){
    state.target=(state.target+1)%paths[i].length
