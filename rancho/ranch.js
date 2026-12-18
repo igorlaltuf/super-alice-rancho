@@ -641,6 +641,7 @@ function girl(i){
 const models=girls.map((_,i)=>girl(i))
 const horse=8
 const species=['Unicórnio','Pégaso','Dinossauro','Dragão','Raposa lunar','Coelho alado','Unicórnio alado','Dragão do mar','Cavalo'],names=['Estrela','Nuvem','Pipoca','Faísca','Lua','Algodão','Amora','Trovão','Canela']
+const secondTags=new Map()
 function pet(id,x,z,golden=false){
  const i=id===6||id===horse?0:id===7?3:id
  const root=group(world,x,0,z),body=group(root),head=group(body,0,1.48,.56),wings=[],feet=[]
@@ -711,7 +712,7 @@ function pet(id,x,z,golden=false){
  bake(crown)
  const tag=document.createElement('div')
  tag.className='tag';$('tags').append(tag)
- tag.onclick=()=>tag.second?secondPet(id):visit(id)
+ tag.onclick=e=>e.currentTarget.second?secondPet(id):visit(id)
  root.rotation.y=x<0?.68:-.5
  return {root,head,feet,wings,body,tag,crown,i:id,x,z}
 }
@@ -2540,7 +2541,7 @@ const staff=Object.entries(campus.staff).map(([id,root])=>{
  const tag=document.createElement('button')
  tag.className='tag';tag.textContent=cast[id][0]
  const person={id,root,tag,turn:0}
- tag.onclick=()=>talkTeacher(person,tag.second?1:0)
+ tag.onclick=e=>talkTeacher(person,e.currentTarget.second?1:0)
  $('tags').append(tag)
  return person
 })
@@ -2657,6 +2658,8 @@ function refresh(){
   }
   p.crown.visible=data.care[p.i]===7
   p.tag.innerHTML=(young(p.i)?'🐾 ':'')+names[p.i]+(wild(p.i)?' • Convidar':icon('heart')+progress(data.care[p.i]))
+  const twin=secondTags.get(p.tag)
+  if(twin)twin.innerHTML=p.tag.innerHTML
  }
 }
 refresh()
@@ -3087,6 +3090,7 @@ function showArrivals(){
  }
 }
 function layoutViews(){
+ if(!split)for(const tag of secondTags.values())tag.hidden=true
  stacked=innerHeight>innerWidth
  const halfW=split&&!stacked?Math.floor(innerWidth/2):innerWidth
  const halfH=split&&stacked?Math.floor(innerHeight/2):innerHeight
@@ -3154,7 +3158,8 @@ function camera(dt){
   const text='J2 • '+places[region(buddy.x,buddy.z)]
   if($('secondPlace').textContent!==text)$('secondPlace').textContent=text
  }
- mapLabels(near)
+ mapLabels(near,0)
+ if(split)mapLabels(near,1)
 }
 // Update the frustum and the shadow caster for each view of the same world.
 function drawView({cam,focus,sun:light}){
@@ -3198,24 +3203,45 @@ function screenPoint(v,j=paneFor(v)){
  v.project(pane.cam)
  return {x:pane.x+(1+v.x)*pane.width/2,y:pane.y+(1-v.y)*pane.height/2,pane,j}
 }
-function mapLabels(near){
- const rects=[]
- function place(tag,obj,height,margin,hidden=false,halfWidth=54){
-  const v=obj.position.clone();v.y=height
-  let {x,y,pane,j}=screenPoint(v)
+// Each camera owns its labels. Moving across the midpoint between two players
+// must not move a clickable target from one half of the screen to the other.
+function viewTag(original,j){
+ if(!j)return original
+ let tag=secondTags.get(original)
+ if(!tag){
+  tag=original.cloneNode(true)
+  tag.second=true
+  tag.onclick=original.onclick
+  original.parentElement.append(tag)
+  secondTags.set(original,tag)
+ }
+ return tag
+}
+function positionTag(tag,x,y){
+ if(tag.hidden)tag.hidden=false
+ tag.style.left=Math.round(x)+'px'
+ tag.style.top=Math.round(y)+'px'
+}
+const signAreas=[[],[]]
+function mapLabels(near,j){
+ const rects=signAreas[j]
+ rects.length=0
+ function place(original,obj,height,margin,hidden=false,halfWidth=54){
+  const tag=viewTag(original,j)
+  const v=obj.position.clone();v.y+=height
+  const {x,y,pane}=screenPoint(v,j)
   const top=pane.y+(pane.y?56:94)
-  tag.hidden=hidden||near&&!j||x<pane.x+margin||x>pane.right-margin||y<top||y>pane.bottom-(pane.bottom===innerHeight?91:12)
-  if(tag.hidden)return
-  tag.second=!!j
-  if(y<405&&innerWidth<=740&&!pane.x)x=Math.max(x,halfWidth+53)
-  if(split&&y<387&&!pane.y){
-   if(!pane.x)x=Math.max(x,innerWidth<=740?107:164)
-   if(pane.right===innerWidth)x=Math.min(x,pane.right-(innerWidth<=740?109:172))
+  if(hidden||near&&!j||x<pane.x+margin||x>pane.right-margin||y<top||y>pane.bottom-(pane.bottom===innerHeight?91:12)){
+   tag.hidden=true;return
   }
-  while(rects.some(r=>Math.abs(x-r.x)<halfWidth+r.halfWidth&&Math.abs(y-r.y)<36))y-=37
-  if(y<top-24){tag.hidden=true;return}
-  rects.push({x,y,halfWidth})
-  tag.style.left=x+'px';tag.style.top=y+'px'
+  // Leave a small gap before dropping back down to prevent repeated swaps.
+  const gap=tag.lifted?6:0
+  let bottom=y
+  while(rects.some(r=>Math.abs(x-r.x)<halfWidth+r.halfWidth+gap&&Math.abs(bottom-r.y)<36+gap))bottom-=43
+  tag.lifted=bottom<y
+  if(bottom<top-24){tag.hidden=true;return}
+  rects.push({x,y:bottom,halfWidth})
+  positionTag(tag,x,bottom)
  }
  for(const {tag,root} of train.stations)place(tag,root,2.75,46,!!action)
  place(shopTag,millinery,2.28,54)
@@ -3223,7 +3249,7 @@ function mapLabels(near){
   const width=(innerWidth<=740?12:16)+tag.textContent.length*(innerWidth<=740?3.3:4.1)
   place(tag,root,id==='carol'?3.36:3.05,width,false,width)
  }
- for(const p of pets)place(p.tag,p.root,2.86,42,!p.root.visible||p.i===mountId||p.i===p2Mount||selected===p.i)
+ for(const p of pets)place(p.tag,p.root,2.86*p.root.scale.y,42,!p.root.visible||p.i===mountId||p.i===p2Mount||selected===p.i)
 }
 function turn(o,angle,d){
  o.rotation.y+=Math.atan2(Math.sin(angle-o.rotation.y),Math.cos(angle-o.rotation.y))*(1-Math.exp(-11*d))
@@ -4382,47 +4408,40 @@ const childLabels=girls.map(name=>{
  $('labels').append(tag)
  return tag
 })
+const nameAnchor=new T.Vector3()
 function playerLabels(){
- const compact=innerWidth<=740,used=[],visible=[]
- // Tags use their bottom centre as the anchor. Reuse projected positions
- // instead of measuring DOM boxes every frame.
- for(const tag of [...staff.map(p=>p.tag),shopTag,...pets.map(p=>p.tag),...gameSites.map(g=>g.tag),...train.stations.map(s=>s.tag)]){
-  if(!tag.hidden)used.push({x:parseFloat(tag.style.left),y:parseFloat(tag.style.top),w:72,h:36})
- }
- for(const [i,m] of models.entries()){
-  const tag=childLabels[i],role=i===data.girl?1:i===partnerId?2:0
-  tag.hidden=!m.root.visible||(!m.seat.visible&&!(role&&trails.transformed(role-1)))||(!duo&&role===1)||selected>=0&&!duo
-  if(tag.hidden)continue
-  const name=(role?'J'+role+' · ':'')+girls[i]
-  if(tag.textContent!==name)tag.textContent=name
-  if(tag.dataset.role!==String(role))tag.dataset.role=role
-  const v=m.root.position.clone()
-  v.y+=m.seat.position.y+m.seat.scale.y*(seated(i)?1.7:2.53)+Math.max(0,m.body.position.y)
-  let {x,y,pane}=screenPoint(v)
-  const w=11+name.length*(compact?3.1:3.7),h=compact?23:26
-  if(x<pane.x||x>pane.right||y<pane.y||y>pane.bottom-(pane.bottom===innerHeight?58:10)){tag.hidden=true;continue}
-  visible.push({tag,x,y,w,h,pane})
- }
- // Reserve the closest spots for children in the foreground.
- visible.sort((a,b)=>b.y-a.y)
- for(let {tag,x,y,w,h,pane} of visible){
-  const side=compact?60:138
-  if(y<400&&innerWidth>2*(w+side))x=T.MathUtils.clamp(x,w+side,innerWidth-w-side)
-  else x=T.MathUtils.clamp(x,w,innerWidth-w)
-  x=T.MathUtils.clamp(x,pane.x+w,pane.right-w)
-  const top=pane.y+(pane.y?55:compact?80:96)
-  y=Math.max(top,y)
-  const anchor=x
-  for(let n=0;n<=used.length;n++){
-   const overlap=used.find(r=>Math.abs(x-r.x)<w+r.w&&y>r.y-r.h&&y-h<r.y)
-   if(!overlap)break
-   const edge=overlap.x+(x<overlap.x?-1:1)*(w+overlap.w+1)
-   if(Math.abs(edge-anchor)<20&&edge>pane.x+w&&edge<pane.right-w)x=edge
-   else if(overlap.y-overlap.h>=top)y=overlap.y-overlap.h
-   else x=T.MathUtils.clamp(edge,pane.x+w,pane.right-w)
+ const compact=innerWidth<=740,h=compact?21:24
+ const ids=party()
+ for(let i=0;i<models.length;i++)if(i!==data.girl&&i!==partnerId)ids.push(i)
+ for(let j=0;j<=(split?1:0);j++){
+  const used=[]
+  // Give the controlled children first choice, then use a stable order when
+  // two walkers cross. Never push a name sideways away from its owner.
+  for(const i of ids){
+   const m=models[i],tag=viewTag(childLabels[i],j)
+   const role=i===data.girl?1:i===partnerId?2:0
+   if(!m.root.visible||(!m.seat.visible&&!(role&&trails.transformed(role-1)))||(!duo&&role===1)||selected>=0&&!duo){
+    tag.hidden=true;continue
+   }
+   const name=(role?'J'+role+' · ':'')+girls[i]
+   const w=10+name.length*(compact?3.1:3.7)
+   m.head.getWorldPosition(nameAnchor)
+   nameAnchor.y+=1.02*m.seat.scale.y
+   const {x,y,pane}=screenPoint(nameAnchor,j)
+   const top=pane.y+(pane.y?30:compact?60:80)
+   if(x<pane.x+w||x>pane.right-w||y<top||y>pane.bottom-8){
+    tag.hidden=true;continue
+   }
+   const gap=tag.lifted?6:0
+   const overlap=used.some(r=>Math.abs(r.x-x)<r.w+w+gap&&Math.abs(r.y-y)<h+gap)
+   const sign=signAreas[j].some(r=>Math.abs(r.x-x)<r.halfWidth+w+gap&&y>r.y-32-gap&&y-h<r.y+gap)
+   tag.lifted=(overlap||sign)&&y-h-2>=top
+   const bottom=tag.lifted?y-h-2:y
+   if(tag.textContent!==name)tag.textContent=name
+   if(tag.dataset.role!==String(role))tag.dataset.role=role
+   positionTag(tag,x,bottom)
+   used.push({x,y:bottom,w})
   }
-  used.push({x,y,w,h})
-  tag.style.left=Math.round(x)+'px';tag.style.top=Math.round(y)+'px'
  }
 }
 showTeam()
@@ -4640,7 +4659,7 @@ const gameSites=[
  const tag=document.createElement('button')
  tag.className='tag gameTag';tag.hidden=true;tag.dataset.game=i
  tag.textContent=icon+' '+label;tag.ariaLabel='Brincar de '+name
- tag.onclick=()=>visitGame(i,tag.second?1:0)
+ tag.onclick=e=>visitGame(i,e.currentTarget.second?1:0)
  $('tags').append(tag)
  cyl(root,0x8e51bd,0,.065,2.1,1.16,.13)
  cyl(root,0xffcf52,0,.14,2.1,1,.04)
@@ -5157,17 +5176,21 @@ function updateGameSites(){
    startSite(i,arrived?0:1)
    return
   }
-  const v=root.position.clone()
-  v.y=i===4||i===7?4.4:3.1
-  const {x,y,pane,j}=screenPoint(v)
-  const ready=j?secondClose:close
-  tag.second=!!j
-  tag.hidden=games.has(j,i)||action||selected>=0&&!j||(!ready&&(x<pane.x+58||x>pane.right-58||y<pane.y+85||y>pane.bottom-75))
-  if(tag.hidden)continue
-  tag.classList.toggle('ready',ready)
-  const inset=Math.min(pane.width/2,innerWidth<740?113:142)
-  tag.style.left=T.MathUtils.clamp(x,pane.x+inset,pane.right-inset)+'px'
-  tag.style.top=T.MathUtils.clamp(y,pane.y+(pane.y?58:108),pane.bottom-72)+'px'
+  for(let j=0;j<=(split?1:0);j++){
+   const button=viewTag(tag,j),ready=j?secondClose:close
+   const v=root.position.clone()
+   v.y=i===4||i===7?4.4:3.1
+   const {x,y,pane}=screenPoint(v,j)
+   if(games.has(j,i)||action||selected>=0&&!j||(!ready&&(x<pane.x+58||x>pane.right-58||y<pane.y+85||y>pane.bottom-75))){
+    button.hidden=true;continue
+   }
+   button.classList.toggle('ready',ready)
+   const inset=Math.min(pane.width/2,innerWidth<740?113:142)
+   const left=T.MathUtils.clamp(x,pane.x+inset,pane.right-inset)
+   const bottom=T.MathUtils.clamp(y,pane.y+(pane.y?58:108),pane.bottom-72)
+   positionTag(button,left,bottom)
+   signAreas[j].push({x:left,y:bottom,halfWidth:72})
+  }
  }
 }
 

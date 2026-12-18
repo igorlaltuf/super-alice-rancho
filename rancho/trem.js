@@ -36,7 +36,7 @@ export function railway({T,$,world,group,box,cyl,ball,ring,bake,badge,wall,girl,
   const tag=document.createElement('button')
   tag.className='tag gameTag';tag.textContent='🚂 Trem';tag.hidden=true
   const station={root,name,icon,tag,d:lengths[i*80]}
-  tag.onclick=()=>ticket(tag.second?1:0,station)
+  tag.onclick=e=>ticket(e.currentTarget.second?1:0,station)
   $('tags').append(tag);stations.push(station)
  }
  // Lay sleepers flush with the ground.
