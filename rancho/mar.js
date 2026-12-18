@@ -107,6 +107,44 @@ export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data
  }
  ball(rigging,teal,.68,1.99,.173,.126,.126,.043)
  bake(canoe)
+ // Deep water between the two islands keeps the entire push away from shore.
+ const kraken=group(world,17,0,33),mantle=group(kraken),arms=[]
+ const violet=0x7844ba,lilac=0xbd83f5
+ ball(mantle,violet,0,1,0,1.45,1.63,1.34)
+ for(const s of sides){
+  ball(mantle,cream,s*.52,1.26,1.15,.38,.47,.24)
+  ball(mantle,navy,s*.47,1.22,1.33,.23,.33,.13)
+  ball(mantle,cream,s*.43,1.34,1.44,.084)
+  ball(mantle,pink,s*.94,.87,1.01,.22,.106,.097)
+  ball(mantle,lilac,s*.44,2.31,.52,.19,.14,.15)
+ }
+ for(let k=-5;k<=5;k++)ball(mantle,navy,k*.062,.75+.006*k*k,1.3,.053)
+ bake(mantle)
+ for(let k=0;k<8;k++){
+  const pivot=group(kraken)
+  pivot.rotation.y=k*pi/4
+  const arm=group(pivot,0,.13,.77)
+  for(let n=0;n<=12;n++){
+   const y=.045*Math.max(n-6,0)**2,z=2.22*Math.sin(n*.154),r=.42-.023*n
+   ball(arm,n>8?lilac:violet,0,y,z,r)
+   if(n%2===0)ball(arm,pink,0,y+r*.76,z-r*.5,r*.56)
+  }
+  bake(arm);arms.push(arm)
+ }
+ function push(craft,j,m,t,dt){
+  const p=m.root.position,d=dist(p,kraken.position)
+  if(d<4.6&&t>craft.next){
+   stop(j)
+   craft.angle=Math.atan2(p.x-17,p.z-33)
+   craft.next=t+2.1;craft.force=12
+   say('🐙 O kraken deu um empurrão!');chime(233);chime(349,.13)
+  }
+  if(craft.force>.1){
+   const decay=Math.exp(-3.2*dt),step=craft.force*(1-decay)/3.2
+   p.x+=step*Math.sin(craft.angle);p.z+=step*Math.cos(craft.angle)
+   craft.force*=decay
+  }
+ }
  const fleet=[
   {root:boat,x:29,z:40,yaw:pi,label:'🏴‍☠️ Embarcar',height:.8},
   {root:canoe,x:25.7,z:26.3,yaw:.54,label:'⛵ Navegar',height:.65}
@@ -114,7 +152,7 @@ export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data
  const vessel=j=>fleet.find(c=>c.captain===j)
  function dock(){
   for(const c of fleet){
-   c.captain=-1;c.root.visible=true
+   c.next=-1;c.force=0;c.captain=-1;c.root.visible=true
    c.root.position.set(c.x,0,c.z);c.root.rotation.y=c.yaw
   }
  }
@@ -128,7 +166,7 @@ export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data
  }
  function release(j){
   const craft=vessel(j)
-  if(craft)craft.captain=-1
+  if(craft){craft.captain=-1;craft.force=0}
  }
  function swim(m,id,wet,t,moving,reward=true){
   if(!wet&&!rigs.has(m))return
@@ -200,21 +238,25 @@ export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data
   }
   if(swimming&&data.marinaDone)return [data.plainSwim?.[id]?(shorts(id)?'🏄 Surfar':'🧜‍♀️ Cauda'):'🌊 Nadar',()=>talk(j)]
  }
- function frame(t){
+ function frame(t,dt){
+  mantle.position.y=.13*Math.sin(t*2)
+  const wave=fleet.some(c=>c.force>3)
+  arms.forEach((a,k)=>a.rotation.x=.17*Math.sin(3*t+k*2)-(wave?.55:0))
   marina.position.y=.4+.09*Math.sin(t*2);fin.rotation.x=.25*Math.sin(t*4)
   const visitors=players()
   visitors.forEach(({m,id,swimming,moving},j)=>{
    if(!swimming)release(j)
    const craft=vessel(j)
    if(craft){
+    push(craft,j,m,t,dt)
     craft.root.position.copy(m.root.position);craft.root.rotation.y=m.root.rotation.y
     m.seat.position.set(0,craft.height+.05*Math.sin(t*3),.18)
     m.seat.rotation.set(.06,0,0)
    }
    swim(m,id,swimming&&!craft,t,moving)
   })
-  for(const {root} of fleet){
-   root.position.y=.061*Math.sin(t*3);root.rotation.z=.025*Math.sin(t*2)
+  for(const {root,force} of fleet){
+   root.position.y=.061*Math.sin(t*3);root.rotation.z=.025*Math.sin(t*2)+force*.018*Math.sin(t*10)
   }
   dolphins.forEach(({g,tail,pearl,x,z},i)=>{
    const a=t*.83+i*2,k=t*2.6+2*i
@@ -232,5 +274,5 @@ export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data
   })
  }
  reset()
- return {frame,reset,prompt,release,swim,marina,dolphins,canoe,aboard:j=>!!vessel(j)}
+ return {frame,reset,prompt,release,swim,kraken,marina,dolphins,canoe,aboard:j=>!!vessel(j)}
 }

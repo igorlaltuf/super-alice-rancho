@@ -47,11 +47,14 @@ Em **Aventuras → Animais e ovos**, escolha um amigo e siga a seta. Convide os 
 
 ## Itens de interação
 
-Toque no baú rosa e verde do rancho ou chegue perto dele e use **E** (J1), **F** (J2) ou **A** no controle. O baú guarda a boneca Larinha, o novo ursinho, o urso de laço, o macaquinho, a espada de balão e o carrinho. **Guardar brinquedo** libera as mãos.
+Toque no baú rosa e verde do rancho ou chegue perto dele e use **E** (J1), **F** (J2) ou **A** no controle. O baú guarda a boneca Larinha, o novo ursinho, o urso de laço, o macaquinho, a espada de balão e o carrinho. Os cinco enfeites ficam na mão esquerda. **Guardar brinquedo** libera essa mão.
 
-O botão **🎒 Itens** abre a categoria de interação. Para alternar os itens de mão, use **Q** para J1, **Z** para J2 ou **R3** no controle. Os quatro itens são o ursinho, a vara de pesca, outro brinquedo do baú e a guitarra. A Larinha ocupa o espaço do brinquedo até você escolher outro.
+Em **🎒 Itens**, escolha uma ferramenta para a mão direita. Troque com **Q** (J1), **Z** (J2) ou **R3**. Use o botão roxo na tela, **1** (J1), **2** (J2) ou **RT/R2** no controle. Sem ferramenta, o gatilho continua soltando pum.
 
-Em **Mapa → 🎸 Guitarra**, siga a seta até a estrela perto da Vila da Música. Pegue a guitarra para liberar o instrumento para os dois jogadores. Cada toque em **🎸 Tocar** toca a próxima nota de “Brilha, Brilha”. No lago, a pescaria equipa a vara automaticamente. Lance a linha e puxe quando a boia brilhar.
+- **Espada de balão** — chegue perto de outra criança e toque em **Duelo**. O primeiro toque vale um ponto. A outra criança pega uma espada emprestada. J2 pode revidar pelo próprio botão. Vence quem acertar três vezes. Afaste-se para encerrar.
+- **Vara de pesca** — use a vara para encontrar o lago. Na margem, lance a linha e puxe quando a boia brilhar.
+- **Guitarra** — siga **Mapa → 🎸 Guitarra** até a estrela perto da Vila da Música. Depois de pegar a guitarra, toque em **Tocar** para fazer um show de metal de oito segundos. Quem estiver perto acompanha a batida.
+- **Varinha mágica** — encontre a varinha no Bosque das Fadas e use **Magia** para fazer as flores aparecerem.
 
 ## Transportes
 
@@ -77,6 +80,8 @@ Escolha **Marina** no mapa, fale com a sereia e nade até as três pérolas pert
 Escolha **Transportes → Canoa à vela** e siga a seta até a Praia das Conchas. Chegue perto da canoa e toque em **Navegar**. Use os controles de movimento para velejar. Toque em **Descer** para nadar. Em dupla, cada jogador pode pilotar uma embarcação ao mesmo tempo.
 
 Perto do píer da Ilha Pirata, toque em **Embarcar** e use os controles de movimento. **Descer** volta à água. Encontre as três chaves e abra o baú da ilha para ganhar o chapéu com tapa-olho e papagaio. O conjunto também fica disponível na chapelaria.
+
+O kraken roxo fica no mar a oeste da canoa, entre a ilha central e a Ilha Pirata. Ele empurra as duas embarcações com os tentáculos e deixa os nadadores passarem.
 
 ## Trenzinho do Vale
 

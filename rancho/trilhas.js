@@ -1,6 +1,6 @@
 
 export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,pet,models,girls,
- data,save,beginBook,card,launch,speak,toot,say,chime,party,now,ready,stop,goTo,castIce,seated,nearbyFriends,shorts}){
+ data,save,beginBook,card,launch,speak,toot,say,chime,party,now,ready,stop,goTo,castIce,equipWand,seated,nearbyFriends,shorts}){
  const wood=0xa96538,cream=0xffebbd,rose=0xf05b8f,gold=0xffd54a,mint=0x2ebcae,ink=0x443356
  const pi=Math.PI,sides=[-1,1],colors=[rose,mint,0xa56fde,gold]
  const kid=j=>models[party()[j]],where=j=>kid(j).root.position
@@ -119,13 +119,6 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
   for(const s of sides)ball(magic,0x68be55,s*.39,.87,0,.54,.14,.28).rotation.z=s*.48
   bake(rock);bake(magic);stones.push({rock,magic})
  }
- const wand=group(world)
- cyl(wand,0x92469f,0,.56,0,.066,1.23)
- for(let i=0;i<5;i++){
-  const a=group(wand,0,1.28,0);a.rotation.z=i*2*pi/5
-  cyl(a,gold,0,.18,0,.22,.45,.013)
- }
- bake(wand);wand.visible=false
  function spell(j){
   data.hasWand=true
   const v=where(j),near=stones.findIndex(a=>a.rock.position.distanceTo(v)<6)
@@ -138,8 +131,8 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
    bake(bloom);effects.push({g:bloom,until:now()+8})
   }else if(data.blooms.includes(near))data.blooms=data.blooms.filter(id=>id!==near)
   else data.blooms.push(near)
-  say(near<0?'🌼 Uma flor mágica!':'🪄 Flores mágicas • '+data.blooms.length+' / '+stones.length+' • Use em Interações')
-  wand.visible=true;wand.userData={j,end:now()+1}
+  say(near<0?'🌼 Uma flor mágica!':'🪄 Flores mágicas • '+data.blooms.length+' / '+stones.length)
+  equipWand(j)
   chime(740);chime(1108,.18);save()
  }
  const effects=[]
@@ -286,7 +279,7 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
   if(n===15){speak('kick');goTo(64,-28,false,j)}
  }
  function reset(){
-  decorate();wand.visible=false
+  decorate()
   for(const m of models)m.seat.visible=true
   for(const pool of [pals,forms])for(const a of pool.values())a.root.visible=false
   for(const f of [...faces,...hearts])f.visible=false
@@ -321,15 +314,10 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
     a.feet.forEach((leg,k)=>leg.rotation.x=d>1.47?.41*Math.sin(time*11+k*pi):0)
    }
   })
-  if(wand.visible){
-   const {j,end}=wand.userData
-   wand.visible=time<end
-   if(wand.visible){wand.position.copy(where(j));wand.position.y=.8;wand.rotation.z=-.8+.62*Math.sin(11*time)}
-  }
   stones.forEach(({rock,magic},i)=>{magic.visible=!!data.blooms?.includes(i);rock.visible=!magic.visible})
   for(let i=effects.length-1;i>=0;i--)if(effects[i].until<time)removeBloom(i)
   soccer(dt,time)
  }
  reset()
- return {frame,reset,choices,play,prop,jump,jumpHeight,transformed:j=>activeForms[j]>=0}
+ return {frame,reset,choices,play,spell,prop,jump,jumpHeight,transformed:j=>activeForms[j]>=0}
 }

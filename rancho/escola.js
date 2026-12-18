@@ -131,7 +131,8 @@ export function school({T,world,group,box,cyl,ball,ring,rod,flower,face,bake,wal
   }
   if(tall){outfit.scale.set(.85,1.24,.86);head.position.y+=.37}
   if(elder)g.scale.setScalar(.96)
-  bake(g);return g
+  g.remove(head);bake(head);bake(g);g.add(head);g.head=head
+  return g
  }
  const bela=makeBela(29.95,1.65)
  bela.rotation.y=.22

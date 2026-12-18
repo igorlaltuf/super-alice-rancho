@@ -481,6 +481,8 @@ body:is(.starting,.inside,.playing) .localUI,body:has(.localAction:not([hidden])
 .localAction{display:flex;gap:4px;align-items:center;width:max-content;max-width:46vw}
 .localAction button{background:#fff8dc;border:3px solid white;padding:6px 10px;font-size:clamp(13px,1.7vw,18px);line-height:1.13}
 .localAction button:first-child{background:#32567c;color:white}
+.localAction button.toolAction{background:#8b3876;color:white}
+.localAction{justify-content:center;flex-wrap:wrap}
 .localArrow{pointer-events:none;color:#ffcf30;font:900 46px/1 sans-serif;-webkit-text-stroke:2px #633071;filter:drop-shadow(0 2px 1px white)}
 #routes button[aria-pressed=true]{outline:4px solid #ffc528;background:#fff7b0}
 #atlasTabs{flex-wrap:wrap}
