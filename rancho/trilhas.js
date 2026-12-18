@@ -163,7 +163,21 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
   for(const s of sides)ball(g,rose,.11*s,0,0,.18,.32,.12).rotation.z=-s*.57
   bake(g);g.visible=false;return g
  })
+ const jumpDuration=.8,peak=1.86
+ function jump(j){
+  if(!ready(j)||seated(party()[j])||motions[j]?.kind==='jump')return
+  motions[j]={kind:'jump',at:now()}
+  chime(520,0,.18);chime(780,.075,.22)
+ }
+ // The pose and the obstacle checks share one parabolic trajectory.
+ function jumpHeight(j){
+  const a=motions[j]
+  if(a?.kind!=='jump'||!ready(j)||seated(party()[j]))return 0
+  const u=(now()-a.at)/jumpDuration
+  return Math.max(0,4*peak*u*(1-u))
+ }
  function motion(j,kind,other){
+  if(motions[j]?.kind==='jump')return
   if(!ready(j)||seated(party()[j])||activeForms[j]>=0)return say('Volte a andar a pé para brincar!')
   const me=kid(j),v=me.root.position
   if(kind==='hug'||kind==='tickle'){
@@ -175,15 +189,14 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
   }
   stop(j)
   motions[j]={kind,other,at:now()}
-  if(kind==='roll')chime(660)
-  else speak(kind)
+  speak(kind)
  }
  function choices(j=0,other){
   beginBook('Interações • '+girls[party()[j]],'Escolha uma brincadeira!','gestures')
   for(const [icon,label,kind] of [['🤗','Abraçar','hug'],['😂','Cócegas','tickle'],['😜','Careta','silly']])
    card(icon,label,launch(()=>motion(j,kind,other)))
   card('💨','Soltar pum',launch(()=>toot(j)))
-  card('🤸','Cambalhota',launch(()=>motion(j,'roll')))
+  card('⬆️','Pular',launch(()=>jump(j)))
   if(data.canMorph)card('🐲','Transformar',()=>choosePet(j,false))
   if(data.hasWand)card('🪄','Usar varinha',launch(()=>spell(j)))
   if(data.pals?.[party()[j]]!=null)card('🐾','Meu filhote',()=>choosePet(j,true))
@@ -193,18 +206,17 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
   const m=kid(j),a=motions[j],face=faces[j],heart=hearts[j]
   face.visible=heart.visible=false
   if(!a)return
-  const t=time-a.at,roll=a.kind==='roll',duration=roll?.83:2.2
-  if(t>duration||!ready(j)||seated(party()[j])){motions[j]=null;return}
+  const t=time-a.at,jumping=a.kind==='jump',duration=jumping?jumpDuration:2.2
+  if(t>=duration||!ready(j)||seated(party()[j])){motions[j]=null;return}
   const u=t/duration,pulse=Math.sin(pi*u)
-  if(roll){
-   const turn=pi*2*T.MathUtils.smoothstep(u,0,1)
-   // Rotate the tucked body about its centre, keeping its head above ground.
-   m.seat.rotation.x=turn
-   m.seat.position.y+=1-Math.cos(turn)+.25*pulse
-   m.seat.position.z=-Math.sin(turn)
-   m.legs.forEach(l=>l.rotation.x=-1.45*pulse)
-   m.arms.forEach(arm=>arm.rotation.x=-2.3*pulse)
-   m.body.rotation.x=.36*pulse
+  if(jumping){
+   m.seat.position.y+=jumpHeight(j)
+   m.legs.forEach((leg,k)=>leg.rotation.x=(k?.48:-.86)*pulse)
+   m.arms.forEach((arm,k)=>{
+    arm.rotation.x=-.38*pulse
+    arm.rotation.z=sides[k]*(.33+1.94*pulse)
+   })
+   m.body.rotation.x=.12*pulse
    return
   }
   if(a.kind==='silly'){
@@ -284,6 +296,7 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
   for(const pool of [pals,forms])for(const a of pool.values())a.root.visible=false
   party().forEach((id,j)=>{
    const m=kid(j),v=m.root.position
+   pose(j,time)
    if(activeForms[j]>=0){
     if(!ready(j)){m.seat.visible=true;activeForms[j]=-1}
     else{
@@ -305,7 +318,6 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
     p.y=.18+.07*Math.sin(time*5)+m.seat.position.y*.85
     a.feet.forEach((leg,k)=>leg.rotation.x=d>1.47?.41*Math.sin(time*11+k*pi):0)
    }
-   pose(j,time)
   })
   if(wand.visible){
    const {j,end}=wand.userData
@@ -317,5 +329,5 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
   soccer(dt,time)
  }
  reset()
- return {frame,reset,choices,play,prop,roll:j=>motion(j,'roll'),transformed:j=>activeForms[j]>=0}
+ return {frame,reset,choices,play,prop,jump,jumpHeight,transformed:j=>activeForms[j]>=0}
 }

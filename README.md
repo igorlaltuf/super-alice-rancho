@@ -20,7 +20,9 @@ No mapa, **Lugares** leva a 19 destinos e **Brincadeiras** mostra os 16 pontos d
 - Nas colinas, pule dez vezes na corrida de saco. A leste, escolha o aniversariante da festa ou corra contra a bola para chutar no campinho.
 - Perto do litoral, procure a varinha no Bosque das Fadas. Use-a em **Interações** junto dos cristais para descobrir 13 flores mágicas.
 
-**Interações** permite abraçar, fazer cócegas, fazer careta e soltar pum. Para abraçar e fazer cócegas, chegue perto de outra criança. J1 abre as interações com **I** e dá cambalhota com **C**. J2 usa **U** e **X**.
+**Interações** permite abraçar, fazer cócegas, fazer careta e soltar pum. Para abraçar e fazer cócegas, chegue perto de outra criança. J1 abre as interações com **I** e J2 com **U**.
+
+Para pular a pé, use **Espaço** ou **C** (J1), **X** (J2), **RB/R1** no controle ou o botão **⬆️** na tela. Dá para pular correndo e passar por cima de cercas baixas. Em montarias voadoras, **Espaço** continua alternando entre voar e pousar.
 
 ## Vila da Música
 

@@ -439,7 +439,6 @@ campTime|davi|Vamos montar a barraca, assar um marshmallow e procurar estrelas!
 rareTime|liz|Escolha um ovo e faça carinho nele até o bichinho nascer!
 gardenTime|carmem|Plante uma sementinha e dê água pra ela crescer!
 mixTime|maju|Escolha dois ingredientes e misture. Vamos ver o que acontece!
-roll|theo|Olha a minha cambalhota!
 gestures|alice|O que vamos fazer? Chegue perto de alguém pra abraçar ou fazer cócegas!
 hug|clara|Um abraço bem apertado!
 tickle|dudu|Ai, que cócegas!

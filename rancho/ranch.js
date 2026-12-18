@@ -960,7 +960,7 @@ $('hub').onclick=hub
 $('exit7').onclick=()=>book.close()
 function controlsHelp(){
  beginBook('Controles','Joguem perto um do outro. Os prêmios são da dupla!','help')
- const rows=['A tela se divide quando vocês se afastam. No mapa, escolham J1 ou J2 antes do destino.','Analógico esquerdo ou direcional para andar','A para interagir, B para voltar ou descer','Y abre Aventuras, X abre o mapa','LB monta ou desmonta. RB dá uma cambalhota.','Cambalhota • C ou X. Interações • I ou U.','J1 usa setas, E e R. J2 usa WASD, F e G','V abre Aventuras. Escolha a dupla no menu inicial.','Shift ou LT alterna a corrida. N abre os minijogos.']
+ const rows=['A tela se divide quando vocês se afastam. No mapa, escolham J1 ou J2 antes do destino.','Analógico esquerdo ou direcional para andar','A para interagir, B para voltar ou descer','Y abre Aventuras, X abre o mapa','LB monta ou desmonta. RB pula.','Pular • Espaço (J1) ou X (J2). Interações • I ou U.','J1 usa setas, E e R. J2 usa WASD, F e G','V abre Aventuras. Escolha a dupla no menu inicial.','Shift ou LT alterna a corrida. N abre os minijogos.']
  for(const text of rows){const r=document.createElement('p');r.className='wide';r.textContent=text;r.style.cssText='grid-column:1/-1;margin:0';$('cards').append(r)}
 }
 function showTeam(){
@@ -1950,7 +1950,7 @@ function say(s){
 function journal(){
  keys={}
  $('entries').innerHTML=pets.filter(p=>resident(p.i)).map(p=>'<p>'+species[p.i]+' '+names[p.i]+' '+icon('heart')+' '+progress(data.care[p.i])+'/3</p>').join('')
- $('explain').textContent='Toque no chão ou use as setas. B para bike, K para skate, R para descer. O barco aparece ao entrar no mar. Escolha um animal para montar. Espaço alterna o voo, R desmonta e M abre o mapa. Convide Lua na floresta e Algodão na cidade. '+(!data.dragon?'Complete os cuidados de Estrela, Nuvem e Pipoca para chocar o ovo.':'Cuide dos quatro primeiros amigos para liberar o próximo dia.')
+ $('explain').textContent='Toque no chão ou use as setas. B para bike, K para skate, R para descer. O barco aparece ao entrar no mar. Escolha um animal para montar. Espaço pula a pé ou alterna o voo na montaria, R desmonta e M abre o mapa. Convide Lua na floresta e Algodão na cidade. '+(!data.dragon?'Complete os cuidados de Estrela, Nuvem e Pipoca para chocar o ovo.':'Cuide dos quatro primeiros amigos para liberar o próximo dia.')
  $('journal').showModal();speak('journal')
 }
 $('goal').onclick=$('help').onclick=journal
@@ -2241,6 +2241,7 @@ onkeydown=e=>{
   if(e.code.startsWith('Arrow')){e.preventDefault();navigatePanel(['ArrowUp','ArrowLeft'].includes(e.code)?-1:1)}
   return
  }
+ if(e.code==='Space')e.preventDefault()
  sound();keys[e.code]=true
  if(action||e.repeat)return
  if(!$('care').hidden&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter','KeyE'].includes(e.code)){
@@ -2254,8 +2255,9 @@ onkeydown=e=>{
  if(e.code==='KeyN')return games.menu()
  if(e.code==='KeyJ')return train.ticket()
  if(e.code.startsWith('Shift'))runToggle()
- if(e.code==='KeyC')trails.roll(0)
- if(e.code==='KeyX'&&duo)trails.roll(1)
+ if(e.code==='Space')return mountId>=0?toggleFlight():trails.jump(0)
+ if(e.code==='KeyC')trails.jump(0)
+ if(e.code==='KeyX'&&duo)trails.jump(1)
  if(e.code==='KeyI')trails.choices()
  if(e.code==='KeyU'&&duo)trails.choices(1)
  if(e.code==='KeyP')toot()
@@ -2269,7 +2271,6 @@ onkeydown=e=>{
  if(e.code==='KeyB')setWheels('bike')
  if(e.code==='KeyK')setWheels('skate')
  if(e.code==='KeyR')mountId<0&&!wheels?(selected>=0&&!destination&&!wild(selected)&&ride(selected)):dismount()
- if(e.code==='Space'&&mountId>=0){e.preventDefault();toggleFlight()}
  if(e.code==='Escape')selected>=0||destination?leave():showWelcome()
  if(e.code==='KeyE')interact(0)
 }
@@ -2517,7 +2518,10 @@ function resolveBumps(dt){
  }
  for(const [i,m] of models.entries()){
   const v=m.root.position
-  if(m.root.visible)clearWalls(v,contacts[i].last,i===main?altitude:i===partnerId&&secondFlying?2.18:0)
+  if(m.root.visible){
+   const height=i===main?altitude+trails.jumpHeight(0):i===partnerId?(secondFlying?2.18:trails.jumpHeight(1)):0
+   clearWalls(v,contacts[i].last,height)
+  }
   if(i!==main&&i!==partnerId)walkers[i].pos.copy(v)
   if(i===partnerId){
    if(p2Mount>=0){const o=pets[p2Mount].root;o.position.x=v.x;o.position.z=v.z}
@@ -2582,7 +2586,7 @@ function animate(dt){
   turn(player,Math.atan2(p.x-pos.x,p.z-pos.z),dt)
  }
  if(!flying)avoidStill(pos,previous,!!destination)
- clearWalls(pos,previous,altitude)
+ clearWalls(pos,previous,altitude+trails.jumpHeight(0))
  crossShore(pos,previous)
  const riding=mountId>=0
  const moved=pos.distanceTo(previous)
@@ -3392,7 +3396,7 @@ function partnerFrame(dt){
   turn(m.root,Math.atan2(dir.x,dir.z),dt)
  }
  if(!secondFlying)avoidStill(v,contacts[partnerId].last,auto,true)
- clearWalls(v,contacts[partnerId].last,air)
+ clearWalls(v,contacts[partnerId].last,air+trails.jumpHeight(1))
  if(move&&auto&&dt>.001&&v.distanceTo(contacts[partnerId].last)<.001)secondRoute.shift()
  const stride=move?Math.sin(time*(running?19:12))*(running?1.35:1):0,sea=isSea(v.x,v.z)
  if(sea&&p2Mount>=0&&[2,4].includes(p2Mount)){
@@ -3491,6 +3495,7 @@ stick.onpointermove=touchMove
 stick.onlostpointercapture=()=>{touchDir.setScalar(0);stick.firstChild.style.transform=''}
 $('j2care').onclick=()=>interact(1)
 $('j2ride').onclick=partnerRide
+$('j2jump').onclick=()=>trails.jump(1)
 
 // Poll both standard gamepads even while a panel is open.
 let axes=[point(0,0),point(0,0)],lastButtons=[[],[]],lastDirection=[0,0],repeatAt=[0,0]
@@ -3555,7 +3560,7 @@ function readPads(now){
    lastDirection[j]=dir
   }else if(!j||duo){
    axes[j].set(dx,0,dz)
-   if(edge(5))trails.roll(j)
+   if(edge(5))trails.jump(j)
    else if(edge(8))trails.choices(j)
    else if(edge(6))runToggle()
    else if(edge(7))toot(j)
@@ -3575,7 +3580,7 @@ function readPads(now){
   lastButtons[j]=b
  }
  $('padHelp').hidden=pads.length===0
- if(pads.length)$('padHelp').textContent='A Interagir • B Voltar • X Mapa • Y Menu'
+ if(pads.length)$('padHelp').textContent='A Interagir • RB Pular • B Voltar • X Mapa • Y Menu'
 }
 
 const games=createGames({T,$,world,renderer,group,ball,box,ring,cyl,rod,bake,flower,
@@ -3643,7 +3648,7 @@ const trails=trailGames({T,$,world,group,box,cyl,ball,ring,bake,flower,wall,pet,
  ready:j=>!action&&(j||!spell)&&(j?p2Mount<0&&!secondSkating&&!secondBoat.visible:mountId<0&&!transport()),
  stop:j=>{if(j){secondTrip=-1;secondRoute=[]}else leave()}
 })
-$('roll').onclick=()=>trails.roll(0)
+$('jump').onclick=()=>trails.jump(0)
 $('gestures').onclick=()=>{if(!action)trails.choices()}
 function startSite(i,j=0){
  if(i>=7){

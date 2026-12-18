@@ -483,7 +483,7 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
  .split #leftBar{gap:3px}
  .split #leftBar button{height:clamp(28px,5.2dvh,39px);min-height:0}
 }
-#leftBar #roll{background:#94e6f0}
+#leftBar #jump{background:#94e6f0}
 #routes{background:radial-gradient(ellipse at 96% 3%,#e2f9ff,transparent 33%),radial-gradient(ellipse at 12% 25%,#65c496,transparent 40%),linear-gradient(#b998dd,#cadd75 41%,#a3de81 65%,#fed088 77%,#71cdde 78%,#51b9dd)}
 #routes button:not(.token){min-height:clamp(45px,8dvh,64px);border-radius:16px;line-height:1.02;font-size:clamp(10px,2.75vw,15px)}
 #routes button span{font-size:clamp(20px,4dvh,30px)}
@@ -503,8 +503,8 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
 #playBar.chase button{min-width:45px;padding:3px;font-size:12px;flex-direction:row}
 #playHUD:has(#playBar.chase) #playTip{bottom:124px}
 @media(max-width:740px),(max-height:600px){
- #leftBar :is(#roll,#gestures) span{display:none}
- #leftBar :is(#roll,#gestures){min-width:44px;font-size:19px}
+ #leftBar :is(#jump,#gestures) span{display:none}
+ #leftBar :is(#jump,#gestures){min-width:44px;font-size:19px}
  #home{top:354px}
 }
 @media(max-height:500px){#home{top:204px}#atlasTabs{margin:4px}}
@@ -572,7 +572,7 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
 <button id="hub" aria-label="Aventuras"><svg viewBox="0 0 32 32"><path d="M6 13V8Q6 1 16 1Q26 1 26 8V13" stroke="#593550" stroke-width="3" fill="none"/><rect x="2" y="6" width="28" height="25" rx="8" fill="#ffb64b"/><rect x="4" y="16" width="24" height="13" rx="5" fill="#ed645c"/><path fill="#fff4c2" d="M16 10l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/></svg><span>Aventuras</span></button>
 
 <button id="run" aria-label="Correr" aria-pressed="false" title="Correr (Shift)">🏃 <span>Correr</span></button>
-<button id="roll" title="Cambalhota (C)" aria-label="Cambalhota">🤸 <span>Cambalhota</span></button>
+<button id="jump" title="Pular (Espaço)" aria-label="Pular">⬆️ <span>Pular</span></button>
 <button id="play" aria-label="Minijogos" title="Minijogos (N)">🎪 <span>Minijogos</span></button>
 <button id="gestures" aria-label="Interações" title="Interações (I)">🤗 <span>Interações</span></button>
 </div>
@@ -584,7 +584,7 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
 <div id="studio" hidden><div class="panel" id="studioTitle"></div><div class="panel" id="edit"></div></div>
 <div id="labels"></div>
 <div id="padHelp" hidden></div>
-<div id="duoTouch"><div id="stick"><b>J2</b></div><div><button id="j2care">J2 ♥</button> <button id="j2ride">J2 🛹</button></div></div>
+<div id="duoTouch"><div id="stick"><b>J2</b></div><div><button id="j2care">J2 ♥</button> <button id="j2jump" aria-label="J2 Pular">J2 ⬆️</button> <button id="j2ride">J2 🛹</button></div></div>
 <div id="speech" role="button" tabindex="0" aria-label="Ouvir a conversa de novo" hidden><span id="actor"></span><span aria-live="polite"><strong id="speaker"></strong><span id="words"></span></span><span id="listen">↻</span></div>
 <!--game-->
 </html>
