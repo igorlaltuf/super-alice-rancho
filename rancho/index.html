@@ -85,22 +85,18 @@ header,#tools{top:10px;gap:5px}header{left:9px;font-size:16px;padding:6px 9px}he
 #journal{max-height:88dvh;touch-action:pan-y}
 @media(max-width:540px){#tools{gap:4px}#help{display:none}#tools #atlas{font-size:14px}header{font-size:14px;max-width:44vw}#tools #goal{font-size:12px;padding:4px}#tools button{min-width:30px;padding:4px}#care button{padding:7px}#tip{font-size:12px}}
 
-#plush{position:absolute;top:90px;right:23px;gap:4px;padding:7px 13px}
-#plush svg{height:33px;width:33px}
 #toyBox{width:min(540px,96vw);padding:16px;touch-action:pan-y;max-height:96dvh}
-#shelf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px auto 18px}
+#shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px auto 18px}
 #shelf button{flex-direction:column;gap:2px;font-size:clamp(14px,3vw,18px);padding:5px 0;background:#ffefd0;border:3px solid #fff}
 #shelf button.picked{border-color:#ed6481;color:#ab305a}
-#shelf canvas{width:min(37vw,26dvh,191px);height:auto;border-radius:20px}
-@media(max-height:550px){#shelf{grid-template-columns:repeat(4,1fr);gap:6px}#shelf canvas{width:min(18vw,29dvh,110px)}#shelf button{font-size:13px}#toyBox{width:min(650px,96vw)}}
-@media(max-width:740px),(max-height:560px){#plush{top:62px;right:10px;padding:5px}#plush span{display:none}}
+#shelf canvas{width:min(23vw,23dvh,140px);height:auto;border-radius:20px}
+@media(max-height:550px){#shelf{grid-template-columns:repeat(5,1fr);gap:6px}#shelf canvas{width:min(15vw,29dvh,100px)}#shelf button{font-size:13px}#toyBox{width:min(650px,96vw)}}
 
 #transport,#wheels{display:flex;flex-direction:column;align-items:flex-end;gap:9px}
-#transport{position:absolute;right:23px;top:153px}
+#transport{position:absolute;right:23px;top:90px}
 #transport button{height:47px;min-width:108px}
 #transport .picked,#dance[aria-pressed=true],#clue{background:#3a917b;color:white}
 #transport svg{width:32px;height:30px}
-#plush{height:51px}
 #routes{height:min(420px,60dvh);background:linear-gradient(#b5e496 54%,#f8dc9b 60%,#82dce6 61%,#61c4e8)}
 #routes button:nth-last-child(n+7){border-width:2px}
 #routes button{padding:4px}
@@ -108,9 +104,8 @@ header,#tools{top:10px;gap:5px}header{left:9px;font-size:16px;padding:6px 9px}he
 #mapDialog{padding:12px}
 #mapTask{margin:9px 0}
 @media(max-width:740px),(max-height:600px){
- #plush{top:66px;right:9px;width:43px;height:43px;padding:3px}
- #plush span,#transport span{display:none}
- #transport{top:117px;right:9px}
+ #transport span{display:none}
+ #transport{top:66px;right:9px}
  #transport,#wheels{gap:7px}
  #transport button{min-width:43px;height:43px;padding:4px;font-size:14px}
  #transport #hunt{height:54px;flex-direction:column;gap:0;font-size:12px}
@@ -128,9 +123,8 @@ header,#tools{top:10px;gap:5px}header{left:9px;font-size:16px;padding:6px 9px}he
  #routes button svg{height:19px}
  #routes button{font-size:11px;padding:2px}
  #mapTask{display:inline-block;margin:0 12px}
- #transport{top:104px}
- #plush{top:57px}
- #plush,#transport button{height:38px}
+ #transport{top:57px}
+ #transport button{height:38px}
 }
 #leftBar{position:absolute;left:22px;top:106px;display:grid;gap:9px;justify-items:start}
 #leftBar button{padding:7px 11px;height:47px;font-size:16px}
@@ -163,7 +157,7 @@ button.padSelected{outline:4px solid #f04485;outline-offset:1px;box-shadow:0 0 0
 #studioTitle{top:12px;font-size:21px;white-space:nowrap}
 #edit{bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:max-content;max-width:96%;pointer-events:auto}
 #edit button{padding:8px 12px;font-size:16px}
-body.inside> :is(header,#leftBar,#tools,#home,#care,#tip,#tags,#transport,#plush,#riding,#padHelp,#labels,#notice){display:none}
+body.inside> :is(header,#leftBar,#tools,#home,#care,#tip,#tags,#transport,#riding,#padHelp,#labels,#notice){display:none}
 @media(max-width:740px),(max-height:600px){
  #leftBar{top:104px;left:9px;gap:6px}
  #leftBar button{height:40px;font-size:13px;padding:5px 8px}
@@ -267,7 +261,7 @@ body:has(#snowInvite:not([hidden])) :is(#tip,#riding,#duoTouch){display:none}
 #run[aria-pressed=true]{background:#287d59!important;color:white}
 #leftBar #play{background:#714dbe;color:white}
 #home{top:385px}
-body.playing> :is(header,#leftBar,#tools,#home,#care,#tip,#tags,#transport,#plush,#riding,#padHelp,#labels,#notice,#duoTouch,#snowInvite,#gameTitle){display:none!important}
+body.playing> :is(header,#leftBar,#tools,#home,#care,#tip,#tags,#transport,#riding,#padHelp,#labels,#notice,#duoTouch,#snowInvite,#gameTitle){display:none!important}
 #playHUD{position:absolute;inset:0;pointer-events:none}
 #playHUD button{pointer-events:auto}
 #playHead,#playBar,#playTip,#celebrate{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
@@ -326,7 +320,7 @@ body.playing>#speech{top:80px;width:min(440px,94vw);font-size:15px}
  body.playing>#speech{top:3px;left:50%;width:65%;max-width:400px;padding:3px 9px}
  body.playing.talking #playHead{display:none}
 }
-body.starting> :is(header,#leftBar,#tools,#home,#care,#tip,#tags,#transport,#plush,#riding,#padHelp,#labels,#notice,#duoTouch,#snowInvite){display:none!important}
+body.starting> :is(header,#leftBar,#tools,#home,#care,#tip,#tags,#transport,#riding,#padHelp,#labels,#notice,#duoTouch,#snowInvite){display:none!important}
 #welcome{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:47%;padding-left:4vw;gap:clamp(16px,4vh,44px)}
 #gameTitle{position:relative;inset:auto;transform:rotate(-3deg);font-size:clamp(17px,min(2.5vw,3.7vh),32px);padding:.52em 1.15em .68em;line-height:1.08;filter:drop-shadow(0 6px 12px #35547422);border-radius:52px 24px;box-shadow:0 5px #be6b8b}
 #gameTitle strong{font-size:2.06em;letter-spacing:-.045em;margin-bottom:.06em}
@@ -368,8 +362,6 @@ body.starting> :is(header,#leftBar,#tools,#home,#care,#tip,#tags,#transport,#plu
 .gameTag:after{border-top-color:#a262bf}
 @media(max-height:545px){#routes{height:310px}#routes button.gamePin span{font-size:16px}}
 #dance{background:#ffe0f1}
-#shelf{grid-template-columns:repeat(3,1fr)}
-#shelf canvas{width:min(25vw,26dvh,119px)}
 #village{width:min(790px,96vw);padding:15px;background:linear-gradient(150deg,#fff6de,#ffebf3);color:#513253}
 #village nav,.vRow{display:flex;justify-content:center;gap:7px;align-items:center;flex-wrap:wrap}
 #village nav{justify-content:space-between;flex-wrap:nowrap}
@@ -558,12 +550,10 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
 <dialog id="journal" class="panel"><h2>Diário do rancho</h2><div id="entries"></div><p id="explain"></p><button id="back">Voltar</button> <button id="next" hidden>Novo dia</button></dialog>
 <div class="panel" id="riding" hidden><button id="fly">Voar</button><button id="off">Desmontar</button></div>
 <dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="mapPlayers" hidden><button></button> <button></button></div><div id="atlasTabs"><button id="placesTab">🧭 Lugares</button> <button id="funTab">🎪 Brincadeiras</button> <button id="trainTab">🚂 Trem</button></div><div id="routes"></div><button id="starAction"></button><div id="atlasStars"></div><p id="mapTask"></p><button id="mapGames">🎪 Minijogos</button> <button id="cancel">Voltar</button></dialog>
-<button id="plush" aria-label="Pelúcias">🧸 <span>Pelúcias</span></button>
-<dialog class="panel" id="toyBox"><h2>Escolha uma pelúcia</h2><div id="shelf"></div><button id="putBack">Voltar</button></dialog>
+<dialog class="panel" id="toyBox"><h2 id="toyTitle">Baú de brinquedos</h2><div id="shelf"></div><button id="storeToy">Guardar brinquedo</button> <button id="putBack">Voltar</button></dialog>
 <div id="transport">
  <div id="wheels">
-  <button id="bike" title="Bike (B)" aria-label="Bike"><svg viewBox="0 0 36 30"><g fill="none" stroke="#45355e" stroke-width="2.4"><circle cx="8" cy="20" r="6.3"/><circle cx="28" cy="20" r="6.3"/><path stroke="#139682" d="M8 20L14 10H24L18 20H8M12 6L18 20M28 20L22 4H27"/><path d="M8 6H16"/></g></svg><span>Bike</span></button>
-  <button id="skate" title="Skate (K)" aria-label="Skate"><svg viewBox="0 0 36 30"><g transform="rotate(-18 18 15)"><circle cx="9" cy="20" r="4" fill="#754392"/><circle cx="26" cy="20" r="4" fill="#754392"/><path d="M3 10Q4 15 9 15H27Q31 15 33 10" stroke="#f04e83" fill="none" stroke-width="6" stroke-linecap="round"/></g></svg><span>Skate</span></button>
+  <button id="bike" title="Bike (B)" aria-label="Bike">🚲 <span>Bike</span></button>
  </div>
  <button id="hunt" aria-label="Caça ao tesouro"><svg viewBox="0 0 32 32"><path fill="#9f4b27" d="M2 9Q16 -3 30 9V29H2Z"/><path stroke="#ffca41" stroke-width="4" d="M2 16H30M8 7V29M24 7V29"/><circle fill="#ffcf40" cx="16" cy="18" r="4"/></svg><b id="huntCount"></b></button>
  <button id="dance" aria-label="Dançar" aria-pressed="false" title="Dançar (T)">💃 <span>Dançar</span></button>
@@ -586,7 +576,7 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
 <div id="studio" hidden><div class="panel" id="studioTitle"></div><div class="panel" id="edit"></div></div>
 <div id="labels"></div>
 <div id="padHelp" hidden></div>
-<div id="duoTouch"><div id="stick"><b>J2</b></div><div><button id="j2care">J2 ♥</button> <button id="j2run" aria-label="J2 Correr" aria-pressed="false">J2 🏃</button> <button id="j2jump" aria-label="J2 Pular">J2 ⬆️</button> <button id="j2ride">J2 🛹</button></div></div>
+<div id="duoTouch"><div id="stick"><b>J2</b></div><div><button id="j2care">J2 ♥</button> <button id="j2run" aria-label="J2 Correr" aria-pressed="false">J2 🏃</button> <button id="j2jump" aria-label="J2 Pular">J2 ⬆️</button> <button id="j2ride">J2 🚲</button></div></div>
 <div id="speech" role="button" tabindex="0" aria-label="Ouvir a conversa de novo" hidden><span id="actor"></span><span aria-live="polite"><strong id="speaker"></strong><span id="words"></span></span><span id="listen">↻</span></div>
 <!--game-->
 </html>

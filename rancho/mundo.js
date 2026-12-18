@@ -1,7 +1,7 @@
 // The same coordinates drive the illustrated atlas, the walking routes and the 3D scenery.
 export const outings=[
- ['🌳','Casa na árvore',-32,-64],['🎣','Pescaria',-64,-30],['🐾','Adoção',-14,-2],
- ['🎂','Aniversário',24,-24],['🐲','Transformação',0,-64],['🪄','Varinha',58,16],
+ ['🌳','Casa na árvore',-32,-64],['🎣','Pescaria',-64,-30],['🐾','Adoção',-12.7,-2],
+ ['🎂','Aniversário',24,-27],['🐲','Transformação',0,-64],['🪄','Varinha',58,16],
  ['🏃','Pega-pega',-32,0],['🥔','Corrida de saco',9,-30],['⚽','Futebol',64,-23]
 ]
 export function landscape({T,world,group,box,cyl,ball,ring,bake,flower,wall}){
@@ -34,10 +34,10 @@ export function landscape({T,world,group,box,cyl,ball,ring,bake,flower,wall}){
  function trail(x,z,u,v,color=tan){
   const length=Math.hypot(u-x,v-z),n=Math.ceil(length/1.36)
   for(let i=0;i<=n;i++){
-   const k=i/n,wave=Math.sin(pi*k)*Math.sin(k*6.28)*1.38
+   const k=i/n,wave=Math.sin(pi*k)*Math.sin(k*6.28)*.52
    const a=x+(u-x)*k+(u===x?wave:0),b=z+(v-z)*k+(v===z?wave:0)
-   ball(paint,color,a,.007,b,1.55,.036,1.5)
-   if(i%3===0)ball(paint,white,a+.82,.046,b+.08,.2,.023,.12)
+   ball(paint,color,a,.042,b,1.38,.049,1.46)
+   if(i%3===0)ball(paint,white,a+.82,.095,b+.08,.2,.023,.12)
   }
  }
  for(let x=-64;x<64;x+=32){
@@ -47,13 +47,22 @@ export function landscape({T,world,group,box,cyl,ball,ring,bake,flower,wall}){
  for(const x of [-64,-32,0,32,64]){
   const lane=x===0?0:x+(x<0?16:-16)
   trail(lane,-58,lane,-24,x<0?0xc5d991:tan)
-  trail(lane,-24,lane,5)
+  if(lane===16){
+   trail(16,-24,16,-11);trail(16,-11,20,-5);trail(20,-5,20,5)
+  }else trail(lane,-24,lane,5)
+  trail(x,-58,x,-62)
+  trail(x,-24,x,-28)
  }
  for(const x of [-64,64]){
   trail(x,-24,x,19)
   trail(x,5,x-Math.sign(x)*32,5)
+  trail(x,19,x-Math.sign(x)*32,19)
  }
- for(let i=0;i<500;i++){
+ // Station approaches and short branches into the clearings.
+ trail(-78,-24,-64,-24);trail(64,-24,79,-24)
+ for(const x of [-23,42])trail(x,-58,x,-50)
+ trail(-16,1,-13,1);trail(-32,5,-32,2);trail(48,-40,52,-40)
+ for(let i=0;i<350;i++){
   const x=84*Math.sin(i*89.8),z=-76+(i*47%687)*.102
   if(i%4===0)flower(paint,x,.045,z,[white,0xff829c,0xffc432][i%3],.16)
   else for(let j=-1;j<=1;j++)ball(paint,z< -45&&x>42?0x86b8cc:0x63a967,x+j*.11,.13,z,.04,.15,.05).rotation.z=j*.47
@@ -75,12 +84,13 @@ export function landscape({T,world,group,box,cyl,ball,ring,bake,flower,wall}){
    }
   }
  }
- for(const [x,z] of [[-78,-40],[-73,-50],[-58,-47],[-56,-18],[-76,-14],[-43,-17],[-26,-44],[-39,-54],[-20,-70],[-37,-74],[-28,-10],[-61,-6]])cluster(x,z,0)
- for(const x of [51,60,69,77])cluster(x,-48+Math.sin(x)*2,1)
+ for(const [x,z] of [[-78,-40],[-71,-46],[-58,-47],[-56,-18],[-76,-14],[-43,-17],[-26,-44],[-39,-56],[-21,-70],[-37,-74],[-28,-10],[-61,-6]])cluster(x,z,0)
+ for(const x of [53,60,69,76])cluster(x,-46+Math.sin(x)*1.2,1)
  for(const x of [-12,-5,3,10])cluster(x,-73+Math.cos(x)*2,2)
  for(const x of [-11,9])cluster(x,-49,2)
  for(const x of [-79,-69,-56])cluster(x,1,3)
  for(const x of [25,36,52,72])cluster(x,-11,4)
+ wall(0,-84,180,9.8,8)
  for(let i=0;i<28;i++){
   const x=i*6.5-88,h=5+3*Math.sin(i*3.82)
   cyl(paint,x>40?0x829fc2:0x829d90,x,h/2,-84,5,h,.2)

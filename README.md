@@ -12,11 +12,17 @@ A quinta estrela ativa o modo Nyan por 20 segundos para os dois jogadores. Depoi
 
 A música especial vem do [site Nyan Cat](https://www.nyan.cat/index.php?cat=original) durante a supercorrida e requer internet. A composição original é creditada a Daniwell-Aidn nos [créditos do site](https://www.nyan.cat/credits.php). Sem conexão, o poder continua funcionando com a música do rancho.
 
-## Trenzinho das Nuvens
+## Brinquedos e transporte
+
+Toque no baú rosa e verde do rancho ou chegue perto dele e use **E** (J1), **F** (J2) ou **A** no controle. Cada criança escolhe entre a boneca, o ursinho, o macaquinho, a espada de balão e o carrinho. **Guardar brinquedo** libera as mãos.
+
+O botão 🚲 alterna entre bicicleta, skate, vassoura voadora e caminhada. O ícone mostra a próxima opção. Use **B** no teclado ou **LB/L1** no controle. J2 tem seu próprio botão de transporte e pode usar **G**. Perto de um animal disponível, **G** e **LB/L1** dão preferência à montaria.
+
+## Trenzinho do Vale
 
 Toque em **Mapa → Trem**, aperte **J** ou escolha uma estação no cenário. Em dupla, escolha se os dois vão embarcar ou se só a criança selecionada vai passear. A câmera do passeio é compartilhada.
 
-Os trilhos elevados ficam em terra firme e passam pelo Rancho, Savana, Lago, Base dos Heróis, Vale da Lua, Neve, Cidade, Praia e Campo de Flores. Para visitar as ilhas, use o barco ou uma montaria voadora. Para completar a volta, basta esperar. O botão amarelo, **E** ou **A** no controle pede a próxima parada. Com o trem parado, o mesmo botão desembarca. **Voltar** ou **Esc** deixa a criança na última estação.
+Os trilhos ficam no chão e contornam o rancho. O trem para na Praia, na Savana, no Lago, na Mata das Copas, na Serra e no Campinho, mesmo vazio. Para visitar as ilhas, use o barco ou uma montaria voadora. Para completar a volta, basta esperar. O botão amarelo, **E** ou **A** no controle pede a próxima parada. Com o trem parado, o mesmo botão desembarca. **Voltar** ou **Esc** deixa a criança na última estação.
 
 ## Trilhas e brincadeiras
 

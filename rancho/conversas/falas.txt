@@ -43,7 +43,7 @@ wings|lua|Ache as três borboletas! Elas têm um pó mágico!
 found|maju|Achei! Onde será que está a próxima?
 snowEnd|nuvem|Que boneco lindo! Adorei o cachecol!
 fairyEnd|lua|As flores brilharam! As fadas estão felizes!
-toy|maju|Qual pelúcia você quer levar?
+toysChest|maju|Abri o baú! Qual brinquedo você quer levar?
 day|pipoca|Bom dia! Já acordei com fome!
 journal|bella|Olha os corações! Eles mostram quem já recebeu carinho.
 home|alice|Vamos voltar pro rancho!
@@ -453,7 +453,7 @@ tagRun|davi|Vamos brincar de pega-pega! Corra até encostar no amigo que tem a e
 sack|theo|Toque no botão para pular! Chegue até a bandeirinha!
 kick|leo|Corra até a bola pra chutar! Faça gol entre as traves!
 trails|bella|Siga as placas ou toque num lugar no mapa. Tem surpresas pelo caminho!
-trainTicket|alice|Piuí! Vamos dar uma volta no trenzinho das nuvens?
+valleyTrain|alice|Piuí! Vamos dar uma volta no trenzinho do vale?
 trainTrip|clara|O trem dá a volta no mapa todo! Se quiser descer na próxima estação, toque no botão amarelo.
 superRun|estrela|Cinco estrelinhas! Você ganhou a supercorrida! Corra para fazer um arco-íris!
 starGuide|alice|Vamos atrás da estrela! Toque de novo na estrelinha para buscar a próxima.

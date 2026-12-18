@@ -1,15 +1,17 @@
 // Stops are control points on the same closed curve as the scenic detours.
-export function railway({T,$,world,group,box,cyl,ball,ring,bake,badge,wall,canBuild,girl,addOutfits,wear,
+export function railway({T,$,world,group,box,cyl,ball,ring,bake,badge,wall,girl,addOutfits,wear,
  beginBook,card,launch,party,who,board,arrive,chime,whistle,speak,drawView}){
+ // The ground loop skirts the outside of the settled areas. The last pair
+ // offsets the station building from the tracks, leaving the boarding side clear.
  const route=[
-  [-2.5,8,'Rancho','🏡'],[-27,13],[-48,20],[-62,20.5,'Savana','🦒'],[-74,10],[-79,-4],
-  [-77,-25,'Lago','🎣'],[-78,-48],[-64,-55,'Heróis','🦸'],[-40,-60],[-28,-69],
-  [0,-57,'Vale da Lua','🌙'],[31,-59],[49,-70],[65,-55,'Neve','⛄'],[77,-34],[65,-19],
-  [47,-20,'Cidade','🏘️'],[38,-6],[55,6],[53,17],[37,20,'Praia','🏖️'],
-  [23,20],[11,16,'Campo de Flores','🌻'],[5,10]
+  [27,21.7,'Praia','🏖️',0,-4.3],[0,21.7],[-29,21.7],[-49,21.7,'Savana','🦒',0,-4.3],
+  [-66,21.7],[-77,18],[-82,9],[-82,-8],[-82,-27,'Lago','🎣',3.8,0],
+  [-82,-42],[-77,-51],[-62,-52],[-44,-52],[-23,-52,'Mata das Copas','🌳',0,3.1],
+  [0,-52],[22,-52],[42,-52,'Serra','⛄',0,3.1],[62,-52],[76,-51],
+  [82,-42],[82,-24,'Campinho','⚽',-3.8,0],[82,-6],[82,9],[77,18],[65,21.7],[46,21.7]
  ]
  const red=0xe83c50,teal=0x109da8,blue=0x325ab5,navy=0x32335f,gold=0xffbd30,milk=0xfff4d5
- const pi=Math.PI,sides=[-1,1],path=new T.CatmullRomCurve3(route.map(([x,z])=>new T.Vector3(x,6.8,z)),true)
+ const pi=Math.PI,sides=[-1,1],path=new T.CatmullRomCurve3(route.map(([x,z])=>new T.Vector3(x,.18,z)),true)
  path.arcLengthDivisions=route.length*80
  const lengths=path.getLengths(),length=path.getLength(),stations=[]
  const wrap=d=>((d%length)+length)%length
@@ -19,9 +21,9 @@ export function railway({T,$,world,group,box,cyl,ball,ring,bake,badge,wall,canBu
   const dir=path.getTangentAt(wrap(d)/length)
   o.rotation.y=Math.atan2(dir.x,dir.z)
  }
- for(const [i,[x,z,name,icon]] of route.entries()){
+ for(const [i,[x,z,name,icon,dx,dz]] of route.entries()){
   if(!name)continue
-  const root=group(world,x,0,z)
+  const root=group(world,x+dx,0,z+dz)
   for(const s of sides)cyl(root,teal,s*.76,1.22,0,.081,2.44)
   box(root,navy,0,1.69,0,1.97,.94,.23,.08)
   for(let k=-3;k<=3;k++)box(root,k%2?milk:red,k*.33,2.36,0,.34,.25,1.26,.07)
@@ -29,17 +31,16 @@ export function railway({T,$,world,group,box,cyl,ball,ring,bake,badge,wall,canBu
   box(root,teal,.17,1.68,.14,.72,.3,.09)
   cyl(root,gold,.42,1.93,.15,.093,.24)
   for(let k=-1;k<=1;k++)ball(root,gold,k*.4,1.47,.21,.127,.127,.067)
-  for(const side of sides)cyl(root,teal,.62*side,4.36,0,.11,4.18)
-  box(root,gold,0,6.42,0,2.45,.19,2.45)
-  bake(root);wall(x,z,1.8,.33,6.5)
+  box(root,0xc68951,0,.07,0,3.65,.16,1.5)
+  bake(root);wall(x+dx,z+dz,1.8,.33,2.55)
   const tag=document.createElement('button')
   tag.className='tag gameTag';tag.textContent='🚂 Trem';tag.hidden=true
   const station={root,name,icon,tag,d:lengths[i*80]}
   tag.onclick=()=>ticket(tag.second?1:0,station)
   $('tags').append(tag);stations.push(station)
  }
- // All nine stops share a permanent elevated railway on the mainland.
- const bridge=group(world),steps=Math.ceil(length/.82),spacing=length/steps
+ // Lay sleepers flush with the ground.
+ const track=group(world),steps=Math.ceil(length/.82),spacing=length/steps
  const gauge=.74,wheelRadius=.37,axle=.84
  function railPoint(d,side){
   const p=at(d),dir=path.getTangentAt(wrap(d)/length)
@@ -47,52 +48,20 @@ export function railway({T,$,world,group,box,cyl,ball,ring,bake,badge,wall,canBu
   return p
  }
  for(let k=0;k<steps;k++){
-  const d=k*spacing,tie=group(bridge)
+  const d=k*spacing,tie=group(track)
   place(tie,d)
-  box(tie,0x945032,0,-.145,0,2.03,.17,.29)
+  box(tie,0x945032,0,-.128,0,1.93,.17,.25)
   for(const side of sides){
    const p=railPoint(d,side),q=railPoint(d+spacing,side)
-   const rail=group(bridge)
+   const rail=group(track)
    rail.position.lerpVectors(p,q,.5);rail.rotation.y=Math.atan2(q.x-p.x,q.z-p.z)
    const span=p.distanceTo(q)+.035
    box(rail,navy,0,-.045,0,.18,.14,span)
-   box(rail,0xffcd54,0,.037,0,.19,.026,span)
+   box(rail,0xb4bed1,0,.037,0,.19,.026,span)
   }
  }
- // Keep the supports away from platforms and their entrances.
- const piers=Math.ceil(length/16)
- for(let k=0;k<piers;k++){
-  const d=[0,3,-3,5,-5].map(offset=>k*length/piers+offset).find(candidate=>{
-   const p=at(candidate)
-   if(Math.abs(p.x+32)<3&&Math.abs(p.z-16)<2.5)return false
-   return canBuild(p)&&stations.every(({root})=>Math.hypot(root.position.x-p.x,root.position.z-p.z)>=6)
-  })
-  if(d===undefined)continue
-  const p=at(d)
-  const pier=group(bridge)
-  place(pier,d)
-  cyl(pier,teal,0,-3.5,0,.29,6.6,.21)
-  cyl(pier,navy,0,-6.55,0,.4,.5)
-  box(pier,gold,0,-.36,0,1.95,.23,.64)
-  for(const side of sides)box(pier,teal,side*.42,-.88,0,.18,1.42,.27).rotation.z=-side*.63
-  wall(p.x,p.z,.73,.73,6.6)
- }
- bake(bridge,true)
- // Fade only the portion between a child and the camera, including in split screen.
- const tracks=bridge.children[0].material.clone()
- const children=[new T.Vector3(),new T.Vector3()]
- tracks.transparent=true
- tracks.onBeforeCompile=shader=>{
-  shader.uniforms.childCenters={value:children}
-  shader.fragmentShader='uniform vec3 childCenters[2];\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-   for(int i=0;i<2;i++){
-    vec3 delta=vViewPosition+(viewMatrix*vec4(childCenters[i],1.0)).xyz;
-    if(delta.z<0.0)diffuseColor.a*=mix(.15,1.,smoothstep(.95,1.8,length(delta.xy)));
-   }
-   #include <opaque_fragment>
-  `)
- }
- for(const o of bridge.children){o.castShadow=false;o.material=tracks}
+ bake(track,true)
+ for(const o of track.children)o.castShadow=false
  const wheels=[],cars=[red,teal,0xb15adc].map((color,i)=>{
   const car=group(world),body=group(car)
   box(body,navy,0,.64,0,1.55,.26,2.62,.09)
@@ -148,28 +117,47 @@ export function railway({T,$,world,group,box,cyl,ball,ring,bake,badge,wall,canBu
    o.scale.setScalar(.6*Math.sin(pi*u)**.55)
   })
  }
+ // Empty and occupied trains share the same braking, stops and departure times.
+ function schedule(index,ids=[]){return {ids,index,count:0,wait:3.5,speed:0,stop:false}}
+ let service=schedule(0)
+ function next(trip){return stations[(trip.index+1)%stations.length]}
+ function travel(trip,dt){
+  if(trip.wait){
+   trip.wait=Math.max(0,trip.wait-dt)
+   if(!trip.wait&&trip===ride){update();whistle()}
+   return
+  }
+  const target=next(trip),remaining=wrap(target.d-distance)
+  trip.speed=Math.min(ride?10:6.4,trip.speed+dt*6,Math.sqrt(12*remaining))
+  if(remaining>trip.speed*dt+.005){distance=wrap(distance+trip.speed*dt);return}
+  distance=target.d;trip.index=(trip.index+1)%stations.length
+  trip.wait=3.5;trip.speed=0;trip.count++
+  if(trip===ride){
+   if(trip.stop||trip.count===stations.length)return end()
+   update();chime(1047)
+  }
+ }
  function idle(dt){
-  distance=wrap(distance+dt*6.4);move(dt)
-  const count=party().length
-  children.forEach((center,j)=>{
-   if(j>=count)return center.set(0,-1000,0)
-   const m=who(j)
-   center.copy(m.root.position);center.y+=m.seat.position.y+1.18
-  })
+  const ahead=at(distance+5.6)
+  if(!service.wait&&party().some((_,j)=>{
+   const m=who(j),p=m.root.position
+   return m.seat.position.y<2&&Math.hypot(p.x-ahead.x,p.z-ahead.z)<1.65
+  }))service.speed=0
+  else travel(service,dt)
+  move(dt)
  }
  const riders=new Map(),cam=new T.OrthographicCamera(),focus=new T.Vector3(),view=new T.Vector3(12,23,24)
  function nearest(pos){
   return stations.reduce((a,b)=>a.root.position.distanceToSquared(pos)<b.root.position.distanceToSquared(pos)?a:b)
  }
  function ticket(j=0,station=nearest(who(j).root.position)){
-  beginBook('🚂 Trenzinho das Nuvens',station.icon+' '+station.name+' • Uma volta pelas nove estações','trainTicket')
+  beginBook('🚂 Trenzinho do Vale',station.icon+' '+station.name+' • Uma volta pelas seis estações','valleyTrain')
   if(party().length===2)card('👫','Passear juntos',launch(()=>start(station,[0,1])))
   card('🎟️',party().length===2?'Só J'+(j+1):'Embarcar',launch(()=>start(station,[j])))
  }
  function start(station,ids){
   board(ids)
-  for(const center of children)center.set(0,-1000,0)
-  ride={ids,index:stations.indexOf(station),count:0,wait:1.5,speed:0,stop:false}
+  ride=schedule(stations.indexOf(station),ids)
   distance=station.d
   ids.forEach((j,i)=>{
    const id=party()[j]
@@ -185,9 +173,8 @@ export function railway({T,$,world,group,box,cyl,ball,ring,bake,badge,wall,canBu
   $('trainHUD').hidden=false
   speak('trainTrip');update();move(0)
  }
- function next(){return stations[(ride.index+1)%stations.length]}
  function update(){
-  const here=stations[ride.index],s=ride.wait?here:next()
+  const here=stations[ride.index],s=ride.wait?here:next(ride)
   $('trainName').textContent=(ride.wait?'🚉 ':'🚂 → ')+s.icon+' '+s.name
   $('trainCount').textContent=ride.count+' / '+stations.length
   $('trainStop').textContent=ride.wait?'👋 Descer aqui':ride.stop?'✓ Vou descer • Cancelar':'🔔 Descer na próxima'
@@ -197,6 +184,8 @@ export function railway({T,$,world,group,box,cyl,ball,ring,bake,badge,wall,canBu
   for(const m of riders.values())m.root.removeFromParent()
   for(const j of ids)who(j).root.visible=true
   $('trainHUD').hidden=true;document.body.classList.remove('playing')
+  service=schedule(index)
+  distance=stations[index].d;move(0)
   ride=null
   arrive(ids,stations[index])
  }
@@ -207,18 +196,8 @@ export function railway({T,$,world,group,box,cyl,ball,ring,bake,badge,wall,canBu
  $('trainStop').onclick=request
  $('trainExit').onclick=end
  function frame(dt,sun){
-  if(ride.wait){
-   ride.wait=Math.max(0,ride.wait-dt)
-   if(!ride.wait){update();whistle()}
-  }else{
-   const remaining=wrap(next().d-distance)
-   ride.speed=Math.min(10,ride.speed+dt*6,Math.sqrt(12*remaining))
-   if(remaining<=ride.speed*dt+.005){
-    distance=next().d;ride.index=(ride.index+1)%stations.length;ride.count++
-    if(ride.stop||ride.count===stations.length){move(0);return end()}
-    ride.wait=2.65;ride.speed=0;update();chime(1047)
-   }else distance=wrap(distance+ride.speed*dt)
-  }
+  travel(ride,dt)
+  if(!ride)return
   move(dt)
   for(const j of ride.ids){
    const m=riders.get(party()[j])
@@ -228,10 +207,10 @@ export function railway({T,$,world,group,box,cyl,ball,ring,bake,badge,wall,canBu
   }
   const aspect=innerWidth/innerHeight,w=Math.max(7.1,7.8*aspect),h=w/aspect
   Object.assign(cam,{left:-w,right:w,top:h,bottom:-h});cam.updateProjectionMatrix()
-  focus.copy(cars[1].position);focus.y-=.45
+  focus.copy(cars[1].position);focus.y+=1.12
   cam.position.copy(focus).add(view);cam.lookAt(focus)
   drawView({cam,focus,sun})
  }
  idle(0)
- return {idle,frame,ticket,request,end,nearest,stations,get active(){return !!ride}}
+ return {cars,idle,frame,ticket,request,end,nearest,stations,get active(){return !!ride}}
 }
