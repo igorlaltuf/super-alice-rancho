@@ -372,6 +372,58 @@ body.starting> :is(header,#leftBar,#tools,#home,#foot,#care,#tip,#tags,#transpor
 #dance{background:#ffe0f1}
 #shelf{grid-template-columns:repeat(3,1fr)}
 #shelf canvas{width:min(25vw,26dvh,119px)}
+#village{width:min(790px,96vw);padding:15px;background:linear-gradient(150deg,#fff6de,#ffebf3);color:#513253}
+#village nav,.vRow{display:flex;justify-content:center;gap:7px;align-items:center;flex-wrap:wrap}
+#village nav{justify-content:space-between;flex-wrap:nowrap}
+#village h2{font-size:clamp(18px,4vw,28px);margin:0}
+#village button{font-size:16px;padding:8px 12px;border-width:2px;min-height:40px;touch-action:manipulation}
+#village button[aria-pressed=true],#vBack{background:#7948ac;color:white}
+#vClose{background:#b63b63;color:white}
+#vHint{font-size:clamp(15px,3vw,19px);margin:9px 0}
+.vGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#village .vGrid button{flex-direction:column;min-height:114px;background:linear-gradient(#d4f9f0,#a7eadf)}
+#village .vGrid button:nth-child(3n+1){background:linear-gradient(#fff6be,#ffcf72)}
+#village .vGrid button:nth-child(3n+2){background:linear-gradient(#f3e4ff,#e5c3ff)}
+.vGrid b{font-size:42px}
+.vRow{margin-top:10px}
+.vScene{position:relative;display:flex;justify-content:center;align-items:center;background:linear-gradient(#a9e7fa,#e7fbff 70%,#b8e797 70%);border-radius:24px;overflow:hidden;height:clamp(174px,30dvh,260px);font-size:min(25vw,110px);margin-top:12px}
+.vCrowd{background:linear-gradient(120deg,#4c328a,#9e54b6,#4c328a);height:88px;gap:4%;align-items:flex-end;padding-bottom:6px}
+.vCrowd svg{width:min(12vw,56px);height:auto}
+.vCrowd i{position:absolute;font:24px sans-serif}
+.vKeys{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:10px;background:#553577;border-radius:16px;margin-top:6px}
+#village .vKeys button{position:relative;height:clamp(88px,17dvh,156px);flex-direction:column;justify-content:flex-end;min-width:0;border-radius:8px 8px 16px 16px;color:#412751;padding:6px 0;font-size:clamp(14px,3vw,23px);box-shadow:inset 0 -6px #592e4426;touch-action:none}
+.vKeys small{font-size:14px;padding:3px}
+.vKeys .vGlow:before{position:absolute;content:'⭐';top:6px;font-size:22px;filter:drop-shadow(0 1px 3px #582987)}
+#village .vKeys .vGlow{outline:4px solid white;transform:translateY(-5px)}
+.vCanvas{background:white;border:5px solid #cc884e;border-radius:14px;width:min(100%,480px);margin:auto;touch-action:none;cursor:crosshair}
+#village .vColor{height:34px;width:34px;min-height:0;padding:0}
+#village .vColor[aria-pressed=true]{outline:3px solid #513253}
+.vCake{position:relative}
+.vCake span,.vCake b{position:absolute;top:34%;left:10%;width:80%;height:26%;border-radius:48%;font-size:.25em}
+.vCake b{top:25%}
+.vNight{background:radial-gradient(ellipse at bottom,#9369ad,#342d75 60%,#11173b)}
+.vTent,.vFire,.vStick{position:absolute;bottom:2%;left:16%;font-size:.83em}
+.vFire{left:60%;font-size:.51em}
+.vStick{left:67%;bottom:23%;font-size:.41em}
+#village .vStar,#village .vEgg{font-size:31px;border:0;box-shadow:none;color:white;background:none;padding:2px}
+#village .vStar{position:absolute;width:42px}
+#village .vEgg{font-size:min(20vw,82px)}
+@media(max-width:600px),(max-height:550px){
+ #village{padding:8px}#village button{font-size:13px;min-height:35px;padding:5px 7px}
+ .vKeys{gap:3px;padding:7px}.vRow{gap:5px;margin-top:7px}
+ .vCrowd{height:72px}.vGrid{gap:7px}#village .vGrid button{min-height:80px}.vGrid b{font-size:31px}
+ #village .vColor{width:28px;height:28px}
+}
+@media(max-width:560px){.vGrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-height:500px){.vCrowd{height:40px}.vCrowd svg{width:30px}#vHint{margin:3px 0}#village .vKeys button{height:76px}.vKeys small{padding:0}}
+#village #speech[hidden]{display:flex!important;visibility:hidden}
+.vShow{background:linear-gradient(70deg,#8b1952,transparent 21%,transparent 79%,#8b1952),radial-gradient(ellipse at bottom,#ffb764,#802799 65%);height:110px}
+.vShow .vKid{display:grid;justify-items:center;padding-bottom:10px}
+.vShow svg{position:relative;z-index:1}
+.vShirt{position:relative;width:24px;height:23px;border-radius:8px 8px 5px 5px;background:var(--shirt);margin-top:-5px;box-shadow:-6px 10px 0 -5px #332369,6px 10px 0 -5px #332369}
+.vShirt:before,.vShirt:after{content:'';position:absolute;top:3px;left:-16px;width:21px;height:7px;background:var(--shirt);border-radius:6px;transform:rotate(40deg)}
+.vShirt:after{left:19px;transform:rotate(-40deg)}
+@media(max-height:500px){.vShow{height:64px}.vShirt{height:15px}}
 </style>
 <div id="playHUD" hidden>
  <div class="panel" id="playHead"><b id="playName"></b><small id="playScore"></small></div>
@@ -420,6 +472,10 @@ body.starting> :is(header,#leftBar,#tools,#home,#foot,#care,#tip,#tags,#transpor
 <button id="play" aria-label="Minijogos" title="Minijogos (N)">🎪 <span>Minijogos</span></button>
 <button id="pum" aria-label="Soltar pum" title="Soltar pum (P)">💨 Pum</button>
 </div>
+<dialog class="panel" id="village" aria-labelledby="vTitle">
+ <nav><button id="vBack">‹ Vila</button><h2 id="vTitle"></h2><button id="vClose">✕ Sair</button></nav>
+ <p id="vHint"></p><div id="vBody"></div>
+</dialog>
 <dialog class="panel" id="book"><h2 id="title7"></h2><p id="intro7"></p><div id="cards"></div><button id="exit7">Voltar</button></dialog>
 <div id="studio" hidden><div class="panel" id="studioTitle"></div><div class="panel" id="edit"></div></div>
 <div id="labels"><span id="pOne">J1</span><span id="pTwo">J2</span></div>

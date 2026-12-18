@@ -1,3 +1,4 @@
+import {createVillage} from './vila.js'
 import {titleScene} from './inicio.js'
 import {createGames} from './brincadeiras.js'
 import * as T from 'three'
@@ -927,6 +928,7 @@ function hub(){
  if(action||studio)return
  if(selected>=0)leave()
  beginBook(document.title,'Escolha o que fazer agora.','menu')
+ card('🎹','Vila da Música',launch(()=>visitGame(6)),'Instrumentos e oficinas')
  card('🏠','Casa da Alice',launch(()=>enterStudio('house')))
  card('👗','Guarda-roupa',launch(()=>enterStudio('outfit')))
  card('🥚','Berçário',nursery)
@@ -1250,7 +1252,7 @@ function showMap(){
   const b=document.createElement('button')
   b.className='gamePin';b.dataset.game=i;b.ariaLabel=name
   b.innerHTML='<span>'+icon+'</span>'+label
-  if(data.medals[i])b.classList.add('won')
+  if(data.medals[i]||i===6&&data.shows)b.classList.add('won')
   b.style.left=mx+'%';b.style.top=my+'%'
   b.onclick=()=>visitGame(i)
   routes.append(b)
@@ -2010,7 +2012,7 @@ function sound(){
 }
 addEventListener('pointerdown',sound)
 setInterval(()=>{
- if(!ac||!music||document.hidden||games.dancing)return
+ if(!ac||!music||document.hidden||games.dancing||$('village').open)return
  const base=[261.63,220,174.61,196][(beat>>3)%4]
  if(beat%4===0)chime(base/2,0,2.1)
  chime(base*[1,1.5,2,1.5,3,2,1.5,2][beat%8],0,1.26)
@@ -2165,6 +2167,10 @@ function runToggle(){
 }
 $('run').onclick=runToggle
 onkeydown=e=>{
+ if($('village').open&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+  if(e.repeat){e.preventDefault();return}
+  if(village.key(e)){e.preventDefault();return}
+ }
  if(games.active){e.preventDefault();if(!e.repeat)games.key(e.code);return}
  if(atMenu&&!book.open){
   e.preventDefault()
@@ -3168,7 +3174,7 @@ function nearest(pos){
 function interact(j){
  if(action||studio||document.querySelector('dialog[open]'))return
  const site=gameSites.findIndex(({entry})=>entry.distanceTo(j?models[partnerId].root.position:player.position)<2)
- if(site>=0)return games.start(site)
+ if(site>=0)return startSite(site)
  if(area===12){
   const ring=hoops.find(g=>g.visible)
   return ring?go(ring.position.x,ring.position.z):replayHeroes()
@@ -3397,6 +3403,61 @@ const games=createGames({T,$,world,renderer,group,ball,box,ring,cyl,rod,bake,flo
  clear:()=>{keys={};touchDir.setScalar(0);leave();$('snowInvite').hidden=true;refresh()},
  reset:()=>{keys={};measureAt=frames=0;shadowAt=-Infinity;refresh()}
 })
+const artCanvas=document.createElement('canvas')
+artCanvas.width=480;artCanvas.height=290
+const artTexture=new T.CanvasTexture(artCanvas)
+artTexture.colorSpace=T.SRGBColorSpace
+const painting=group(interior,-3.14,2.73,-3.01)
+box(painting,wood,0,0,0,2.47,1.58,.1)
+put(painting,new T.Mesh(new T.PlaneGeometry(2.31,1.4),new T.MeshBasicMaterial({map:artTexture})),0,0,.06)
+function hang(){
+ painting.visible=false
+ if(!data.art)return
+ const img=new Image(),src=data.art
+ img.onload=()=>{
+  if(data.art!==src)return
+  artCanvas.getContext('2d').drawImage(img,0,0)
+  artTexture.needsUpdate=true;painting.visible=true
+ }
+ img.src=src
+}
+hang()
+let spell=null
+const shimmer=ring(world,0x9544f2,0,.18,0,.62,.06)
+shimmer.rotation.x=pi/2;shimmer.visible=false
+function endSpell(){
+ if(spell){
+  spell.child.seat.scale.setScalar(1);spell.child.seat.visible=true
+  shimmer.visible=false;spell=null
+ }
+}
+function castSpell(effect){
+ endSpell()
+ if(mountId>=0||wheels)dismount()
+ spell={effect,child:model,end:time+24}
+ say(['Você virou gigante!','Você ficou pequenininha!','Você ficou invisível!'][effect])
+ chime(524);chime(784,.16);chime(1048,.32)
+}
+function magicFrame(){
+ if(!spell)return
+ if(spell.child!==model||time>=spell.end||transport()||mountId>=0)return endSpell()
+ const {effect,end}=spell
+ const k=Math.min(1,(end-time)*2,(time+24-end)*2)
+ model.seat.scale.setScalar(1+[.65,-.55,0][effect]*k)
+ model.seat.visible=effect!==2
+ shimmer.visible=true
+ shimmer.position.set(player.position.x,.23,player.position.z)
+ shimmer.scale.setScalar(1+.12*Math.sin(time*7))
+}
+const village=createVillage({$,data,save,speak,stopChat,portrait,hang,castSpell,home:()=>enterStudio('house'),
+ audio:()=>{if(!music)$('music').click();sound();return ac}})
+function openVillage(){
+ leave();keys={};touchDir.setScalar(0);village.menu()
+}
+function startSite(i){
+ if(i===6)openVillage()
+ else games.start(i)
+}
 wall(-16,12,5.6,1.8,7)
 // Each entrance faces the path. The last two coordinates locate its pin on the illustrated map.
 const gameSites=[
@@ -3405,9 +3466,10 @@ const gameSites=[
  ['Resgate',-70,2.6,10,30],
  ['Bolas de neve',56.7,2,90,30],
  ['Parque',-16,12,36,70],
- ['Dança',37,2,70,30]
+ ['Dança',37,2,70,30],
+ ['Vila da Música',17,14.7,74,70]
 ].map(([label,x,z,mx,my],i)=>{
- const [icon,name]=games.list[i],root=group(world,x,0,z)
+ const [icon,name]=games.list[i]??['🎹',label],root=group(world,x,0,z)
  const entry=point(x,z+2.1)
  const tag=document.createElement('button')
  tag.className='tag gameTag';tag.hidden=true;tag.dataset.game=i
@@ -3458,6 +3520,18 @@ const gameSites=[
   for(let k=-1;k<=1;k++)for(let a=0;a<12;a++)
    ball(root,[white,pink,gold][(a+k+3)%3],.72*Math.cos(a*pi/6),2+k*.35,.72*Math.sin(a*pi/6),.13)
   for(let a=-2;a<=2;a++)box(root,[pink,gold,0x67efff][Math.abs(a)],a*.61,.1,.78,.58,.2,.86)
+ }else if(i===6){
+  box(root,0x693887,0,1,0,3.4,1.95,1,.15)
+  box(root,0xef6198,0,2,0,3.54,.24,1.14,.09)
+  for(let j=0;j<8;j++){
+   box(root,[0xff718c,0xff9744,gold,0x99e955,0x54dacb,0x49b7fe,0x9669fa,0xffa5cb][j],(j-3.5)*.408,.98,.58,.393,.28,.88,.04)
+   if(![2,6,7].includes(j))box(root,ink,(j-3)*.408,1.16,.38,.22,.16,.6,.035)
+  }
+  for(const s of sides){
+   ball(root,gold,s*.96,2.37,0,.26,.18,.18)
+   cyl(root,gold,s*.96+.19,2.8,0,.055,.91)
+   box(root,gold,s*.96+.33,3.16,0,.29,.19,.12)
+  }
  }
  bake(root)
  if(i!==4)wall(x,z,3.3,1.18,2.8)
@@ -3467,7 +3541,7 @@ function visitGame(i){
  if(action||studio||games.active)return
  $('mapDialog').close()
  const {entry,name,icon}=gameSites[i]
- if(player.position.distanceTo(entry)<2)return games.start(i)
+ if(player.position.distanceTo(entry)<2)return startSite(i)
  go(entry.x,entry.z,false)
  gameTrip=i
  $('tip').textContent=icon+' '+name
@@ -3475,8 +3549,12 @@ function visitGame(i){
 function updateGameSites(){
  for(const [i,{tag,entry,root}] of gameSites.entries()){
   const distance=player.position.distanceTo(entry),close=distance<2
+  if(i===6){
+   if(close)$('location').textContent=gameSites[i].name
+   else if($('location').textContent===gameSites[i].name)$('location').textContent=places[area]
+  }
   if(i===gameTrip&&!route.length&&close&&(distance<.4||!destination)&&!action&&!document.querySelector('dialog[open]')){
-   games.start(i)
+   startSite(i)
    return
   }
   const v=root.position.clone()
@@ -3514,9 +3592,11 @@ function startPlaying(){
  sound();save()
 }
 function loadSlot(id,entry){
+ endSpell()
  storage=id
  for(const k of Object.keys(data))delete data[k]
  Object.assign(data,structuredClone(blank),structuredClone(entry))
+ hang()
  data.looks=girls.map((_,i)=>data.looks[i]||[0,0,0])
  data.looks.forEach((look,i)=>{if(look.length<3)look[2]=data.chest&&!data.hideHat&&i===data.girl?4:0})
  partnerId=companion=p2Mount=mountId=-1;duo=secondSkating=secondFlying=flying=false
@@ -3603,6 +3683,7 @@ renderer.setAnimationLoop(now=>{
  if(studio)return insideFrame(now)
  games.spin(time)
  animate(dt)
+ magicFrame()
  updateGameSites()
  if(!games.active)renderer.render(world,cam)
 })

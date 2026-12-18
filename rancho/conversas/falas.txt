@@ -428,3 +428,15 @@ g11sorry|henri|Opa! Desculpa! Você tá bem?
 g12sorry|dudu|Opa! Desculpa! Você tá bem?
 g13sorry|mel|Opa! Desculpa! Você tá bem?
 g14sorry|vicente|Opa! Desculpa! Você tá bem?
+village|bella|Bem-vindos à Vila da Música! Qual brincadeira vamos escolher?
+playNotes|alice|Escolha um instrumento e toque nas cores! No modo mágico, qualquer tecla toca a música.
+learnNotes|liz|Siga a luz! Toque na tecla que está brilhando.
+magicNotes|maju|Aperte qualquer letra ou toque nas cores para tocar a sua música!
+duetNotes|theo|Uma pessoa toca nas cores e a outra toca na bateria!
+talent|clara|Vamos fazer um show! Toque uma música pra gente dançar!
+artTime|helo|Escolha uma cor, desenhe e pendure o quadro na sua casa!
+cakeTime|mel|Vamos fazer um doce? Escolha a massa, a cobertura e os enfeites!
+campTime|davi|Vamos montar a barraca, assar um marshmallow e procurar estrelas!
+rareTime|liz|Escolha um ovo e faça carinho nele até o bichinho nascer!
+gardenTime|carmem|Plante uma sementinha e dê água pra ela crescer!
+mixTime|maju|Escolha dois ingredientes e misture. Vamos ver o que acontece!

@@ -2,6 +2,19 @@
 
 Jogo 3D em português para uma ou duas crianças explorarem o rancho, cuidarem dos animais e descobrirem seis minijogos pelo mapa.
 
+[Jogar no navegador](https://igorlaltuf.github.io/super-alice-rancho/)
+
+## Vila da Música
+
+Abra o mapa e escolha **🎹 Vila da Música**. A vila também fica no menu Aventuras. Em **Instrumentos**, escolha um som e um modo de tocar.
+
+- **Mágico** toca a próxima nota da cantiga quando você pressiona uma letra, um número, a barra de espaço ou uma tecla colorida.
+- **Aprender** mostra a próxima tecla com uma estrela.
+- **Livre** usa A S D F G H J K para tocar de dó a dó.
+- **Dupla** combina as letras do piano com os números 1 a 4 para a bateria.
+
+No celular, toque nas cores. A vila também tem show de talentos, pintura, confeitaria, acampamento, ovos misteriosos, horta e poções. O desenho pode ser pendurado na Casa da Alice.
+
 ## Como jogar
 
 Baixe [docs/index.html](docs/index.html) pelo botão **Download raw file** do GitHub e abra o arquivo no navegador. O jogo inclui os sons, as vozes e os modelos 3D e funciona sem internet. O progresso fica no navegador do aparelho.
