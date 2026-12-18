@@ -241,10 +241,10 @@ body.inside>#speech{top:69px}
 #care .requested{outline:3px solid #e95378;outline-offset:1px}
 #care .requested.padSelected{outline:4px solid #633bab}
 dialog[open]{max-height:94dvh;overflow:auto;touch-action:pan-y}
-#leftBar #pum{background:#d9f692;color:#39502f}
+#leftBar #gestures{background:#d9f692;color:#39502f}
 #home{top:276px}
 .yuck{position:absolute;transform:translate(-50%,-100%);font-size:28px;filter:drop-shadow(0 2px 1px white)}
-@media(max-width:740px),(max-height:600px){#home{top:243px}#leftBar #pum{padding:4px}}
+@media(max-width:740px),(max-height:600px){#home{top:243px}#leftBar #gestures{padding:4px}}
 @media(max-height:500px){#home{top:207px}}
 #snowInvite{position:absolute;bottom:12px;z-index:6;left:50%;transform:translateX(-50%);padding:9px 12px;white-space:nowrap;text-align:center}
 #snowInvite button{font-size:15px;margin-top:7px}
@@ -483,6 +483,31 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
  .split #leftBar{gap:3px}
  .split #leftBar button{height:clamp(28px,5.2dvh,39px);min-height:0}
 }
+#leftBar #roll{background:#94e6f0}
+#routes{background:radial-gradient(ellipse at 96% 3%,#e2f9ff,transparent 33%),radial-gradient(ellipse at 12% 25%,#65c496,transparent 40%),linear-gradient(#b998dd,#cadd75 41%,#a3de81 65%,#fed088 77%,#71cdde 78%,#51b9dd)}
+#routes button:not(.token){min-height:clamp(45px,8dvh,64px);border-radius:16px;line-height:1.02;font-size:clamp(10px,2.75vw,15px)}
+#routes button span{font-size:clamp(20px,4dvh,30px)}
+#routes button.gamePin:not(.token){width:18%;overflow-wrap:anywhere;font-size:clamp(9px,2.6vw,14px)}
+#routes button:nth-of-type(10):not(.gamePin){background:#e0f4ff}
+#routes button.gamePin{background:#ffeb93}
+#routes .atlasNote{position:absolute;transform:translate(-50%,-50%);color:#124875;white-space:nowrap}
+#atlasTabs,#atlasStars{display:flex;justify-content:center;gap:7px;margin:8px auto}
+#atlasTabs button,#atlasStars button{padding:3px 10px;border-width:2px;font-size:15px}
+#atlasTabs [aria-pressed=true]{background:#6743a4;color:white}
+#atlasStars button:disabled{background:#47a670;color:white}
+#mapDialog{width:min(690px,97vw)}
+#mapDialog #routes{height:clamp(340px,52dvh,490px)}
+#mapDialog h2{margin:0}
+#mapDialog #speech{position:static}
+#playBar.chase{display:grid;grid-template-columns:repeat(4,1fr)}
+#playBar.chase button{min-width:45px;padding:3px;font-size:12px;flex-direction:row}
+#playHUD:has(#playBar.chase) #playTip{bottom:124px}
+@media(max-width:740px),(max-height:600px){
+ #leftBar :is(#roll,#gestures) span{display:none}
+ #leftBar :is(#roll,#gestures){min-width:44px;font-size:19px}
+ #home{top:354px}
+}
+@media(max-height:500px){#home{top:204px}#atlasTabs{margin:4px}}
 </style>
 <div id="playHUD" hidden>
  <div class="panel" id="playHead"><b id="playName"></b><small id="playScore"></small></div>
@@ -518,7 +543,7 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
 <div id="care" class="panel" hidden></div>
 <dialog id="journal" class="panel"><h2>Diário do rancho</h2><div id="entries"></div><p id="explain"></p><button id="back">Voltar</button> <button id="next" hidden>Novo dia</button></dialog>
 <div class="panel" id="riding" hidden><button id="fly">Voar</button><button id="off">Desmontar</button></div>
-<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="mapPlayers" hidden><button></button> <button></button></div><div id="routes"></div><p id="mapTask"></p><button id="mapGames">🎪 Minijogos</button> <button id="cancel">Voltar</button></dialog>
+<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="mapPlayers" hidden><button></button> <button></button></div><div id="atlasTabs"><button id="placesTab">🧭 Lugares</button> <button id="funTab">🎪 Brincadeiras</button></div><div id="routes"></div><div id="atlasStars"></div><p id="mapTask"></p><button id="mapGames">🎪 Minijogos</button> <button id="cancel">Voltar</button></dialog>
 <button id="plush" aria-label="Pelúcias">🧸 <span>Pelúcias</span></button>
 <dialog class="panel" id="toyBox"><h2>Escolha uma pelúcia</h2><div id="shelf"></div><button id="putBack">Voltar</button></dialog>
 <div id="transport">
@@ -535,8 +560,9 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
 <button id="hub" aria-label="Aventuras"><svg viewBox="0 0 32 32"><path d="M6 13V8Q6 1 16 1Q26 1 26 8V13" stroke="#593550" stroke-width="3" fill="none"/><rect x="2" y="6" width="28" height="25" rx="8" fill="#ffb64b"/><rect x="4" y="16" width="24" height="13" rx="5" fill="#ed645c"/><path fill="#fff4c2" d="M16 10l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/></svg><span>Aventuras</span></button>
 
 <button id="run" aria-label="Correr" aria-pressed="false" title="Correr (Shift)">🏃 <span>Correr</span></button>
+<button id="roll" title="Cambalhota (C)" aria-label="Cambalhota">🤸 <span>Cambalhota</span></button>
 <button id="play" aria-label="Minijogos" title="Minijogos (N)">🎪 <span>Minijogos</span></button>
-<button id="pum" aria-label="Soltar pum" title="Soltar pum (P)">💨 Pum</button>
+<button id="gestures" aria-label="Interações" title="Interações (I)">🤗 <span>Interações</span></button>
 </div>
 <dialog class="panel" id="village" aria-labelledby="vTitle">
  <nav><button id="vBack">‹ Vila</button><h2 id="vTitle"></h2><button id="vClose">✕ Sair</button></nav>

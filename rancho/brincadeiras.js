@@ -1,6 +1,6 @@
 // The ranch stays paused while the children play. Nothing here moves a saved pet.
 export function createGames({T,$,world,renderer,group,ball,box,ring,cyl,rod,bake,flower,
- girl,pet,addOutfits,wear,girls,data,save,beginBook,book,card,launch,stopChat,speak,chime,sound,
+ girl,pet,addOutfits,wear,girls,portrait,data,save,beginBook,book,card,launch,stopChat,speak,chime,sound,
  party,canPlay,clear,reset}){
  const pi=Math.PI,white=0xfff9e8,cream=0xffe4ad,yellow=0xffc438,rose=0xf5517a,aqua=0x18b7ae,navy=0x443667,blue=0x4181e4
  const colors=[rose,blue,yellow,aqua],sides=[-1,1],clamp=x=>Math.max(0,Math.min(1,x))
@@ -10,7 +10,11 @@ export function createGames({T,$,world,renderer,group,ball,box,ring,cyl,rod,bake
   ['🦸','Resgate de super-heróis','mgRescue','Salve os animais nos telhados'],
   ['⛄','Guerra de neve','mgSnow','Acerte a turma com cinco bolinhas'],
   ['🎡','Parque de diversões','mgPark','Brinque nas quatro atrações'],
-  ['🪩','Festa da dança','mgDance','Repita os passos na ordem']
+  ['🪩','Festa da dança','mgDance','Repita os passos na ordem'],
+  ['🏃','Pega-pega','tagRun','Pegue a estrela!'],
+  ['🥔','Corrida de saco','sack','Pule até a bandeira!'],
+  ['🎣','Pescaria mágica','magicLake','Lance a linha e espere a luz!'],
+  ['🎂','Festa de aniversário','candles','Hora do parabéns!']
  ]
  const hud=$('playHUD'),bar=$('playBar'),result=$('celebrate'),camera=new T.OrthographicCamera(-8,8,6,-6,.1,120)
  let game=null,stage,players,clock=0,mode,step,act,buttons=[],markers=[],cursor=[0,0],held=[false,false],turn=0
@@ -45,8 +49,8 @@ export function createGames({T,$,world,renderer,group,ball,box,ring,cyl,rod,bake
  function menu(){
   if(!canPlay())return
   if(game)exit()
-  beginBook('Minijogos','⭐ '+Object.keys(data.medals).length+' de 6 brincadeiras completas','playHub')
-  list.forEach(([emoji,name],i)=>card(emoji,name,launch(()=>start(i)),data.medals[i]?'⭐ '+data.medals[i]+' ×':''))
+  beginBook('Minijogos','⭐ '+Object.keys(data.medals).length+' de '+list.length+' brincadeiras completas','playHub')
+  list.forEach(([emoji,name],i)=>card(emoji,name,launch(()=>i===9?chooseBirthday():start(i)),data.medals[i]?'⭐ '+data.medals[i]+' ×':''))
  }
  function end(text){
   if(!result.hidden)return
@@ -74,7 +78,7 @@ export function createGames({T,$,world,renderer,group,ball,box,ring,cyl,rod,bake
   const i=buttons.length,b=document.createElement('button')
   b.innerHTML='<b>'+symbol+'</b>'+label
   if(color)b.style.background=color
-  b.onclick=()=>select(i,players.length===1?0:mode===1?i:turn)
+  b.onclick=()=>select(i,players.length===1?0:(mode===1||mode===7)?i:turn)
   buttons.push(b);bar.append(b);return b
  }
  function target(obj,dy,r,label,mark=''){
@@ -104,15 +108,17 @@ export function createGames({T,$,world,renderer,group,ball,box,ring,cyl,rod,bake
   if(d&&mode!==1)navigate(j,d)
   if(ok){
    if(buttons[cursor[j]]?.disabled)navigate(j,1)
-   select(mode===1?j:cursor[j],j)
+   select((mode===1||mode===7)?j:cursor[j],j)
   }
  }
  function pad(j,edge,x,z){
+  if(game.axis&&result.hidden){game.axis(j,x,z);if(edge(1)||edge(9))exit();return}
   const dir=Math.abs(x)>.53?Math.sign(x):Math.abs(z)>.53?Math.sign(z):0
   if(edge(3))speak(list[mode][2])
   input(j,held[j]===dir?0:dir,edge(0),edge(1)||edge(9));held[j]=dir
  }
  function key(code){
+  if(game.hold&&result.hidden&&/^(Arrow|Key[WASD])/.test(code))return game.hold(code,true)
   if(code==='KeyN')return menu()
   if(code==='KeyR')return speak(list[mode][2])
   const j=players.length===2&&['KeyA','KeyD','KeyW','KeyS','KeyF'].includes(code)?1:0
@@ -124,6 +130,7 @@ export function createGames({T,$,world,renderer,group,ball,box,ring,cyl,rod,bake
   if(!canPlay())return
   if(game)exit()
   clear();sound();stopChat()
+  bar.classList.toggle("chase",i===6&&party().length===2)
   mode=i;clock=0;turn=0;cursor=[0,1];held=[0,0]
   game={width:14,height:10,aim:1.6,tilt:.48}
   stage=new T.Scene();stage.background=new T.Color(0x96e5fc)
@@ -135,7 +142,7 @@ export function createGames({T,$,world,renderer,group,ball,box,ring,cyl,rod,bake
   document.body.classList.add('playing')
   $('playName').textContent=list[i][0]+' '+list[i][1]
   score('');tip(list[i][3])
-  ;[hide,race,rescue,snow,parkGame,dance][i]()
+  ;[hide,race,rescue,snow,parkGame,dance,chase,sack,fishing,birthday][i]()
   cursor[1]=Math.min(1,buttons.length-1)
   speak(list[i][2]);frame(0)
  }
@@ -157,6 +164,206 @@ export function createGames({T,$,world,renderer,group,ball,box,ring,cyl,rod,bake
  }
  $('quitGame').onclick=exit;$('otherGame').onclick=menu;$('againGame').onclick=()=>start(mode)
  $('playPad').onclick=()=>speak(list[mode][2])
+ function sack(){
+  grass()
+  game.tilt=.63;game.height=12;game.width=14
+  const track=group(stage)
+  for(const z of [-2.9,0,2.9])box(track,white,0,.026,z,13,.05,.095)
+  for(let n=-5;n<=5;n++)for(let i=0;i<2;i++)box(track,(i+n)%2?navy:white,5+i*.38,.06,n*.5,.38,.08,.5)
+  for(const s of sides){
+   cyl(track,navy,5.2,1.35,s*3,.064,2.7)
+   box(track,rose,5.6,2.4,s*3,.85,.59,.08)
+  }
+  bake(track)
+  const runners=players.concat(friends(2-players.length)).map((m,i)=>{
+   const bag=group(stage)
+   cyl(bag,i?blue:rose,0,.54,0,.52,1.05,.63)
+   cyl(bag,cream,0,.93,0,.65,.12)
+   for(const s of sides)box(bag,white,s*.23,.49,.52,.09,.68,.06)
+   bake(bag)
+   m.root.rotation.y=1.1
+   m.arms.forEach((arm,k)=>arm.rotation.z=sides[k]*1.23)
+   if(i<players.length)button('⬆','J'+(i+1)+' • Pular',i?'#c0eaff':'#ffcee4')
+   return {m,bag,shade:shadow(0,0),n:0,since:-5}
+  })
+  let winner=-1
+  act=(i,j)=>{
+   const r=runners[j]
+   if(r.n===10||clock-r.since<.45)return
+   r.since=clock;r.n++;chime(380+r.n*36)
+  }
+  step=()=>{
+   if(players.length===1&&clock>2&&clock-runners[1].since>1.22)act(0,1)
+   runners.forEach(({m,bag,shade,n,since},i)=>{
+    const u=clamp((clock-since)/.45),x=-5+n-1+u,z=sides[i]*1.43,y=3.32*u*(1-u)
+    bag.position.set(x,y,z);m.root.position.set(x,y+.16,z);shade.position.set(x,.11,z)
+    m.body.rotation.z=Math.sin(u*pi)*.32
+    if(n===10&&u===1&&winner<0)winner=i
+   })
+   score('🏁 '+runners.map(r=>r.n+'/10').join('   •   '))
+   if(runners.every((r,j)=>j>=players.length||r.n===10&&clock-r.since>.65))
+    end(players.length===1?'Dez saltos até a bandeira!':girls[party()[winner]]+' chegou primeiro! Viva a dupla!')
+  }
+ }
+ function chase(){
+  grass();game.tilt=.82;game.aim=.8;game.width=13;game.height=14
+  const pair=players.concat(friends(2-players.length)),shades=[shadow(0,0),shadow(0,0)]
+  const mark=group(stage)
+  for(let k=0;k<5;k++){
+   const arm=group(mark);arm.rotation.z=k*2*pi/5
+   cyl(arm,yellow,0,.29,0,.26,.66,.015)
+  }
+  bake(mark)
+  const heldKeys=new Set(),axes=[new T.Vector2(),new T.Vector2()],tap=[new T.Vector2(),new T.Vector2()]
+  const dirs=[['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'],['KeyA','KeyD','KeyW','KeyS']]
+  let hunter=0,caught=0,safeUntil=0
+  function restart(){
+   pair.forEach((m,i)=>m.root.position.set(sides[i]*3.2,0,0))
+   safeUntil=clock+.55
+   tip('✨ '+girls[party()[hunter]]+', pegue a estrela!')
+  }
+  restart()
+  game.hold=(code,on)=>on?heldKeys.add(code):heldKeys.delete(code)
+  game.axis=(j,x,z)=>axes[j].set(x,z)
+  for(let j=0;j<players.length;j++)for(let i=0;i<4;i++){
+   const b=button(['←','→','↑','↓'][i],'J'+(j+1),j?'#b8ddff':'#ffd8e1')
+   b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);heldKeys.add(dirs[j][i])}
+   b.onlostpointercapture=()=>heldKeys.delete(dirs[j][i])
+  }
+  act=i=>tap[Math.floor(i/4)].set([-.7,.7,0,0][i%4],[0,0,-.7,.7][i%4])
+  step=dt=>{
+   const target=1-hunter
+   pair.forEach((m,j)=>{
+    const v=m.root.position,d=axes[j].clone()
+    const [l,r,u,b]=dirs[j].map(code=>+heldKeys.has(code))
+    d.x+=r-l;d.y+=b-u
+    if(j===1&&players.length===1)d.set(4*Math.cos(clock*1.17)-v.x,2.8*Math.sin(clock*1.17)-v.z)
+    d.clampLength(0,1).multiplyScalar(dt*(j===hunter?5.9:players.length===1?2.15:4.25))
+    if(!d.length())d.copy(tap[j])
+    tap[j].set(0,0)
+    if(clock<safeUntil)d.set(0,0)
+    v.x=T.MathUtils.clamp(v.x+d.x,-5.2,5.2);v.z=T.MathUtils.clamp(v.z+d.y,-3.4,3.4)
+    if(d.length())m.root.rotation.y=Math.atan2(d.x,d.y)
+    m.legs.forEach((l,k)=>l.rotation.x=d.length()?sides[k]*.68*Math.sin(clock*14):0)
+    shades[j].position.set(v.x,.03,v.z)
+   })
+   mark.position.copy(pair[target].root.position);mark.position.y=2.82+.13*Math.sin(clock*5);mark.rotation.x=-.75
+   if(clock>safeUntil&&pair[0].root.position.distanceTo(pair[1].root.position)<1.29){
+    chime(830);caught++
+    if(caught===3)end('Três pegadas! Que turma veloz!')
+    else{if(players.length===2)hunter=target;restart()}
+   }
+   score('⭐ '+caught+' / 3')
+  }
+ }
+ function fishing(){
+  grass();game.tilt=.59
+  const lake=group(stage)
+  ball(lake,0x49c6d9,0,.02,0,7.5,.1,4.4)
+  for(let i=0;i<8;i++)box(lake,0xae6d39,0,.19,2.67+i*.34,4,.17,.32)
+  for(let i=0;i<24;i++)ball(lake,0xc7faff,Math.cos(i*4)*5,.15,Math.sin(i*7)*2.8,.36,.03,.074)
+  bake(lake)
+  players.forEach((m,i)=>{
+   m.root.position.set(sides[i]*.93,.28,3.3);m.root.rotation.y=2.73
+   rod(stage,navy,[m.root.position.x,1.02,3.2],[.05,2.66,.12],.044)
+  })
+  const bob=group(stage),shine=ring(stage,yellow,0,.26,0,.67,.092)
+  ball(bob,rose,0,0,0,.27);cyl(bob,white,0,0,0,.28,.12)
+  cyl(bob,white,0,1.2,0,.016,2.3);bake(bob);shine.rotation.x=pi/2
+  const prize=group(stage)
+  const prizes=[0xff9f26,0x53afff,null,0xf78ec7,null].map((color,i)=>{
+   const item=group(prize)
+   if(i===2){
+    for(const side of sides)cyl(item,side===1?0x80ffff:0x479fff,0,.45*side,0,.68,.9,.025).rotation.z=side===1?0:pi
+   }else if(i===4){
+    ring(item,yellow,-.68,0,0,.42,.12)
+    box(item,yellow,.38,0,0,1.42,.22,.22)
+    for(const x of [.51,.96])box(item,yellow,x,-.23,0,.21,.44,.2)
+   }else{
+    ball(item,color,0,0,0,.86,.56,.38)
+    cyl(item,yellow,-.95,0,0,.51,.62,.07).rotation.z=-pi/2
+    ball(item,navy,.4,.16,.34,.083)
+    if(i===3)colors.forEach((c,k)=>ball(item,c,-.54+.19*k,0,.29,.1,.38,.12))
+   }
+   bake(item);return item
+  })
+  const names=['🐠 Peixe-sol','🐟 Peixe-lua','💎 Cristal azul','🌈 Peixe arco-íris','🗝️ Chave encantada']
+  const cast=button('🎣','Lançar')
+  let bite=0,until=0,n=0,kind=0
+  act=()=>{
+   if(until)return
+   if(!bite){bite=clock+1+Math.random()*1.5;tip('Olhe a boia vermelha…');cast.textContent='🎣 Esperar';chime(458);return}
+   if(clock<bite)return
+   kind=Math.floor(Math.random()*names.length)
+   n++;bite=0;until=clock+1.5
+   data.catches??=[];if(!data.catches.includes(kind))data.catches.push(kind)
+   save();chime(987);tip(names[kind]+' • Coleção '+data.catches.length+'/5')
+   cast.classList.remove('lit');cast.textContent='🎉 Viva!'
+  }
+  step=()=>{
+   bob.visible=!!bite;shine.visible=!!bite&&clock>=bite
+   if(shine.visible){cast.classList.add('lit');cast.textContent='🎣 Puxar!';tip('Fisgou! Puxe a linha!')}
+   bob.position.y=.41+.09*Math.sin(clock*(shine.visible?17:3))
+   shine.scale.setScalar(1+.16*Math.cos(clock*8))
+   prize.visible=!!until
+   if(until)prizes.forEach((m,i)=>m.visible=i===kind)
+   prize.position.y=.6+Math.sin((until-clock)/1.5*pi)*1.5
+   prize.rotation.z=.21*Math.cos(clock*13)
+   score('🎣 '+n+'/3')
+   if(until&&clock>until){
+    until=0;cast.textContent='🎣 Lançar'
+    if(n===3)end('Três surpresas do lago!')
+   }
+  }
+ }
+ function chooseBirthday(){
+  beginBook('Festa de aniversário','De quem é o aniversário?','candles')
+  girls.forEach((name,i)=>card(portrait(i),name,launch(()=>{data.birthday=i;start(9)})))
+ }
+ function birthday(){
+  grass();game.width=12;game.height=11
+  const chosen=data.birthday??party()[0]
+  const kids=[party().includes(chosen)?players[party().indexOf(chosen)]:child(chosen)]
+  for(let k=1;k<=4;k++)kids.push(child((chosen+k)%girls.length))
+  const partyScene=group(stage),candles=group(stage)
+  for(let i=0;i<8;i++){
+   const x=(i-3.5)*1.25
+   cyl(partyScene,cream,x,1.83,-3,.023,3.6)
+   ball(partyScene,colors[i%4],x,3.65+.42*Math.sin(i*5),-3,.53,.68,.53)
+  }
+  cyl(partyScene,cream,0,.55,1.6,1.65,1.1);cyl(partyScene,rose,0,1.16,1.6,1.73,.18)
+  for(let i=0;i<2;i++)cyl(partyScene,i?yellow:white,0,1.51+i*.49,1.6,1.05-i*.31,.51)
+  for(let i=-2;i<=2;i++){
+   cyl(partyScene,aqua,i*.26,2.44,1.6,.06,.39)
+   ball(candles,yellow,i*.26,2.76,1.6,.099,.17,.1)
+  }
+  bake(partyScene);bake(candles)
+  const music=[0,0,2,0,5,4,0,0,2,0,7,5,0,0,12,9,5,4,2,10,10,9,5,7,5]
+  let phase=0,tune=0,next=0,finish=0
+  const b=button('🎵','Cantar')
+  const gift=group(stage);box(gift,blue,0,0,0,1.1,1,1.1);box(gift,yellow,0,0,0,.19,1.06,1.15);bake(gift)
+  gift.position.set(2.2,1.7,1.8)
+  tip('Feliz aniversário, '+girls[chosen]+'!')
+  act=()=>{
+   if(phase===0){phase=1;next=clock;b.textContent='🎵 Parabéns!';b.disabled=true}
+   else if(phase===2){phase=3;chime(978);b.textContent='🎁 Abrir presente'}
+   else if(phase===3){phase=4;finish=clock+1;chime(1318)}
+  }
+  step=()=>{
+   kids.forEach((m,i)=>{
+    const pulse=phase?Math.abs(Math.sin(clock*6+i)):.02
+    m.root.position.set([0,-2,2,-4,4][i],pulse*.32,i===0?-1:-.25)
+    m.arms.forEach((a,k)=>a.rotation.z=sides[k]*(.45+1.9*pulse))
+   })
+   if(phase===1&&clock>=next){
+    chime(349.23*2**(music[tune]/12),0,.38)
+    next=clock+([5,11,18,24].includes(tune)?.55:tune===0||tune===6||tune===12||tune===19?.18:.27)
+    if(++tune===music.length){phase=2;b.disabled=false;b.textContent='💨 Soprar!'}
+   }
+   candles.visible=phase<3;gift.visible=phase<4
+   if(phase===4){score('🎁 🧸');if(clock>=finish)end('Parabéns, '+girls[chosen]+'! Que festa linda!')}
+  }
+ }
  function grass(snow=false){
   const g=group(stage)
   box(g,snow?0xecfcff:0x8fd775,0,-.18,0,90,.32,60)
@@ -447,7 +654,7 @@ export function createGames({T,$,world,renderer,group,ball,box,ring,cyl,rod,bake
   return {base,pods,rotate(a){spin.rotation.z=a;pods.forEach(g=>g.rotation.z=-a)}}
  }
  const landmark=wheel(world)
- landmark.base.position.set(-16,0,12)
+ landmark.base.position.set(32,0,-64)
  function parkGame(){
   game.aim=2.6;game.width=16;game.height=14;game.tilt=.34
   grass()
@@ -595,6 +802,6 @@ export function createGames({T,$,world,renderer,group,ball,box,ring,cyl,rod,bake
    if(done&&clock>done)end('Quatro sequências! A pista é de vocês!')
   }
  }
- return {list,get active(){return !!game},get dancing(){return game&&mode===5},
-  menu,start,key,pad,frame,park:landmark.base,spin:t=>landmark.rotate(t*.23)}
+ return {list,get active(){return !!game},get dancing(){return game&&(mode===5||mode===9)},
+  menu,chooseBirthday,start,key,pad,frame,release:code=>game?.hold?.(code,false),park:landmark.base,spin:t=>landmark.rotate(t*.23)}
 }

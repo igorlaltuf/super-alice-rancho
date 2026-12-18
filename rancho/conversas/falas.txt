@@ -439,3 +439,18 @@ campTime|davi|Vamos montar a barraca, assar um marshmallow e procurar estrelas!
 rareTime|liz|Escolha um ovo e faça carinho nele até o bichinho nascer!
 gardenTime|carmem|Plante uma sementinha e dê água pra ela crescer!
 mixTime|maju|Escolha dois ingredientes e misture. Vamos ver o que acontece!
+roll|theo|Olha a minha cambalhota!
+gestures|alice|O que vamos fazer? Chegue perto de alguém pra abraçar ou fazer cócegas!
+hug|clara|Um abraço bem apertado!
+tickle|dudu|Ai, que cócegas!
+silly|helo|Olha a minha careta!
+treeHome|liz|Vamos construir uma casa na árvore! Escolha a cor do telhado e os móveis.
+magicLake|maju|Vamos pescar! Jogue a linha e toque na boia quando ela brilhar!
+adopt|bella|Escolha um filhotinho! Ele vai acompanhar você pelo rancho.
+candles|mel|Vamos fazer uma festa? Escolha o aniversariante, prepare o bolo e sopre as velinhas!
+morph|alice|Qual bichinho você quer virar? Pode voltar ao normal quando quiser.
+spell|liz|Use a varinha perto das pedrinhas brilhantes para fazer magia!
+tagRun|davi|Vamos brincar de pega-pega! Corra até encostar no amigo que tem a estrela.
+sack|theo|Toque no botão para pular! Chegue até a bandeirinha!
+kick|leo|Corra até a bola pra chutar! Faça gol entre as traves!
+trails|bella|Siga as placas ou toque num lugar no mapa. Tem surpresas pelo caminho!

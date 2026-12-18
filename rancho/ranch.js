@@ -1,3 +1,5 @@
+import {landscape,outings} from './mundo.js'
+import {trailGames} from './trilhas.js'
 import {createVillage} from './vila.js'
 import {titleScene,createPicker} from './inicio.js'
 import {createGames} from './brincadeiras.js'
@@ -78,7 +80,7 @@ function bake(p,tiled=false){
  }
 }
 const land=group(world)
-box(world,0x9fda71,0,-.19,0,210,.36,110).castShadow=false
+box(world,0x9fda71,0,-.19,-26,236,.36,200).castShadow=false
 function flower(p,x,y,z,f,s){
  let a=group(p,x,y,z)
  a.scale.setScalar(s)
@@ -89,7 +91,7 @@ function flower(p,x,y,z,f,s){
 const walls=[]
 // Trunks block walkers and wheels. Flying mounts can clear them.
 function trunk(x,z,r){
- if(z+r+.65>=-4&&Math.abs(x)<=74)wall(x,z,2*r,2*r,2)
+ if(z+r+.65>=-80&&Math.abs(x)<=86)wall(x,z,2*r,2*r,2)
 }
 function tree(x,z,s,parent=land){
  trunk(x,z,.32*s)
@@ -101,8 +103,8 @@ function tree(x,z,s,parent=land){
  for(let i=0;i<6;i++)ball(a,color===0xffa4b2?0xffd1c7:0xff734a,Math.sin(i*3.9)*1.06,2+rnd()*1.42,.92,.16)
 }
 for(let i=-6;i<=6;i++){
- tree(i*3,-11-rnd()*3,1+rnd()*.7)
- ball(land,0x7fcb96,i*4,0,-22,7,4+rnd()*4,6)
+ tree(i*3+(i===0?1.6:0),-11-rnd()*3,1+rnd()*.7)
+ ball(land,0x7fcb96,i*4,0,-91,7,4+rnd()*4,6)
 }
 for(let [x,z,s] of [[-9,-5.8,1.2],[3.2,-7,1.15],[10,-6,1.1],[-10,9,.77],[10.9,9,.77],[-5,9,.85]])tree(x,z,s)
 // Collision footprints in world coordinates, expanded by the child's radius.
@@ -132,7 +134,7 @@ function clearWalls(p,old=null,y=0){
     let best=Infinity,edge
     for(const v of edges){
      const d=(v.x-p.x)**2+(v.z-p.z)**2
-     if(v.z< -4||d>=best||walls.some(w=>solid(w,y)&&insideWall(v,w)))continue
+     if(v.z< -80||d>=best||walls.some(w=>solid(w,y)&&insideWall(v,w)))continue
      best=d;edge=v
     }
     if(edge){p.x=edge.x;p.z=edge.z}
@@ -163,7 +165,7 @@ function corners(y){
  for(const w of walls)if(solid(w,y)){
   for(const x of [w.left-.16,w.right+.16])for(const z of [w.back-.16,w.front+.16]){
    const v=point(x,z)
-   if(z< -4||z>56||Math.abs(x)>73||walls.some(b=>solid(b,y)&&insideWall(v,b)))continue
+   if(z< -80||z>56||Math.abs(x)>86||walls.some(b=>solid(b,y)&&insideWall(v,b)))continue
    const item={v,links:[]}
    for(const other of nodes)if(!blocked(v,other.v,y)){
     item.links.push(other);other.links.push(item)
@@ -283,10 +285,10 @@ for(let i=0;i<30;i++){
 bake(land,true)
 const sides=[-1,1]
 
-const places=['Rancho de Unicórnios','Floresta de Cristal','Cidade das Flores','Campo de Flores','Piquenique','Praia das Conchas','Ilha do Farol','Ilha Coral','Ilha Pirata','Mar Azul','Montanha de Neve','Bosque das Fadas','Base dos Heróis','Savana Selvagem']
+const places=['Rancho de Unicórnios','Floresta de Cristal','Cidade das Flores','Campo de Flores','Piquenique','Praia das Conchas','Ilha do Farol','Ilha Coral','Ilha Pirata','Mar Azul','Montanha de Neve','Bosque das Fadas','Base dos Heróis','Savana Selvagem','Lago das Lanternas','Mata das Copas','Vale da Lua','Parque do Sol','Campinho','Colinas do Vento','Trilha das Araucárias']
 const forest=group(world),city=group(world)
 function pine(x,z,s){
- trunk(x-32,z,.31*s)
+ trunk(x-32,z-30,.31*s)
  const g=group(forest,x,0,z);g.scale.setScalar(s)
  cyl(g,wood,0,1,0,.24,2)
  for(let j=0;j<3;j++)cyl(g,[0x247f79,0x2d9a7c,0x60c68c][j],0,1.85+j*.91,0,1.47-j*.21,2.15,.04)
@@ -331,7 +333,7 @@ for(let j=-6;j<=6;j++)for(let k=-7;k<=7;k++){
 }
 function shop(x,z,angle,i){
  // City geometry is local to its parent at x=32.
- wall(32+x+(angle?-.34:0),z+(angle?0:.34),angle?4.5:3.94,angle?3.94:4.5)
+ wall(32+x+(angle?-.34:0),z-30+(angle?0:.34),angle?4.5:3.94,angle?3.94:4.5)
  const g=group(city,x,0,z)
  g.rotation.y=angle
  const f=[0xf38492,0x41b4bd,0xc99af6,0xffac50][i%4],h=4+i%3*.56
@@ -370,9 +372,10 @@ for(let j=0;j<17;j++){
 }
 bake(city,true)
 // All landmarks use world space. The two paths meet at three crossroads.
-const stops=[[0,2],[-32,2],[32,2],[0,19],[-32,19],[32,19],[-32,49],[0,49],[32,49],[64,2],[64,19],[-64,2],[-64,19]]
-forest.position.x=-32
-city.position.x=32
+const stops=[[0,2],[-32,-28],[32,-28],[0,19],[-32,19],[32,19],[-32,49],[0,49],[32,49],[64,-62],[64,19],[-64,-62],[-64,19],[-64,-28],[-32,-62],[0,-62],[32,-62],[64,-28],[0,-28]]
+forest.position.set(-32,0,-30)
+city.position.set(32,0,-30)
+sparks.position.z=-30
 const starSpots=[[-16,5],[16,5],[0,12],[-16,19],[16,19]]
 const sections=[]
 for(let side=-2;side<=2;side++){
@@ -933,7 +936,7 @@ function hub(){
  card('👗','Guarda-roupa',launch(()=>enterStudio('outfit')))
  card('🥚','Berçário',nursery)
  card('🎮','Como jogar',controlsHelp)
- card('❄️','Montanha',launch(()=>go(64,2)),'Boneco de neve')
+ card('❄️','Montanha',launch(()=>go(64,-62)),'Boneco de neve')
  card('🦋','Bosque das Fadas',launch(()=>go(64,19)),'Flores mágicas')
  card('💞','Turma',friendsMenu)
  card('🗺️','Mapa',launch(showMap))
@@ -941,7 +944,7 @@ function hub(){
   data.voice=!data.voice;save();stopChat();hub()
  })
  card('⭐','Mais opções',options7)
- card('🎪','Minijogos',games.menu,'Seis brincadeiras')
+ card('🎪','Minijogos',games.menu,'Dez brincadeiras')
  card('🏡','Menu inicial',launch(showWelcome),'Salvar e voltar')
 }
 function options7(){
@@ -955,7 +958,7 @@ $('hub').onclick=hub
 $('exit7').onclick=()=>book.close()
 function controlsHelp(){
  beginBook('Controles','Joguem perto um do outro. Os prêmios são da dupla!','help')
- const rows=['A tela se divide quando vocês se afastam. No mapa, escolham J1 ou J2 antes do destino.','Analógico esquerdo ou direcional para andar','A para interagir, B para voltar ou descer','Y abre Aventuras, X abre o mapa','LB monta ou desmonta','J1 usa setas, E e R. J2 usa WASD, F e G','V abre Aventuras. Escolha a dupla no menu inicial.','Shift ou LT alterna a corrida. N abre os minijogos.']
+ const rows=['A tela se divide quando vocês se afastam. No mapa, escolham J1 ou J2 antes do destino.','Analógico esquerdo ou direcional para andar','A para interagir, B para voltar ou descer','Y abre Aventuras, X abre o mapa','LB monta ou desmonta. RB dá uma cambalhota.','Cambalhota • C ou X. Interações • I ou U.','J1 usa setas, E e R. J2 usa WASD, F e G','V abre Aventuras. Escolha a dupla no menu inicial.','Shift ou LT alterna a corrida. N abre os minijogos.']
  for(const text of rows){const r=document.createElement('p');r.className='wide';r.textContent=text;r.style.cssText='grid-column:1/-1;margin:0';$('cards').append(r)}
 }
 function showTeam(){
@@ -1142,7 +1145,7 @@ function resident(i){return i>=6?data.growth[i-6]>=3:i<3||i===3&&data.dragon||da
 function wild(i){return (i===4||i===5)&&!resident(i)}
 function layout(){
  for(const p of pets){
-  const [x,z]=wild(p.i)?[p.i===4?-34:34,.3]:home[p.i]
+  const [x,z]=wild(p.i)?[p.i===4?-34:34,-29.7]:home[p.i]
   p.x=x;p.z=z;p.root.position.set(x,0,z)
  }
 }
@@ -1155,6 +1158,19 @@ function go(x,z,announce=true,j=0){
  if(!j)leave()
  const pos=j?buddyPos():player.position
  const path=[]
+ // Northern destinations are linked by the two long trails.
+ if(pos.z< -5||z< -5){
+  const row=depth=>depth< -44?-58:depth< -5?-24:depth>32?49:depth>12?19:5
+  const a=row(pos.z),b=row(z)
+  if(Math.hypot(pos.x-x,pos.z-z)>12){
+   const lanes=[-64,-48,-16,0,16,48,64]
+   const score=u=>Math.abs(pos.x-u)+Math.abs(x-u)+.15*Math.abs(u-x)
+   const cross=lanes.reduce((u,v)=>score(u)<score(v)?u:v)
+   path.push(point(pos.x,a))
+   if(a!==b)path.push(point(cross,a),point(cross,b))
+   path.push(point(x,b))
+  }
+ }else{
  // Follow the closest junctions. Walking, riding and flying use the same path.
  const column=x=>x< -48?-64:x<-16?-32:x>48?64:x>16?32:0
  const a=column(pos.x),b=column(x)
@@ -1175,6 +1191,7 @@ function go(x,z,announce=true,j=0){
    }
    path.push(point(x,target))
   }
+ }
  }
  path.push(point(x,z))
  if(j){secondRoute=path;secondTrip=-1;chime(659);return}
@@ -1197,7 +1214,7 @@ mapIcons.push(
 )
 mapIcons.push('<path d="M1 29L15 3L30 29Z" fill="#72a1db"/><path d="M8 16L15 3L23 16L18 14L14 18Z" fill="white"/>','<g fill="#b572ee"><ellipse cx="9" cy="11" rx="8" ry="9"/><ellipse cx="23" cy="11" rx="8" ry="9"/><circle cx="10" cy="23" r="6"/><circle cx="22" cy="23" r="6"/></g><rect x="14" y="6" width="4" height="22" rx="2" fill="#523450"/>')
 mapIcons.push('<path fill="#df2850" d="M2 4L16 1 30 4V14Q30 25 16 31Q2 25 2 14Z"/><path fill="#ffea56" d="M17 4L8 17H15L13 27 24 12H17Z"/>','<circle cx="16" cy="17" r="15" fill="#a54a29"/><circle cx="16" cy="17" r="11" fill="#ffbe4b"/><circle cx="12" cy="15" r="2"/><circle cx="20" cy="15" r="2"/><ellipse cx="16" cy="21" rx="4" ry="3" fill="white"/><circle cx="16" cy="19" r="2"/>')
-const mapNames=['Rancho','Floresta','Cidade','Flores','Piquenique','Praia','Farol','Coral','Piratas','Neve','Fadas','Heróis','Savana']
+const mapNames=['Rancho','Floresta','Cidade','Flores','Piquenique','Praia','Farol','Coral','Piratas','Neve','Fadas','Heróis','Savana','Lago','Casa na árvore','Vale da Lua','Parque','Campinho','Colinas']
 function showMap(j=0){
  if(action||$('journal').open||$('mapDialog').open)return
  keys={}
@@ -1216,45 +1233,60 @@ function showMap(j=0){
   })
   select(traveler)
  }
- routes.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M10 11H90V50H10ZM30 11V89H70V11M50 11V89" fill="none" stroke="#ffefb9" stroke-width="7"/></svg>'
- function pin(b,x,z){
-  b.style.left=50+x*.625+'%'
-  b.style.top=(z<=19?11+(z-5)*39/14:50+(z-19)*39/30)+'%'
-  routes.append(b)
+ const atlas=[
+  [50,53],[30,32],[70,32],[50,72],[30,63],[70,68],[21,90],[50,90],[79,90],[90,11],[90,69],[10,11],[10,69],
+  [10,32],[30,11],[50,11],[70,11],[90,32],[50,32]
+ ]
+ const symbols=['🏡','🌲','🏘️','🌻','🧺','🏖️','🗼','🐚','🏴‍☠️','🏔️','🦋','🦸','🦁','🎣','🌳','🌙','🎡','⚽','🌾']
+ const fun=[[30,32],[50,32],[10,11],[90,11],[70,11],[70,32],[89,53],[30,11],[10,32],[40,70],[70,54],[50,11],[87,74],[20,55],[50,52],[90,32]]
+ function pin(b,x,y){
+  b.style.left=x+'%';b.style.top=y+'%';routes.append(b)
  }
- stops.forEach(([x,z],i)=>{
-  const b=document.createElement('button')
-  b.innerHTML=svg(mapIcons[i])+mapNames[i]
-  b.onclick=()=>go(x,z,true,traveler)
-  pin(b,x,z<10?5:z)
- })
+ function draw(layer){
+  $('placesTab').setAttribute('aria-pressed',!layer)
+  $('funTab').setAttribute('aria-pressed',layer)
+  routes.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M10 11H90V69H10ZM10 32H90M30 11V69M50 11V72M70 11V69" fill="none" stroke="#ffe9ac" stroke-width="3" stroke-linejoin="round"/><path d="M21 90Q50 60 79 90M21 90H79" fill="none" stroke="#d1ffff" stroke-width=".7" stroke-dasharray="2 2"/></svg>'
+  if(!layer)stops.forEach(([x,z],i)=>{
+   const b=document.createElement('button')
+   b.innerHTML='<span>'+symbols[i]+'</span>'+mapNames[i]
+   b.onclick=()=>go(x,z,true,traveler)
+   pin(b,...atlas[i])
+  })
+  else gameSites.forEach(({icon,name,label},i)=>{
+   const b=document.createElement('button')
+   b.className='gamePin';b.dataset.game=i;b.ariaLabel=name
+   b.innerHTML='<span>'+icon+'</span>'+(i===11?'Virar bicho':label)
+   b.onclick=()=>visitGame(i,traveler)
+   const medal=[0,1,2,3,4,5,null,null,8,null,9,null,null,6,7,null][i]
+   if(data.medals[medal]||i===6&&data.shows)b.classList.add('won')
+   pin(b,...fun[i])
+  })
+  if(layer){
+   const sea=nodeLabel('🌊 Mar Azul • Ilhas e tesouros')
+   pin(sea,50,92)
+  }
+  function nodeLabel(text){
+   const el=document.createElement('span');el.textContent=text;el.className='atlasNote';return el
+  }
+  for(let k=0;k<(duo?2:1);k++){
+   const pos=k?buddyPos():player.position
+   const marker=document.createElement('span')
+   if(k)marker.className='secondMarker'
+   else marker.id='marker'
+   marker.innerHTML=portrait(k?partnerId:data.girl)
+   const y=pos.z< -28?32+(pos.z+28)*21/34:pos.z<2?53+(pos.z-2)*.7:pos.z<19?53+(pos.z-2)*16/17:69+(pos.z-19)*21/30
+   pin(marker,T.MathUtils.clamp(50+pos.x*(pos.z>32?.9:.625)+(k?5:-5),4,96),T.MathUtils.clamp(y-7,4,96))
+  }
+ }
+ $('placesTab').onclick=()=>draw(false);$('funTab').onclick=()=>draw(true)
+ draw(false)
+ const stars=$('atlasStars');stars.replaceChildren()
  starSpots.forEach(([x,z],i)=>{
   const b=document.createElement('button')
-  b.className='token';b.textContent='★';b.ariaLabel='Estrela '+(i+1)
-  if(data.stars.includes(i)){b.disabled=true;b.textContent='✓'}
-  b.onclick=()=>go(x,z,true,traveler)
-  pin(b,x,z)
+  b.textContent=data.stars.includes(i)?'✓':'⭐';b.ariaLabel='Estrela '+(i+1)
+  b.disabled=data.stars.includes(i)
+  b.onclick=()=>go(x,z,true,traveler);stars.append(b)
  })
- gameSites.forEach(({icon,name,label,mx,my},i)=>{
-  const b=document.createElement('button')
-  b.className='gamePin';b.dataset.game=i;b.ariaLabel=name
-  b.innerHTML='<span>'+icon+'</span>'+label
-  if(data.medals[i]||i===6&&data.shows)b.classList.add('won')
-  b.style.left=mx+'%';b.style.top=my+'%'
-  b.onclick=()=>visitGame(i,traveler)
-  routes.append(b)
- })
- let marker=document.createElement('span')
- marker.id='marker';marker.innerHTML=portrait(data.girl)
- pin(marker,player.position.x,T.MathUtils.clamp(player.position.z,4,53))
- marker.style.marginLeft='-21px'
- marker.style.marginTop='-13px'
- if(duo){
-  const other=marker.cloneNode(false)
-  other.removeAttribute('id');other.className='secondMarker';other.innerHTML=portrait(partnerId)
-  other.style.marginLeft='16px'
-  pin(other,buddyPos().x,T.MathUtils.clamp(buddyPos().z,4,53))
- }
  $('mapTask').textContent=!data.chest?'🔑 '+data.keysFound.length+'/3 • '+places[nextClue()+6]:data.stars.length===5?'Arco-íris no campo de flores!':'Pegue as estrelas para criar um arco-íris!'
  $('mapDialog').showModal();speak('map')
 }
@@ -1264,11 +1296,14 @@ $('atlas').onclick=showMap
 $('cancel').onclick=()=>$('mapDialog').close()
 function region(x,z){
  if(isSea(x,z))return 9
- if(x< -48)return z<11?12:13
- if(x>48)return z<11?10:11
+ if(z< -45)return x< -48?12:x< -16?15:x<16?16:x<48?17:10
+ if(z< -12)return x< -48?14:x< -16?1:x<16?19:x<48?2:18
+ if(z< -6)return 20
+ if(x< -48)return 13
+ if(x>48)return 11
  if(z>32)return x<-16?6:x>16?8:7
  if(z>12)return x<-16?4:x>16?5:3
- return x<-16?1:x>16?2:0
+ return x< -16?4:x>16?5:0
 }
 function guideText(){
  const nearPet=(area===1||area===2)&&wild(area+3)
@@ -1279,6 +1314,7 @@ function guideText(){
   const done=area===10?snowPal.visible:fairyBloom.visible
   $('tip').textContent=done?(area===10?'Toque no Floco para brincar!':'Aventura completa!'):area===10?'Toque nos três flocos de neve!':'Encontre as três borboletas!'
  }
+ if(area>=14)$('tip').textContent='Siga as trilhas e procure as placas douradas!'
  $('location').textContent=places[area]
  $('home').hidden=player.position.length()<6
 }
@@ -1722,8 +1758,8 @@ for(let i=1;i<=4;i++){
  bake(h);hats.push(h)
 }
 data.looks.forEach((look,i)=>{if(look.length<3)look[2]=data.chest&&!data.hideHat&&i===data.girl?4:0})
-wall(30.1,-1.75,1.83,1.83,2.05)
-const millinery=group(world,30.1,0,-1.75)
+wall(30.1,-31.75,1.83,1.83,2.05)
+const millinery=group(world,30.1,0,-31.75)
 cyl(millinery,teal,0,.48,0,.67,.96,.6)
 cyl(millinery,cream,0,1,0,1.04,.17)
 const signHat=hats[1].clone()
@@ -2099,7 +2135,6 @@ function puffFrame(){
  }
  if(t>1.65)noses.length=0
 }
-$('pum').onclick=()=>toot()
 const ray=new T.Raycaster(),ground=new T.Plane(new T.Vector3(0,1,0),0)
 renderer.domElement.onpointerdown=e=>{
  if(atMenu||games.active)return
@@ -2157,7 +2192,7 @@ renderer.domElement.onpointerdown=e=>{
  if(destination)limit(destination)
 }
 function limit(v,airborne=flying){
- v.x=T.MathUtils.clamp(v.x,-73,73);v.z=T.MathUtils.clamp(v.z,-4,56)
+ v.x=T.MathUtils.clamp(v.x,-86,86);v.z=T.MathUtils.clamp(v.z,-80,56)
  if(airborne)return
  let dx=(v.x-8)/2.56,dz=(v.z-1.12)/2.94,r=Math.hypot(dx,dz)
  if(r<1){
@@ -2206,6 +2241,10 @@ onkeydown=e=>{
  }
  if(e.code==='KeyN')return games.menu()
  if(e.code.startsWith('Shift'))runToggle()
+ if(e.code==='KeyC')trails.roll(0)
+ if(e.code==='KeyX'&&duo)trails.roll(1)
+ if(e.code==='KeyI')trails.choices()
+ if(e.code==='KeyU'&&duo)trails.choices(1)
  if(e.code==='KeyP')toot()
  if(e.code==='KeyT')toggleDance()
  if(e.code==='KeyY'&&duo)toggleDance(1)
@@ -2221,7 +2260,7 @@ onkeydown=e=>{
  if(e.code==='Escape')selected>=0||destination?leave():showWelcome()
  if(e.code==='KeyE')interact(0)
 }
-onkeyup=e=>keys[e.code]=false
+onkeyup=e=>{keys[e.code]=false;if(games.active)games.release(e.code)}
 onblur=()=>keys={}
 let quality=1,split=false,stacked=false
 const focus=new T.Vector3(),view=new T.Vector3(3,17,26)
@@ -2269,7 +2308,7 @@ function camera(dt){
   framing=Math.min(1,cam.right*1.45/(Math.abs(pos.x-buddy.x)+4),cam.top*1.48/(Math.abs(pos.z-buddy.z)*.65+5))
  }
  if(!duo&&area===12&&Math.abs(pos.x+64)<9){
-  goal.set(-64,2.1,1.42)
+  goal.set(-64,2.1,-62.58)
   framing=Math.min(framing,cam.right/7.7,cam.top/7.3)
  }
  if(!duo&&area===13&&Math.abs(pos.x+64)<9){
@@ -2277,7 +2316,7 @@ function camera(dt){
   framing=Math.min(framing,cam.right/7.55,cam.top/6.6)
  }
  if(!duo&&area===10&&(!$('snowInvite').hidden||snowball.visible)&&Math.abs(pos.x-64)<8){
-  goal.set(64,1.72,1.36)
+  goal.set(64,1.72,-62.64)
   framing=Math.min(framing,cam.right/8.7,cam.top/7.3)
  }
  function follow({cam,focus},center,zoom){
@@ -2626,16 +2665,15 @@ function animate(dt){
 }
 // Two playgrounds across the trails west of the forest and picnic.
 const west=group(world)
-box(west,0x97d7ef,-64,.006,1.5,26,.095,19)
+box(west,0x97d7ef,-64,.006,-62.5,26,.095,19)
 box(west,0xf3cb76,-64,.013,17.25,26,.112,12.5)
-for(let k=0;k<25;k++)for(let j=0;j<2;j++)ball(west,j?0xffe29b:0xdff8ff,-40-k,.081,j?19:5,1,.033,1.1)
-for(let k=0;k<14;k++)ball(west,cream,-64,.086,5+k,1.03,.035,1)
+for(let k=0;k<25;k++)ball(west,0xffe29b,-40-k,.081,19,1,.033,1.1)
 for(let j=-5;j<=5;j++){
  const x=-64+j*2.47,h=3+(j*j+1)%5
- box(west,[0x3c479c,0x6d58ba,0x315ba0][(j+6)%3],x,h/2,-6,2.39,h,2,.13)
- for(let y=1;y<h;y++)for(let s of sides)box(west,(y+j)%3?0xffe88b:0x5cd9fa,x+s*.48,y,-4.98,.53,.48,.067)
- cyl(west,white,x,h+.56,-6,.043,1.25)
- ball(west,pink,x,h+1.22,-6,.113)
+ box(west,[0x3c479c,0x6d58ba,0x315ba0][(j+6)%3],x,h/2,-70,2.39,h,2,.13)
+ for(let y=1;y<h;y++)for(let s of sides)box(west,(y+j)%3?0xffe88b:0x5cd9fa,x+s*.48,y,-68.98,.53,.48,.067)
+ cyl(west,white,x,h+.56,-70,.043,1.25)
+ ball(west,pink,x,h+1.22,-70,.113)
 }
 for(let i=0;i<6;i++){
  const x=-74+i*4.1
@@ -2656,9 +2694,9 @@ function badge(g,size){
  }
  ball(g,0xffdf41,0,0,.065,size*.58,size*.58,size*.29)
 }
-const beacon=group(world,-64,5.15,-4.4)
+const beacon=group(world,-64,5.15,-68.4)
 badge(beacon,1.49);bake(beacon)
-const hoops=[[-68,.45],[-60,.45],[-64,7]].map(([x,z])=>{
+const hoops=[[-68,-63.55],[-60,-63.55],[-64,-57]].map(([x,z])=>{
  const g=group(world,x,2.51,z)
  ring(g,gold,0,0,0,1.26,.131)
  ring(g,white,0,0,.081,1.25,.059)
@@ -2728,7 +2766,7 @@ function helpWild(i){
   conversation(a.voice+'Yes',won?'wildWin':girlLine('yes'))
  }),'',true)
 }
-function heroFlight(v){return v.x< -50&&v.z<10.75}
+function heroFlight(v){return v.x< -50&&v.z< -53.25}
 function westFrame(){
  const here=area===12||secondArea()===12
  beacon.visible=data.rings.length===3
@@ -2784,7 +2822,7 @@ for(let j=0;j<9;j++){
   cyl(peaks,0x397886,x,1.31+k*.84,-4,1.31-k*.21,1.8,.01)
   cyl(peaks,white,x,1.61+k*.84,-4,1.036-k*.21,1.44,.021)
  }
- trunk(x,-4,.52);trunk(x,11.9,.26)
+ trunk(x,-68,.52);trunk(x,11.9,.26)
  cyl(grove,0x774551,x,1.2,11.9,.26,2.4)
  ball(grove,j%2?0xba7bde:0xfc88af,x,2.63,11.9,1.35,1.28,1.17)
  for(let n=-1;n<=1;n++)ball(grove,0xffed9d,x+n*.64,2.52+.37*Math.sin(n*3+j),12.95,.122)
@@ -2806,10 +2844,11 @@ for(let j=0;j<=24;j++){
 }
 for(let j=0;j<15;j++)ball(grove,0xffefcd,64,.085,5+j,1.09,.04,1.19)
 bake(peaks,true);bake(grove,true)
-const snowflakes=group(world,64,0,2)
+peaks.position.z=-64
+const snowflakes=group(world,64,0,-62)
 for(let i=0;i<60;i++)ball(snowflakes,white,rnd()*20-10,rnd()*7+1,rnd()*11-5,.043)
 bake(snowflakes)
-const snowPal=group(world,64,0,-1.15)
+const snowPal=group(world,64,0,-65.15)
 ball(snowPal,white,0,.85,0,.949)
 ball(snowPal,white,0,2.12,0,.751)
 cyl(snowPal,pink,0,1.56,0,.776,.234)
@@ -2833,7 +2872,7 @@ for(let j=-3;j<=3;j++){
 bake(fairyBloom)
 const questItems=[]
 for(let n=0;n<6;n++){
- const g=group(world,[59,69,64][n%3],1.14,(n<3?2:18)+(n%3===2?3.1:-.7))
+ const g=group(world,[59,69,64][n%3],1.14,(n<3?-62:18)+(n%3===2?3.1:-.7))
  if(n<3){
   for(let j=0;j<6;j++){
    const spoke=group(g);spoke.rotation.z=j*pi/3
@@ -2878,7 +2917,7 @@ function snowAsk(){
  $('snowInvite').hidden=false;speak('snowAsk')
 }
 function throwSnow(){
- targetSnow.set([61,67,64][snowScore],0,[3,2,5][snowScore])
+ targetSnow.set([61,67,64][snowScore],0,[-61,-62,-59][snowScore])
  throwAt=time;snowball.visible=true
  $('tip').textContent='❄️ '+snowScore+' / 3 • Pegue a bolinha azul!'
 }
@@ -3140,12 +3179,12 @@ function insideFrame(now){
 // Each unselected friend follows her own walking circuit and pauses at landmarks.
 const paths=[
  [[5,6],[0,10],[-6,5]], [[-7,4],[-12,5],[-5,6]],
- [[30,1],[35,4],[31,-2]], [[-32,6],[-28,2],[-37,1]], [[27,20],[32,16],[37,20]],
- [[-6,16],[4,21],[5,15]], [[-67,4],[-62,6],[-66,0]],
+ [[30,-29],[35,-26],[31,-32]], [[-32,-24],[-28,-28],[-37,-29]], [[27,20],[32,16],[37,20]],
+ [[-6,16],[4,21],[5,15]], [[-67,-60],[-62,-58],[-66,-64]],
  [[-36,18],[-29,20],[-34,15]], [[10,6],[16,5],[13,1]],
- [[60,4],[66,7],[69,1]], [[19,19],[26,15],[23,21]],
+ [[60,-60],[66,-57],[69,-63]], [[19,19],[26,15],[23,21]],
  [[-26,5],[-21,3],[-19,7]], [[60,17],[69,21],[67,15]],
- [[-67,21],[-60,18],[-62,22]], [[36,5],[41,1],[39,6]]
+ [[-67,21],[-60,18],[-62,22]], [[60,-25],[68,-19],[73,-29]]
 ]
 const walkers=models.map((_,i)=>({pos:point(...paths[i][0]),target:1,rest:i+.4}))
 const secondBoat=boat.clone(),secondBoard=board.clone(),secondHelmet=helmet.clone()
@@ -3172,6 +3211,7 @@ function friendPage(i){
   if(companion===i)conversation(girlLine('yes'),girlLine('follow',i))
   else speak(girlLine('bye',i))
  }),'',true)
+ card('🤗','Interações',()=>trails.choices(0,i))
  card('📍','Encontrar',launch(()=>go(walkers[i].pos.x,walkers[i].pos.z)))
  card('💗','Dançar',launch(()=>{speak(girlLine('yes',i));walkers[i].dance=time+5;walkers[i].pos.copy(player.position).add(point(1.8,0));chime(660);chime(780,.22)}))
 }
@@ -3246,7 +3286,7 @@ function interact(j){
  if(action||studio||document.querySelector('dialog[open]'))return
  const here=j?secondArea():area
  const site=gameSites.findIndex(({entry})=>entry.distanceTo(j?models[partnerId].root.position:player.position)<2)
- if(site>=0)return startSite(site)
+ if(site>=0)return startSite(site,j)
  if(here===12){
   const ring=hoops.find(g=>g.visible)
   return ring?go(ring.position.x,ring.position.z,false,j):replayHeroes()
@@ -3384,7 +3424,7 @@ function playerLabels(){
  }
  for(const [i,m] of models.entries()){
   const tag=childLabels[i],role=i===data.girl?1:i===partnerId?2:0
-  tag.hidden=!m.root.visible||!m.seat.visible||(!duo&&role===1)||selected>=0&&!duo
+  tag.hidden=!m.root.visible||(!m.seat.visible&&!(role&&trails.transformed(role-1)))||(!duo&&role===1)||selected>=0&&!duo
   if(tag.hidden)continue
   const name=(role?'J'+role+' · ':'')+girls[i]
   if(tag.textContent!==name)tag.textContent=name
@@ -3495,7 +3535,9 @@ function readPads(now){
    lastDirection[j]=dir
   }else if(!j||duo){
    axes[j].set(dx,0,dz)
-   if(edge(6))runToggle()
+   if(edge(5))trails.roll(j)
+   else if(edge(8))trails.choices(j)
+   else if(edge(6))runToggle()
    else if(edge(7))toot(j)
    else if(edge(0))interact(j)
    else if(edge(3)||edge(9))hub()
@@ -3517,7 +3559,7 @@ function readPads(now){
 }
 
 const games=createGames({T,$,world,renderer,group,ball,box,ring,cyl,rod,bake,flower,
- girl,pet,addOutfits,wear,girls,data,save,beginBook,book,card,launch,stopChat,speak,chime,sound,
+ girl,pet,addOutfits,wear,girls,portrait,data,save,beginBook,book,card,launch,stopChat,speak,chime,sound,
  party:()=>duo?[data.girl,partnerId]:[data.girl],
  canPlay:()=>!action&&!studio,
  clear:()=>{keys={};touchDir.setScalar(0);leave();$('snowInvite').hidden=true;refresh()},
@@ -3574,23 +3616,37 @@ const village=createVillage({$,data,save,speak,stopChat,portrait,hang,castSpell,
 function openVillage(){
  leave();keys={};touchDir.setScalar(0);village.menu()
 }
-function startSite(i){
+landscape({T,world,group,box,cyl,ball,ring,bake,flower,wall})
+const trails=trailGames({T,$,world,group,box,cyl,ball,ring,bake,flower,wall,pet,models,girls,
+ data,save,beginBook,card,launch,speak,toot,say,chime,games,seated,goTo:go,now:()=>time,
+ party:()=>duo?[data.girl,partnerId]:[data.girl],
+ ready:j=>!action&&(j||!spell)&&(j?p2Mount<0&&!secondSkating&&!secondBoat.visible:mountId<0&&!transport()),
+ stop:j=>{if(j){secondTrip=-1;secondRoute=[]}else leave()}
+})
+$('roll').onclick=()=>trails.roll(0)
+$('gestures').onclick=()=>{if(!action)trails.choices()}
+function startSite(i,j=0){
+ if(i>=7){
+  if(j){secondRoute=[];secondTrip=-1}else leave()
+  return trails.play(i,j)
+ }
  secondRoute=[];secondTrip=-1
  if(i===6)openVillage()
  else games.start(i)
 }
-wall(-16,12,5.6,1.8,7)
-// Each entrance faces the path. The last two coordinates locate its pin on the illustrated map.
+wall(32,-64,5.6,1.8,7)
+// Each entrance faces the path.
 const gameSites=[
- ['Esconde-esconde',-37,2,30,30],
- ['Corrida',7,16.8,55,70],
- ['Resgate',-70,2.6,10,30],
- ['Bolas de neve',56.7,2,90,30],
- ['Parque',-16,12,36,70],
- ['Dança',37,2,70,30],
- ['Vila da Música',17,14.7,74,70]
-].map(([label,x,z,mx,my],i)=>{
- const [icon,name]=games.list[i]??['🎹',label],root=group(world,x,0,z)
+ ['Esconde-esconde',-37,-28],
+ ['Corrida',-9,-30],
+ ['Resgate',-70,-61.4],
+ ['Bolas de neve',56.7,-62],
+ ['Parque',32,-64],
+ ['Dança',37,-28],
+ ['Vila da Música',48,-44],
+ ...outings.map(([icon,label,x,z])=>[label,x,z])
+].map(([label,x,z],i)=>{
+ const [icon,name]=i>=7?outings[i-7]:i===6?['🎹',label]:games.list[i],root=group(world,x,0,z)
  const entry=point(x,z+2.1)
  const tag=document.createElement('button')
  tag.className='tag gameTag';tag.hidden=true;tag.dataset.game=i
@@ -3654,15 +3710,16 @@ const gameSites=[
    box(root,gold,s*.96+.33,3.16,0,.29,.19,.12)
   }
  }
+ if(i>=7)trails.prop(root,i)
  bake(root)
- if(i!==4)wall(x,z,3.3,1.18,2.8)
- return {root,entry,tag,icon,name,label,mx,my}
+ if(i<7&&i!==4)wall(x,z,3.3,1.18,2.8)
+ return {root,entry,tag,icon,name,label}
 })
 function visitGame(i,j=0){
  if(action||studio||games.active)return
  $('mapDialog').close()
  const {entry,name,icon}=gameSites[i]
- if((j?buddyPos():player.position).distanceTo(entry)<2)return startSite(i)
+ if((j?buddyPos():player.position).distanceTo(entry)<2)return startSite(i,j)
  go(entry.x,entry.z,false,j)
  if(j){secondTrip=i;return}
  gameTrip=i
@@ -3677,12 +3734,11 @@ function updateGameSites(){
   }
   const arrived=i===gameTrip&&!route.length&&close&&(distance<.4||!destination)
   if((arrived||i===secondTrip&&secondClose&&!secondRoute.length)&&!action&&!document.querySelector('dialog[open]')){
-   secondTrip=gameTrip=-1
-   startSite(i)
+   startSite(i,arrived?0:1)
    return
   }
   const v=root.position.clone()
-  v.y=i===4?3.7:3.1
+  v.y=i===4||i===7?4.4:3.1
   const {x,y,pane,j}=screenPoint(v)
   const ready=j?secondClose:close
   tag.second=!!j
@@ -3722,7 +3778,7 @@ function loadSlot(id,entry){
  storage=id
  for(const k of Object.keys(data))delete data[k]
  Object.assign(data,structuredClone(blank),structuredClone(entry))
- hang()
+ hang();trails.reset()
  data.looks=girls.map((_,i)=>data.looks[i]||[0,0,0])
  data.looks.forEach((look,i)=>{if(look.length<3)look[2]=data.chest&&!data.hideHat&&i===data.girl?4:0})
  partnerId=companion=p2Mount=mountId=-1;duo=secondSkating=secondFlying=flying=false
@@ -3821,6 +3877,7 @@ renderer.setAnimationLoop(now=>{
  games.spin(time)
  animate(dt)
  magicFrame()
+ trails.frame(dt,time)
  updateGameSites()
  if(!games.active){playerLabels();renderRanch()}
 })

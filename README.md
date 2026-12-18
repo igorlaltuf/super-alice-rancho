@@ -1,12 +1,24 @@
 # As Aventuras de Super Alice no Rancho de Unicórnios
 
-Jogo 3D em português para uma ou duas crianças explorarem o rancho, cuidarem dos animais e descobrirem seis minijogos pelo mapa.
+Jogo 3D em português para uma ou duas crianças explorarem o rancho, cuidarem dos animais e descobrirem dez minijogos pelo mapa.
 
 [Jogar no navegador](https://igorlaltuf.github.io/super-alice-rancho/)
 
+## Trilhas e brincadeiras
+
+O mapa tem duas abas. **Lugares** leva a 19 destinos e **Brincadeiras** mostra os 16 pontos de atividade. Toque em um ícone para seguir até lá.
+
+- No rancho, adote um filhote para acompanhar sua criança.
+- A oeste, decore a casa na árvore, brinque de pega-pega e pesque no Lago das Lanternas. Puxe a linha quando a boia brilhar.
+- Ao norte, visite a serra e o Vale da Lua. Depois da primeira transformação, use **Interações** para trocar de animal ou voltar ao normal.
+- Nas colinas, pule dez vezes na corrida de saco. A leste, escolha o aniversariante da festa ou corra contra a bola para chutar no campinho.
+- Perto do litoral, procure a varinha no Bosque das Fadas. Use-a em **Interações** junto dos cristais para descobrir 13 flores mágicas.
+
+**Interações** permite abraçar, fazer cócegas, fazer careta e soltar pum. Para abraçar e fazer cócegas, chegue perto de outra criança. J1 abre as interações com **I** e dá cambalhota com **C**. J2 usa **U** e **X**.
+
 ## Vila da Música
 
-Abra o mapa e escolha **🎹 Vila da Música**. A vila também fica no menu Aventuras. Em **Instrumentos**, escolha um som e um modo de tocar.
+Abra o mapa, toque em **Brincadeiras** e escolha **🎹 Vila da Música**. A vila também fica no menu Aventuras. Em **Instrumentos**, escolha um som e um modo de tocar.
 
 - **Mágico** toca a próxima nota da cantiga quando você pressiona uma letra, um número, a barra de espaço ou uma tecla colorida.
 - **Aprender** mostra a próxima tecla com uma estrela.
