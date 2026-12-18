@@ -93,8 +93,8 @@ export function titleScene({T,renderer,group,ball,box,cyl,flower,girl,pet,bake,a
 }
 
 // Stage changes locally until the player confirms. Leaving never edits a save.
-export function createPicker({$,girls,portrait,speak,voices,stopChat,finish}){
- const panel=$('picker'),grid=$('pickGrid'),tabs=[$('pickOne'),$('pickTwo')]
+export function createPicker({$,girls,shorts,portrait,speak,voices,stopChat,finish}){
+ const panel=$('picker'),groups=[$('pickGirls'),$('pickBoys')],buttons=[],tabs=[$('pickOne'),$('pickTwo')]
  let pending=null
  function render(){
   const {ids,active}=pending
@@ -106,7 +106,7 @@ export function createPicker({$,girls,portrait,speak,voices,stopChat,finish}){
    tab.setAttribute('aria-pressed',j===active)
    if(!tab.hidden)tab.innerHTML=portrait(ids[j])+'<span>Jogador '+(j+1)+'<strong>'+girls[ids[j]]+'</strong></span>'
   })
-  Array.from(grid.children).forEach((b,i)=>{
+  buttons.forEach((b,i)=>{
    const j=ids.indexOf(i)
    b.dataset.player=j+1
    b.setAttribute('aria-pressed',j===active)
@@ -123,7 +123,8 @@ export function createPicker({$,girls,portrait,speak,voices,stopChat,finish}){
    ids[active]=i
    render();speak(voices[i])
   }
-  grid.append(b)
+  buttons[i]=b
+  groups[shorts(i)?1:0].append(b)
  })
  tabs.forEach((tab,j)=>tab.onclick=()=>{pending.active=j;render()})
  $('solo').onclick=()=>{pending.ids.length=1;pending.active=0;render()}

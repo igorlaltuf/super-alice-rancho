@@ -500,9 +500,10 @@ const girls=['Alice','Clarinha','Liz','Helo','Maju','Carmem','Theo','Lukas','Dav
 const girlVoices=girls.map((name,i)=>i===1?'clara':name.toLowerCase())
 const shorts=i=>i>=6&&i!==13
 const curls=i=>[7,9,12,13].includes(i)
+const longHair=i=>!shorts(i)&&i!==2&&i!==3
 const hair=[0xffda61,0x854128,0xff8837,0x43213e,0xffda61],skin=[0xffc398,0xf3b68b,0xffdbad,0xca875e,0xffae80],dress=[0xe51d40,0x24c7a0,0xffaa22,0xb675f5,0x45afff]
-hair.push(0x532644,0xcd713b,0x432521,0x241f30,0x864b2d,0xffc850,0x703927,0x24202b,0x864530,0x493134)
-skin.push(0xde9364,0xffc38e,0xb46948,0xecac7a,0xffca99,0xffd4a1,0xd08a5d,0x995435,0xf2a57e,0xe2a47d)
+hair.push(0x18141d,0xcd713b,0xffda61,0x241f30,0x864b2d,0x62331e,0x703927,0x24202b,0x864530,0x493134)
+skin.push(0x89462e,0xffc38e,0xb46948,0x633321,0xffca99,0xffd4a1,0xd08a5d,0x804029,0xa85c39,0xe2a47d)
 dress.push(0xe43f82,0x2a9cc5,0xff8935,0x42b370,0xef4944,0x4558d8,0x00a9a4,0xe4a429,0xa263ed,0x6b64cb)
 function face(p,y,z,w,i){
  for(let s of sides){
@@ -525,14 +526,8 @@ function curl(parent,x,y,z,height,loops,radius,thickness,color,phase){
 }
 function hairstyle(head,i,h){
  ball(head,h,0,.04,-.06,.69,.671,.61)
- if(i>=5){
-  for(const side of sides){
-   ball(head,h,side*.56,.023,.172,.12,.226,.164)
-   if(!shorts(i)){
-    ball(head,h,side*.58,i===5?.25:-.22,-.25,.331,.369,.33)
-    ball(head,dress[i],side*.608,.113,.031,.124)
-   }
-  }
+ if(shorts(i)){
+  for(const side of sides)ball(head,h,side*.56,.023,.172,.12,.226,.164)
   if(curls(i)){
    for(let j=0;j<12;j++)ball(head,h,.55*Math.cos(j*pi/6),.38+.057*Math.sin(j*3),.42*Math.sin(j*pi/6),.196)
   }else{
@@ -541,7 +536,11 @@ function hairstyle(head,i,h){
    ball(head,h,-side*.32,.396,.34,.301,.144,.182).rotation.z=-side*.56
   }
   if(i===8||i===10||i===14)for(let j=-1;j<=1;j++)ball(head,h,j*.13,.604,.124,.105,.184,.168).rotation.z=-.49
- }else if(i===0){
+ }else if(longHair(i)){
+  if(curls(i)){
+   for(let j=0;j<12;j++)ball(head,h,.55*Math.cos(j*pi/6),.38+.057*Math.sin(j*3),.42*Math.sin(j*pi/6),.196)
+   for(const side of sides)curl(head,side*.57,.19,.16,.85,2.4,.069,.119,h,side)
+  }
   ball(head,h,0,-.217,-.297,.661,.69,.34)
   for(const s of sides){
    ball(head,h,s*.299,.381,.339,.393,.195,.18).rotation.z=-s*.46
@@ -573,10 +572,6 @@ function hairstyle(head,i,h){
    }
   }
   if(i===2)for(let j=-2;j<=2;j++)curl(head,j*.218,.2,-.536,.979,2.2,.1,.141,j%2?h:accent,j)
- }else for(let s of sides){
-  ball(head,h,s*.52,-.058,.24,.134,.31,.16)
-  ball(head,h,s*.264,.32,.412,.36,.194,.18).rotation.z=s*.52
-  ball(head,h,s*.585,-.22,-.26,.3,.365,.31)
  }
 }
 function shirt(g,f){
@@ -735,10 +730,10 @@ function portrait(i){
  const circle=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
  let art=circle(16,15,14,h)
  if(i===3)for(let s of sides)art+=circle(16+s*10,6,5.6,h)
- if(i===0)art+='<rect x="3" y="14" width="26" height="17" rx="7" fill="'+h+'"/><path d="M8 32Q16 21 24 32" fill="#e51d40"/>'
+ if(longHair(i))art+='<rect x="3" y="14" width="26" height="17" rx="7" fill="'+h+'"/><path d="M8 32Q16 21 24 32" fill="'+hex(dress[i])+'"/>'
  art+=circle(16,18,11,hex(skin[i]))
  art+='<path fill="'+h+'" d="M4 17Q15 14 16 7Q19 13 29 16L23 4H10Z"/>'
- if(i===0){
+ if(longHair(i)){
   art+='<path fill="'+h+'" d="M3 12Q8 9 7 18Q6 25 9 28Q2 29 3 12M29 12Q24 9 25 18Q26 25 23 28Q30 29 29 12"/>'
  }else if(i===2||i===3){
   for(let s of sides)for(let j=0;j<5;j++){
@@ -746,6 +741,7 @@ function portrait(i){
   }
   for(let j=0;j<7;j++)art+=circle(5.8+3.4*j,10+Math.sin(j*3),3.15,h)
  }
+ if(longHair(i)&&curls(i))for(const side of sides)for(let k=0;k<5;k++)art+=circle(16+side*11,12+k*3.7,2.9,h)
  if(curls(i))for(let k=0;k<6;k++)art+=circle(6+4*k,8+Math.sin(k),3.75,h)
  if(shorts(i))art+='<path d="M6 32Q16 23 26 32" fill="'+hex(dress[i])+'"/>'
  else if(i!==0)art+=circle(8,9,3.7,hex(dress[i]))+circle(8,9,1.8,'white')
@@ -1824,6 +1820,11 @@ const locks=clues.map(([x,z],i)=>{
  bake(key)
  return key
 })
+const cap=new T.Group()
+ball(cap,0x2769b6,0,2.083,0,.74,.42,.735)
+ball(cap,0x194a90,0,2.026,.53,.69,.073,.654)
+ball(cap,white,0,2.18,.708,.11,.11,.042)
+bake(cap)
 const hats=[null]
 for(let i=1;i<=4;i++){
  const h=new T.Group()
@@ -3267,7 +3268,7 @@ function addOutfits(m){
  }
  m.hat=group(m.body)
  m.accessories=[]
- for(let i=1;i<=3;i++){
+ for(let i=m.shorts?2:1;i<=3;i++){
   const g=group(m.body)
   if(i===1){
    for(let s of sides)ball(g,pink,s*.178,2.17,.168,.228,.172,.099).rotation.z=s*.24
@@ -3288,7 +3289,7 @@ function addOutfits(m){
 function wear(m,i,look=data.looks[i]){
  const [color,extra,hat]=look
  m.hat.clear()
- if(hat&&hats[hat])m.hat.add(hats[hat].clone())
+ if(hat&&hats[hat])m.hat.add((m.shorts&&hat===1?cap:hats[hat]).clone())
  m.styles.forEach((g,j)=>g.visible=j===color)
  m.accessories.forEach((g,j)=>g.visible=j===extra)
 }
@@ -3309,6 +3310,7 @@ function updateStudio(){
   m.root.rotation.y=.17
   wear(m,i)
  })
+ if(studio==='hats')$('edit').children[2].textContent=shorts(stylist)?'🧢 Boné':'👒 Flores'
  $('studioTitle').textContent=studio==='house'?'Casa da Alice':(studio==='hats'?'Chapelaria':'Guarda-roupa')+' • '+girls[stylist]+(studio==='outfit'?' • '+outfitNames[data.looks[stylist][0]]:'')
 }
 function enterStudio(mode){
@@ -3333,7 +3335,7 @@ function enterStudio(mode){
    ;['🚫 Tirar','👒 Flores','🪄 Magia','❄️ Gorro',data.chest?'🏴‍☠️ Pirata':'🔒 Pirata'].forEach((name,i)=>edit(name,()=>changeHat(stylist,i)))
   }else{
   edit('👕 Roupa',()=>{data.looks[stylist][0]=(data.looks[stylist][0]+1)%outfitColors.length;speak('outfit')})
-  edit('👑 Acessório',()=>{const look=data.looks[stylist];look[1]=(look[1]+1)%4;if(look[1]!==3)look[2]=0})
+  edit('👑 Acessório',()=>{const look=data.looks[stylist];look[1]=(look[1]+1)%4;if(shorts(stylist)&&look[1]===1)look[1]=2;if(look[1]!==3)look[2]=0})
   edit('↺ Original',()=>data.looks[stylist]=[0,0,0])
   edit('🏠 Casa',()=>enterStudio('house'))
   edit('👒 Chapéus',()=>{const i=stylist;enterStudio('hats');stylist=i})
@@ -4138,7 +4140,7 @@ function loadSlot(id,entry){
  }
  arrangeBuddyToys();showTeam();leave();refresh()
 }
-const picker=createPicker({$,girls,portrait,speak,voices:girlVoices,stopChat,
+const picker=createPicker({$,girls,shorts,portrait,speak,voices:girlVoices,stopChat,
  finish:({mode,id,entry,ids})=>{
   const [girl,partner=-1]=ids
   if(mode==='new'||mode==='saved'||girl!==data.girl||partner!==partnerId){
