@@ -283,6 +283,8 @@ body.playing>#speech{top:80px;width:min(440px,94vw);font-size:15px}
 body.starting> :is(header,#leftBar,#tools,#home,#care,#tip,#tags,#transport,#riding,#padHelp,#labels,#notice,#duoTouch,#snowInvite){display:none!important}
 #welcome{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:47%;padding-left:4vw;gap:clamp(16px,4vh,44px)}
 #gameTitle{position:relative;inset:auto;transform:rotate(-3deg);font-size:clamp(17px,min(2.5vw,3.7vh),32px);padding:.52em 1.15em .68em;line-height:1.08;filter:drop-shadow(0 6px 12px #35547422);border-radius:52px 24px;box-shadow:0 5px #be6b8b}
+#replayOpening::before{content:"🔊"}
+#replayOpening{position:absolute;pointer-events:auto;right:-.77em;bottom:-.57em;border-radius:50%;width:2.1em;height:2.1em;min-height:0;padding:0;background:#fff8d4;font-size:clamp(16px,2vw,23px);border:3px solid white}
 #gameTitle strong{font-size:2.06em;letter-spacing:-.045em;margin-bottom:.06em}
 #startButtons{width:min(94%,380px);display:grid;gap:clamp(9px,1.6vh,16px);justify-items:stretch}
 #startButtons button{min-height:clamp(46px,8.6vh,72px);border-radius:30px;font-size:clamp(17px,2.1vw,24px);padding:7px 15px;font-weight:700;line-height:1.02;position:relative;box-shadow:0 5px #965b6c65,0 8px 16px #31556222}
@@ -487,7 +489,7 @@ body:is(.starting,.inside,.playing) .localUI,body:has(.localAction:not([hidden])
  <nav><button id="trainStop"></button><button id="trainExit">↩ Voltar</button></nav>
 </div>
 <section id="welcome" hidden aria-label="Menu inicial">
- <h1 id="gameTitle">Super Aventuras do <strong>Jardim I</strong></h1>
+ <h1 id="gameTitle">Super Aventuras do <strong>Jardim I</strong><button id="replayOpening" aria-label="Repetir abertura" title="Repetir abertura"></button></h1>
  <nav id="startButtons" aria-label="Partidas">
   <button id="resume"><i>▶</i><span>Continuar<small id="resumeInfo"></small></span></button>
   <button id="newGame"><i>✦</i> Novo jogo</button>

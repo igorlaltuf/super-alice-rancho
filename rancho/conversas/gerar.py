@@ -60,8 +60,21 @@ for line in (root/'falas.txt').read_text().splitlines():
   rate=22050
  else:
   style=voices['pf_dora']*(1-mix)+voices[base]*mix
-  a,rate=kok.create(text,voice=style,lang='pt-br',speed=.99)
+  if key=='opening':
+   # Emphasize the title in two beats and stretch the last syllable.
+   first,rate=kok.create('Súper aventuras',voice=style,lang='pt-br',speed=.96)
+   last,_=kok.create('do Jardim um!',voice=style,lang='pt-br',speed=.84)
+   def cheer(samples,start,peak,end):
+    phase=np.linspace(0,1,len(samples))
+    pitch=np.interp(phase,[0,.32,.55,.82,1],[start,peak,start,peak,end])
+    return np.interp(np.cumsum(pitch),np.arange(len(samples)),samples,right=0)[:int(len(samples)/pitch.mean())]
+   a=np.concatenate([cheer(first,1.14,1.30,1.19),np.zeros(int(rate*.06)),cheer(last,1.16,1.36,1.08)])
+   speed=pitch=1
+  else:
+   a,rate=kok.create(text,voice=style,lang='pt-br',speed=.99)
   data=(a*30000/max(.08,np.abs(a).max())).astype('<i2').tobytes()
  filters=f'asetrate={round(rate*pitch)},aresample=24000,atempo={speed/pitch},highpass=f=90,apad=pad_dur=0.14,loudnorm=I=-17:TP=-2:LRA=9,aresample=24000'
+ if key=='opening':
+  filters='highpass=f=105,equalizer=f=2800:t=q:w=1:g=3,acompressor=threshold=0.075:ratio=4:attack=6:release=100:makeup=2.4,aecho=0.9:0.8:70|146:0.22|0.12,apad=pad_dur=0.12,loudnorm=I=-15:TP=-2:LRA=7,aresample=24000'
  subprocess.run(['ffmpeg','-loglevel','error','-f','s16le','-ar',str(rate),'-ac','1','-i','-','-af',filters,'-c:a','libopus','-b:a','36k',str(dst)],input=data,check=True)
  print(key,flush=True)

@@ -36,11 +36,63 @@ export function titleScene({T,renderer,group,ball,box,cyl,flower,girl,pet,bake,a
   if(Math.abs(x)<2.18&&Math.abs(z)<1.46)continue
   flower(meadow,x,.08,z,[white,0xff78b7,0xffaa47,0xae8afb][k%4],.13+.07*Math.cos(k)).rotation.x=.65
  }
- for(const x of [-.81,.81])ball(meadow,0x67b458,x,.007,x<0?.56:0,.82,.032,.555)
+ ball(meadow,0x67b458,-.81,.007,.56,.82,.032,.555)
+ const starShadow=ball(scene,0x67b458,.81,.007,0,.82,.032,.555)
  bake(meadow)
  const sparkles=group(scene)
  for(let k=0;k<17;k++)ball(sparkles,0xffef80,2.8*Math.cos(9*k),.7+(k*89%21)/10,.21+Math.sin(k),.031)
  bake(sparkles)
+ // Sample the same curved flight path at successive delays for the ribbon.
+ const bands=[0xff426e,0xff8c32,0xffe34e,0x53e996,0x27c7ff,0x7561ff,0xd06bff],steps=42
+ const cloth=new T.BufferGeometry(),colors=[],indices=[]
+ for(const [i,hex] of bands.entries()){
+  const color=new T.Color(hex)
+  for(let k=0;k<=steps;k++){
+   const v=colors.length/4,alpha=1-(k/steps)**3
+   for(let j=0;j<2;j++)colors.push(color.r,color.g,color.b,alpha)
+   if(k<steps)indices.push(v,v+1,v+2,v+2,v+1,v+3)
+  }
+ }
+ const positions=new T.BufferAttribute(new Float32Array(colors.length/4*3),3)
+ cloth.setIndex(indices);cloth.setAttribute('position',positions)
+ cloth.setAttribute('color',new T.Float32BufferAttribute(colors,4))
+ const ribbon=new T.Mesh(cloth,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,transparent:true,depthWrite:false}))
+ ribbon.frustumCulled=false;scene.add(ribbon)
+ const wings=[-1,1].map(s=>{
+  const wing=group(star.body,s*.46,1.12,-.17)
+  for(let k=0;k<4;k++)ball(wing,k%2?0xffedf7:white,s*(.48-.06*k),.31-.125*k,-.37+.18*k,.69-.081*k,.16,.16).rotation.z=s*(.52-k*.1)
+  bake(wing);return wing
+ })
+ const sample=new T.Vector3(),smooth=T.MathUtils.smoothstep
+ function fly(t,w,h,portrait){
+  const u=Math.min(1,Math.max(0,t/2.42)),land=smooth(u,.62,1)
+  const initialSize=portrait?.52:.62
+  const yaw=1.28-1.95*land,scale=initialSize+(1-initialSize)*land
+  function path(a){
+   const x=portrait?-w*.63:-w*.46
+   const y=portrait?Math.min(2,h*.207):Math.min(2.38,h*.394)
+   const arc=Math.sin(Math.PI*a)
+   return sample.set(x+(.81-x)*(1-(1-a)**2)+arc*.6,
+    (y+.13*Math.sin(a*10))*(1-smooth(a,.64,1)),-.38*(1-smooth(a,.57,1))-.01)
+  }
+  starShadow.visible=land>.1;starShadow.scale.set(.82*land,.032,.555*land)
+  star.root.position.copy(path(u));star.root.rotation.set(0,yaw,(1-land)*.1*Math.cos(10*u),'YXZ')
+  star.root.scale.setScalar(scale)
+  for(const [i,wing] of wings.entries())wing.rotation.z=(i?1:-1)*(.77*Math.sin(20*t)*(1-land)-land*1.38)
+  for(const [i,leg] of star.feet.entries())leg.rotation.x=(1-land)*(.8+.25*Math.sin(14*t+i*3))
+  ribbon.visible=u<.94
+  if(!ribbon.visible)return
+  ribbon.material.opacity=1-smooth(u,.61,.94)
+  for(let k=0;k<=steps;k++){
+   const a=Math.max(0,u-k*.49/steps),p=path(a)
+   const turn=1.28-1.95*smooth(a,.62,1),size=initialSize+(1-initialSize)*smooth(a,.62,1)
+   for(let i=0;i<bands.length;i++)for(let j=0;j<2;j++){
+    const edge=(3.5-i-j)*.118*(1-.45*k/steps)
+    positions.setXYZ((i*(steps+1)+k)*2+j,p.x-.9*size*Math.sin(turn),p.y+.76*size+edge,p.z-.9*size*Math.cos(turn))
+   }
+  }
+  positions.needsUpdate=true
+ }
  const originalLook=[0,0,0],previews=new Map()
  const shadows=[-1,1].map(()=>ball(scene,0x67b458,0,.017,.24,.63,.032,.42))
  function preview(now,pick){
@@ -69,10 +121,11 @@ export function titleScene({T,renderer,group,ball,box,cyl,flower,girl,pet,bake,a
    m.arms[1].rotation.z=.36+.05*Math.sin(t*3)
   })
  }
- return (now,pick)=>{
+ return (now,pick,elapsed)=>{
   star.root.visible=alice.root.visible=!pick
   shadows[0].visible=shadows[1].visible=!!pick
   if(pick){
+   starShadow.visible=ribbon.visible=false
    preview(now,pick)
    renderer.render(scene,cam)
    return
@@ -86,6 +139,7 @@ export function titleScene({T,renderer,group,ball,box,cyl,flower,girl,pet,bake,a
   cam.position.set(cx,cy+6,24);cam.lookAt(cx,cy,0);cam.updateProjectionMatrix()
   alice.arms[0].rotation.z=-2.45+.39*Math.sin(4.4*t)
   alice.body.position.y=.043*Math.sin(2.5*t)
+  fly(elapsed,w,h,portrait)
   star.head.rotation.z=.082*Math.cos(t*2);star.head.rotation.y=.18*Math.sin(t)
   sparkles.position.y=.18*Math.sin(t*2.42)
   renderer.render(scene,cam)

@@ -474,3 +474,4 @@ playTag|davi|Pegue a criança com a estrela! É só chegar pertinho dela três v
 playFish|maju|Toque em lançar e espere a boia brilhar. Aí é só puxar!
 playParty|mel|Vamos cantar parabéns, soprar as velinhas e abrir o presente!
 carpetFound|nuvem|Você achou o tapete mágico! Vamos voar! Para usar de novo, troque de veículo depois da vassoura.
+opening|alice|SUPER AVENTURAS DO JARDIM I!

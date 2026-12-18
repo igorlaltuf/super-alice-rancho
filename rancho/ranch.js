@@ -815,7 +815,39 @@ const cast={
 const castPets=['estrela','nuvem','pipoca','faisca','lua','algodao','amora','trovao']
 const balloon=$('speech')
 let greeted=false,dialogueToken=0,speechTimer,lastChat=[],talking='',chatOwner=null,lastRegion='',lastRegionAt=0
+// The title can play silently before the browser allows sound.
+const opening=new Audio()
+let openingAt=null,openingPending=true,openingBusy=false,afterOpening=null
+function finishOpening(){
+ openingBusy=false
+ const next=afterOpening
+ afterOpening=null
+ next?.()
+}
+opening.onended=opening.onerror=finishOpening
+function playOpening(replay=false){
+ if(!atMenu||picker.current||book.open||(!replay&&!openingPending))return
+ openingAt=performance.now()
+ if(!data.voice||!clips.opening){openingPending=false;return}
+ openingPending=false
+ openingBusy=true
+ if(!opening.src)opening.src='data:audio/ogg;base64,'+clips.opening[2]
+ else opening.currentTime=0
+ opening.play().then(()=>{openingAt=performance.now()}).catch(err=>{
+  openingPending=err.name==='NotAllowedError'
+  finishOpening()
+ })
+}
+$('replayOpening').onclick=()=>playOpening(true)
+function unlockOpening(e){
+ if(!openingPending||e.target?.closest?.('#replayOpening'))return
+ playOpening()
+}
+addEventListener('pointerdown',unlockOpening,true)
+addEventListener('touchend',unlockOpening,true)
+addEventListener('keydown',unlockOpening,true)
 function stopChat(){
+ afterOpening=null
  dialogueToken++
  clearTimeout(speechTimer)
  narrator.onended=narrator.onerror=null
@@ -873,7 +905,8 @@ function conversation(...ids){
    finish(wait)
   })
  }
- next()
+ if(openingBusy)afterOpening=next
+ else next()
 }
 function replay(){
  conversation(...lastChat)
@@ -2232,7 +2265,7 @@ function sound(){
  if(music&&ac.state==='suspended')ac.resume()
 }
 addEventListener('pointerdown',sound)
-cozyMusic(()=>ac,()=>music&&!document.hidden&&!dash.playing&&!games.dancing&&!$('village').open)
+cozyMusic(()=>ac,()=>music&&!openingBusy&&!document.hidden&&!dash.playing&&!games.dancing&&!$('village').open)
 $('music').onclick=()=>{
  music=!music;$('music').style.opacity=music?1:.55
  $('music').innerHTML=svg(icons.music+(music?'':'<path stroke="#f5546f" stroke-width="4" d="M4 4L29 29"/>'))
@@ -2445,6 +2478,7 @@ onkeydown=e=>{
  }
  if(atMenu&&!book.open){
   if(e.code==='Tab')return
+  if(document.activeElement===$('replayOpening')&&['Space','Enter'].includes(e.code))return
   e.preventDefault()
   if(e.code==='Escape')return backPanel()
   if(['Space','Enter'].includes(e.code)&&activePanel().contains(document.activeElement)&&!e.repeat)return document.activeElement.click()
@@ -3829,7 +3863,7 @@ function readPads(now){
   const x=pad.axes[0]||0,z=pad.axes[1]||0
   const dx=b[14]?-1:b[15]?1:Math.abs(x)>.22?x:0
   const dz=b[12]?-1:b[13]?1:Math.abs(z)>.22?z:0
-  if(b.some(Boolean)){sound();greeting()}
+  if(b.some(Boolean)){if(b.some((_,i)=>edge(i)))playOpening();sound();greeting()}
   if(train.active){
    if(edge(1)||edge(9))train.end()
    else if(edge(0))train.request()
@@ -4261,6 +4295,7 @@ $('saves').onclick=savedRanches
 $('emblem').onclick=showWelcome
 if(hasSave)loadSlot(storage,slots.get(storage))
 atMenu=true;showWelcome()
+playOpening()
 function checkpoint(){if(!atMenu&&hasSave)save()}
 addEventListener('pagehide',checkpoint)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint()})
@@ -4292,7 +4327,7 @@ renderer.setAnimationLoop(now=>{
   return
  }
  adjustRendering(now)
- if(atMenu)return drawWelcome(now,picker.current)
+ if(atMenu)return drawWelcome(now,picker.current,(now-openingAt)/1000)
  if(train.active)return train.frame(dt,sun)
  if(studio)return insideFrame(now)
  train.idle(dt)
