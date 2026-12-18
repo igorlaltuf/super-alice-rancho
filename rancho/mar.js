@@ -149,6 +149,44 @@ export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data
   {root:boat,x:29,z:40,yaw:pi,label:'🏴‍☠️ Embarcar',height:.8},
   {root:canoe,x:25.7,z:26.3,yaw:.54,label:'⛵ Navegar',height:.65}
  ]
+ const octopi=[0,1].map(j=>{
+  const o=group(world)
+  ball(o,j?0x714cd9:0xe2519a,0,.41,0,.87,.78,.87)
+  for(let k=0;k<8;k++){
+   const a=k*pi/4
+   ball(o,0xc672ef,Math.sin(a)*.88,.11,Math.cos(a)*.88,.24,.24,.68).rotation.y=a
+  }
+  for(const s of sides){
+   ball(o,cream,s*.31,.62,.78,.174)
+   ball(o,navy,s*.31,.64,.912,.094)
+  }
+  bake(o);o.visible=false;return o
+ })
+ const mounted=j=>octopi[j].visible
+ function mount(j){
+  if(!data.krakenFriend||!players()[j].swimming)return say('Entre na água para montar no polvo!')
+  release(j);octopi[j].visible=true;chime(660)
+ }
+ const lastBoat=[null,null]
+ function boardNear(j){
+  const nearby=prompt(j)
+  const boat=nearby&&fleet.find(c=>c.label===nearby[0])
+  if(!boat||lastBoat[j]===boat){lastBoat[j]=null;return false}
+  lastBoat[j]=boat;nearby[1]();return true
+ }
+ function cycle(j){
+  if(vessel(j)){prompt(j)[1]();return true}
+  if(mounted(j)){release(j);return false}
+  if(boardNear(j))return true
+  const id=players()[j].id
+  if(data.marinaDone&&!data.plainSwim?.[id]){talk(j);return true}
+  if(data.krakenFriend){
+   if(data.marinaDone){data.plainSwim[id]=false;save()}
+   mount(j);return true
+  }
+  if(data.marinaDone)talk(j)
+  return false
+ }
  const vessel=j=>fleet.find(c=>c.captain===j)
  function dock(){
   for(const c of fleet){
@@ -157,7 +195,7 @@ export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data
   }
  }
  function reset(){
-  dock()
+  dock();lastBoat.fill(null);octopi.forEach(o=>o.visible=false)
   for(const [m,r] of rigs){
    for(const o of Object.values(r))o.visible=false
    for(const leg of m.legs)leg.visible=true
@@ -165,6 +203,7 @@ export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data
   data.pearls??=[]
  }
  function release(j){
+  octopi[j].visible=false
   const craft=vessel(j)
   if(craft){craft.captain=-1;craft.force=0}
  }
@@ -216,6 +255,7 @@ export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data
  }
  function prompt(j){
   const {m,id,swimming,grounded}=players()[j],p=m.root.position
+  if(mounted(j))return ['🌊 Nadar',()=>release(j)]
   if(vessel(j))return ['⚓ Descer',()=>{
    release(j);stop(j)
    const dx=p.x<0?2.6:-2.6
@@ -253,7 +293,14 @@ export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data
     m.seat.position.set(0,craft.height+.05*Math.sin(t*3),.18)
     m.seat.rotation.set(.06,0,0)
    }
-   swim(m,id,swimming&&!craft,t,moving)
+   swim(m,id,swimming&&!craft&&!mounted(j),t,moving)
+   if(mounted(j)){
+    const o=octopi[j]
+    o.position.copy(m.root.position);o.position.y=.09*Math.sin(t*5)
+    o.rotation.y=m.root.rotation.y;o.rotation.z=.065*Math.sin(t*5)
+    m.seat.position.set(0,1.04+o.position.y,-.12)
+    m.legs.forEach((l,k)=>l.position.x=sides[k]*.44)
+   }
   })
   for(const {root,force} of fleet){
    root.position.y=.061*Math.sin(t*3);root.rotation.z=.025*Math.sin(t*2)+force*.018*Math.sin(t*10)
@@ -274,5 +321,5 @@ export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data
   })
  }
  reset()
- return {frame,reset,prompt,release,swim,kraken,marina,dolphins,canoe,aboard:j=>!!vessel(j)}
+ return {frame,reset,prompt,mounted,mount,cycle,boardNear,release,swim,kraken,marina,dolphins,canoe,aboard:j=>!!vessel(j)}
 }

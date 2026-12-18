@@ -15,6 +15,8 @@ voices=dict(np.load(models/'voices.bin'))
 pipers={}
 # base, mistura, altura e andamento
 profiles={
+ 'noel':('faber',0,.88,.92),
+ 'kraken':('faber',0,1.52,1.04),
  'carol':('af_sarah',.56,1.06,1.02),
  'ju':('helena',0,1.12,1.06),
  'anna':('af_heart',1,1,.93),

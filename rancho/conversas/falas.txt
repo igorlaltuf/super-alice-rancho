@@ -618,3 +618,13 @@ silly_maga|maga|Que careta bonita!
 joke0maga|maga|Ih, que cheirinho é esse?
 joke1maga|maga|Eita, que barulhão!
 schoolBela|bella|Que bom ver você na escola! Vamos procurar o tesouro do pirata?
+noelLetter|noel|Ho, ho, ho! Pode levar esta cartinha para a Tia Bela na escola? O Rudolf tem uma surpresa para você!
+belaThanks|bella|Que linda cartinha! Obrigada! Agora você pode voar com o Rudolf!
+octoQuest|kraken|Vamos brincar? Pesque três peixinhos diferentes no lago e volte aqui!
+octoThanks|kraken|Oba! Três peixinhos! Suba no meu amiguinho polvo e vamos nadar!
+quizbella|bella|Qual destes bichinhos tem um chifre mágico?
+quizanna|anna|Can you find the apple?
+quizju|ju|Qual destes animais mora no mar?
+quizcarol|carol|Conte as estrelinhas! Quantas você encontrou?
+quizmaga|maga|Toque na figura da mesma cor que o meu colete!
+schoolGift|maga|Parabéns! Você completou as cinco atividades! Esta mochila é sua!

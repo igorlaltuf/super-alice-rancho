@@ -1,3 +1,4 @@
+import {prizes} from './premios.js'
 // Each activity borrows the current players. Movement, cameras and collisions stay with the ranch.
 export function createGames({T,world,group,ball,box,ring,cyl,rod,bake,flower,wall,walkers,
  pet,girls,models,data,save,speak,chime,say,party,site,jump,height,clearWalls,available,now}){
@@ -188,7 +189,7 @@ export function createGames({T,world,group,ball,box,ring,cyl,rod,bake,flower,wal
   chime(587+a.n*72);a.n++
   if(a.n<goals[a.m])return
   data.medals[a.m]=(data.medals[a.m]||0)+1;save()
-  const prize=data.medals[a.m]===1?({2:'🦸 Capa de herói liberada em Transportes!',4:'🛹 Skate liberado em Transportes!'})[a.m]:null
+  const prize=data.medals[a.m]===1?'🎁 Novo prêmio • '+prizes[a.m]:null
   say(prize||'🏅 '+list[a.m][1]+'!');chime(880,.18);chime(1175,.38)
   active.forEach((v,j)=>{if(v===a)leave(j)})
  }

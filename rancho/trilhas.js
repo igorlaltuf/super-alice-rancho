@@ -1,6 +1,6 @@
 
 export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,pet,models,girls,
- data,save,beginBook,card,launch,speak,toot,say,chime,party,now,ready,stop,goTo,castIce,equipWand,seated,nearbyFriends,shorts}){
+ data,save,beginBook,card,launch,speak,toot,say,chime,party,now,ready,stop,goTo,castIce,equipWand,high,seated,nearbyFriends,shorts}){
  const wood=0xa96538,cream=0xffebbd,rose=0xf05b8f,gold=0xffd54a,mint=0x2ebcae,ink=0x443356
  const pi=Math.PI,sides=[-1,1],colors=[rose,mint,0xa56fde,gold]
  const kid=j=>models[party()[j]],where=j=>kid(j).root.position
@@ -121,7 +121,10 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
  }
  function spell(j){
   data.hasWand=true
-  const v=where(j),near=stones.findIndex(a=>a.rock.position.distanceTo(v)<6)
+  const v=where(j),near=stones.reduce((best,a,k)=>{
+   const d=a.rock.position.distanceTo(v)
+   return d<(best<0?6:stones[best].rock.position.distanceTo(v))?k:best
+  },-1)
   data.blooms??=[]
   if(near<0){
    if(effects.length>=16)removeBloom(0)
@@ -166,7 +169,7 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
   const a=motions[j]
   if(a?.kind!=='jump'||!ready(j)||seated(party()[j]))return 0
   const u=(now()-a.at)/jumpDuration
-  return Math.max(0,4*peak*u*(1-u))
+  return Math.max(0,4*peak*(high(j)?1.85:1)*u*(1-u))
  }
  function motion(j,kind,other){
   if(motions[j]?.kind==='jump')return
@@ -319,5 +322,5 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
   soccer(dt,time)
  }
  reset()
- return {frame,reset,choices,play,spell,prop,jump,jumpHeight,transformed:j=>activeForms[j]>=0}
+ return {frame,reset,choices,play,spell,stones,prop,jump,jumpHeight,transformed:j=>activeForms[j]>=0}
 }

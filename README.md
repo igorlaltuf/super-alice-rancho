@@ -58,7 +58,9 @@ Em **🎒 Itens**, escolha uma ferramenta para a mão direita. Troque com **Q** 
 
 ## Transportes
 
-Abra **🚲 Transportes** para escolher o que usar. Toque em um transporte bloqueado para marcar o caminho da conquista. A dupla compartilha as descobertas e cada criança escolhe como viajar. **B** (J1), **G** (J2) e **LB/L1** alternam as opções liberadas. Perto de um animal disponível, **G** e **LB/L1** dão preferência à montaria.
+Toque em **↻ Trocar** para alternar entre os transportes liberados e voltar a pé. Use **B** (J1), **G** (J2) ou **LB/L1**. A dupla compartilha as conquistas e cada criança escolhe como viajar. Para escolher um transporte específico ou localizar um prêmio bloqueado, abra **Aventuras → Transportes**.
+
+Perto de um animal disponível, da estação ou de um barco, a troca também permite montar ou embarcar. No mar, alterne entre as opções aquáticas e os voos disponíveis.
 
 - **Bicicleta** — procure a estrela ao lado do Campinho. Use **Mapa → Bike** e toque em **Pegar bicicleta** ao chegar.
 - **Skate** — brinque nas quatro atrações do Parque do Sol.
@@ -82,6 +84,32 @@ Escolha **Transportes → Canoa à vela** e siga a seta até a Praia das Conchas
 Perto do píer da Ilha Pirata, toque em **Embarcar** e use os controles de movimento. **Descer** volta à água. Encontre as três chaves e abra o baú da ilha para ganhar o chapéu com tapa-olho e papagaio. O conjunto também fica disponível na chapelaria.
 
 O kraken roxo fica no mar a oeste da canoa, entre a ilha central e a Ilha Pirata. Ele empurra as duas embarcações com os tentáculos e deixa os nadadores passarem.
+
+## Missões e prêmios
+
+Em **Mapa → Missões** ou **Aventuras → Missões e prêmios**, escolha uma atividade para seguir a seta. As medalhas das partidas antigas já liberam os novos prêmios.
+
+| Minijogo | Prêmio |
+| --- | --- |
+| Esconde-esconde | Invisibilidade por 15 segundos em Itens |
+| Corrida de unicórnios | Unicórnio dourado voador |
+| Resgate de super-heróis | Capa voadora |
+| Guerra de neve | Trenó |
+| Parque de diversões | Skate |
+| Festa da dança | Break no botão Dançar |
+| Pega-pega | Tênis de molas para saltar mais alto |
+| Corrida de saco | Pterodáctilo voador |
+| Pescaria mágica | Aquário na Casa da Alice |
+| Festa de aniversário | Balões para voar |
+
+Em **Mapa → Half-pipe**, vá até a pista perto do campinho. Entre de skate pelo meio da lateral e atravesse a pista. Use **Pular** no centro para girar ou na subida para fazer um kickflip.
+
+- **Correio do Natal** — escolha Natal no mapa, pegue a carta com Papai Noel e entregue à Tia Bela na escola para voar com Rudolf.
+- **Dia na escola** — resolva as atividades da Tia Bela, da Tia Carol, da Miss Anna Clara, da Magá e da Tia Ju, que está no mar. Use o cartão da missão para colocar ou tirar a mochila.
+- **Estrela do rock** — toque para cinco amigos diferentes, em um ou mais shows, para ganhar uma roupa de rock.
+- **Mestre dos balões** — vença três duelos para transformar a espada de balão em espada dourada.
+- **Amigo do kraken** — pesque três espécies diferentes e nade até o kraken para dar os peixinhos e ganhar um polvo para montar no mar. As espécies continuam no álbum.
+- **Jardineiro mágico** — transforme os 13 cristais em flores com a varinha para ganhar asas de fada.
 
 ## Trenzinho do Vale
 
