@@ -4,7 +4,6 @@
 !/README.md
 !/docs/
 !/rancho/
-rancho/node_modules/
 rancho/voz/
 *.log
 __pycache__/
