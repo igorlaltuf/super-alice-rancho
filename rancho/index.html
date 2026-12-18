@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no">
+<meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no">
 <title>As Aventuras de Super Alice no Rancho de Unicórnios</title>
 <style>
 @font-face{font-family:Fred;src:url(fredoka.ttf)}
@@ -64,7 +64,9 @@ header,#tools{top:10px;gap:5px}header{left:9px;font-size:16px;padding:6px 9px}he
 #routes button.token{border-radius:50%;width:42px;height:42px;font-size:26px;color:#fff;background:#ffc333;text-shadow:0 2px #de8820}
 #routes button:disabled{background:#51966d;text-shadow:none}
 :is(#marker,.secondMarker){pointer-events:none;background:#ff7191;border:2px solid white;border-radius:50%;width:33px;height:33px;display:grid;place-items:center}
-#starCount{color:#b76a13;margin-left:7px}
+#starCount{background:#ffefad;color:#714018;margin-left:4px;padding:1px 5px;border:0;box-shadow:none;line-height:1.35}
+#starAction{background:#ffea85;padding:4px 12px;font-size:15px}
+#leftBar #run.superRun,#duoTouch #j2run.superRun{background:linear-gradient(120deg,#ffafbd,#ffe679,#8dedda,#cfadff);color:#402750}
 #home{position:absolute;top:108px;left:23px;padding:9px}
 #atlas svg{width:23px;height:23px}
 @media(max-width:540px),(max-height:560px){
@@ -547,7 +549,7 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
  <div class="pickRow"><button id="pickCancel">‹ Voltar</button><button id="pickPlay">▶ Jogar</button></div>
 </section>
 <div id="divider"></div><div id="secondPlace"></div><div id="tags"></div>
-<header class="panel"><button id="emblem" aria-label="Menu inicial" title="Salvar e voltar ao menu inicial">☰</button><div><span id="location">Rancho de Unicórnios</span><small><span id="day"></span><span id="starCount"></span></small></div></header>
+<header class="panel"><button id="emblem" aria-label="Menu inicial" title="Salvar e voltar ao menu inicial">☰</button><div><span id="location">Rancho de Unicórnios</span><small><span id="day"></span><button id="starCount"></button></small></div></header>
 <div id="tools"><button id="atlas"><svg viewBox="0 0 24 24"><path fill="#fff7df" d="M1 5L8 2V19L1 22ZM9 2L15 5V22L9 19ZM16 5L23 2V19L16 22Z"/></svg>Mapa</button><button id="goal" aria-label="Diário do rancho"></button><button id="zoom" aria-label="Alterar zoom"></button><button id="music" aria-label="Música"></button><button id="help" aria-label="Como jogar">?</button></div>
 <button id="home" aria-label="Voltar ao rancho" hidden></button><div id="notice" class="panel" hidden></div>
 <div id="tip">Toque em uma criatura para cuidar dela</div>
@@ -555,7 +557,7 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
 <div id="care" class="panel" hidden></div>
 <dialog id="journal" class="panel"><h2>Diário do rancho</h2><div id="entries"></div><p id="explain"></p><button id="back">Voltar</button> <button id="next" hidden>Novo dia</button></dialog>
 <div class="panel" id="riding" hidden><button id="fly">Voar</button><button id="off">Desmontar</button></div>
-<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="mapPlayers" hidden><button></button> <button></button></div><div id="atlasTabs"><button id="placesTab">🧭 Lugares</button> <button id="funTab">🎪 Brincadeiras</button> <button id="trainTab">🚂 Trem</button></div><div id="routes"></div><div id="atlasStars"></div><p id="mapTask"></p><button id="mapGames">🎪 Minijogos</button> <button id="cancel">Voltar</button></dialog>
+<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="mapPlayers" hidden><button></button> <button></button></div><div id="atlasTabs"><button id="placesTab">🧭 Lugares</button> <button id="funTab">🎪 Brincadeiras</button> <button id="trainTab">🚂 Trem</button></div><div id="routes"></div><button id="starAction"></button><div id="atlasStars"></div><p id="mapTask"></p><button id="mapGames">🎪 Minijogos</button> <button id="cancel">Voltar</button></dialog>
 <button id="plush" aria-label="Pelúcias">🧸 <span>Pelúcias</span></button>
 <dialog class="panel" id="toyBox"><h2>Escolha uma pelúcia</h2><div id="shelf"></div><button id="putBack">Voltar</button></dialog>
 <div id="transport">

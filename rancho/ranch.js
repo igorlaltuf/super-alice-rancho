@@ -1,3 +1,4 @@
+import {superRun} from './supercorrida.js'
 import {railway} from './trem.js'
 import {landscape,outings} from './mundo.js'
 import {trailGames} from './trilhas.js'
@@ -1290,6 +1291,8 @@ function showMap(j=0){
   b.disabled=data.stars.includes(i)
   b.onclick=()=>go(x,z,true,traveler);stars.append(b)
  })
+ $('starAction').textContent=rainbow.visible?'🌈 Supercorrida':'⭐ Buscar a próxima estrela'
+ $('starAction').onclick=()=>starAction(traveler)
  $('mapTask').textContent=!data.chest?'🔑 '+data.keysFound.length+'/3 • '+places[nextClue()+6]:data.stars.length===5?'Arco-íris no campo de flores!':'Pegue as estrelas para criar um arco-íris!'
  $('mapDialog').showModal();speak('map')
 }
@@ -1321,10 +1324,28 @@ function guideText(){
  $('location').textContent=places[area]
  $('home').hidden=player.position.length()<6
 }
+const dash=superRun({T,world,starGeo})
+function starAction(j=0){
+ if(action)return
+ $('mapDialog').close()
+ if(rainbow.visible){
+  dash.boost(j,time);dash.audio(music)
+  say('🌈 Modo Nyan • 20 segundos!');speak('superRun')
+  return
+ }
+ const pos=j?buddyPos():player.position
+ const next=treasures.filter(g=>g.visible).sort((a,b)=>a.position.distanceToSquared(pos)-b.position.distanceToSquared(pos))[0]
+ if(next){go(next.position.x,next.position.z,false,j);speak('starGuide')}
+}
+$('starCount').onclick=()=>starAction()
 function showStars(){
- $('starCount').textContent='★ '+data.stars.length+'/5'
  treasures.forEach((g,i)=>g.visible=!data.stars.includes(i))
- rainbow.visible=data.stars.length===5
+ rainbow.visible=data.stars.length===starSpots.length
+ const b=$('starCount')
+ b.textContent=rainbow.visible?'🌈 5/5':'⭐ '+data.stars.length+'/5'
+ b.title=b.ariaLabel=rainbow.visible?'Ativar supercorrida':'Buscar a estrela mais próxima'
+ $('run').classList.toggle('superRun',rainbow.visible)
+ $('j2run').classList.toggle('superRun',rainbow.visible)
 }
 showStars()
 // Three shells build the castle in stages, with no timer or inventory.
@@ -1396,7 +1417,10 @@ function collectStars(pos){
   if(Math.hypot(star.position.x-pos.x,star.position.z-pos.z)>1.7)continue
   data.stars.push(i);showStars();save()
   chime(784);chime(988,.12);chime(1175,.24)
-  say(rainbow.visible?'Um arco-íris nasceu no campo de flores!':'★ '+data.stars.length+' de 5')
+  if(rainbow.visible){
+   dash.boost(0,time);if(duo)dash.boost(1,time)
+   say('🌈 Modo Nyan liberado! • 5/5');speak('superRun')
+  }else say('★ '+data.stars.length+' de 5')
   guideText()
  }
 }
@@ -2047,7 +2071,7 @@ function sound(){
 }
 addEventListener('pointerdown',sound)
 setInterval(()=>{
- if(!ac||!music||document.hidden||games.dancing||$('village').open)return
+ if(!ac||!music||document.hidden||dash.playing||games.dancing||$('village').open)return
  const base=[261.63,220,174.61,196][(beat>>3)%4]
  if(beat%4===0)chime(base/2,0,2.1)
  chime(base*[1,1.5,2,1.5,3,2,1.5,2][beat%8],0,1.26)
@@ -2056,7 +2080,7 @@ setInterval(()=>{
 $('music').onclick=()=>{
  music=!music;$('music').style.opacity=music?1:.55
  $('music').innerHTML=svg(icons.music+(music?'':'<path stroke="#f5546f" stroke-width="4" d="M4 4L29 29"/>'))
- if(music)sound();else ac?.suspend()
+ if(music)sound();else{dash.audio(false);ac?.suspend()}
 }
 // A short fluttering buzz and a trail of puffs behind the player.
 const puff=group(world)
@@ -2206,6 +2230,24 @@ function limit(v,airborne=flying){
 }
 // Touch toggles stay latched. Keyboard and controller sprints last only while held.
 const runLocks=[false,false],padRun=[false,false]
+function powered(j){
+ return rainbow.visible&&(dash.boosted(j,time)||isRunning(j))&&!action&&!seated(j?partnerId:data.girl)&&
+  (j?p2Mount<0&&!secondSkating&&!isSea(buddyPos().x,buddyPos().z):mountId<0&&!transport())
+}
+function dashFrame(){
+ if(!rainbow.visible)return
+ const left=dash.left(time),b=$('starCount')
+ const label=left?'🌈 '+left+'s':'🌈 5/5'
+ if(b.textContent!==label)b.textContent=label
+ let play=false
+ for(let j=0;j<(duo?2:1);j++){
+  const id=j?partnerId:data.girl,m=models[id],active=powered(j)
+  const moving=active&&m.root.position.distanceToSquared(contacts[id].last)>.00001
+  dash.draw(j,m,moving,time)
+  if(active&&(moving||dash.boosted(j,time)))play=true
+ }
+ dash.audio(music&&play)
+}
 function isRunning(j){
  const shift=duo?(j?keys.ShiftLeft:keys.ShiftRight):keys.ShiftLeft||keys.ShiftRight
  return runLocks[j]||padRun[j]||!!shift
@@ -2578,8 +2620,8 @@ function animate(dt){
  const remaining=dir.length()
  const walk=remaining>0
  const previous=pos.clone()
- const running=isRunning(0)
- const pace=dt*(flying?11:sailing?6.8:wheels==='bike'?8.9:wheels==='skate'?7.25:mountId>=0?7.8:running?8.15:guided?6.3:4.65)
+ const fast=powered(0),running=fast||isRunning(0)
+ const pace=dt*(flying?11:sailing?6.8:wheels==='bike'?8.9:wheels==='skate'?7.25:mountId>=0?7.8:fast?12.5:running?8.15:guided?6.3:4.65)
  altitude+=T.MathUtils.clamp((flying?2.48:0)-altitude,-dt*3.7,dt*3.7)
  if(walk){
   const before=pos.clone()
@@ -3395,10 +3437,10 @@ function partnerFrame(dt){
   dir.subVectors(next,v)
   if(next===target&&dir.length()<.1){secondRoute.shift();dir.setScalar(0)}
  }
- const running=isRunning(1)
+ const fast=powered(1),running=fast||isRunning(1)
  const move=dir.lengthSq()>.001
  if(move){
-  const speed=p2Mount>=0||secondSkating?8.3:running?8.15:auto?6.3:5.2
+  const speed=p2Mount>=0||secondSkating?8.3:fast?12.5:running?8.15:auto?6.3:5.2
   const step=auto?Math.min(dir.length(),dt*speed):dt*speed
   v.addScaledVector(dir.normalize(),step)
   limit(v,secondFlying)
@@ -3863,7 +3905,7 @@ function loadSlot(id,entry){
  storage=id
  for(const k of Object.keys(data))delete data[k]
  Object.assign(data,structuredClone(blank),structuredClone(entry))
- hang();trails.reset()
+ hang();trails.reset();dash.reset()
  data.looks=girls.map((_,i)=>data.looks[i]||[0,0,0])
  data.looks.forEach((look,i)=>{if(look.length<3)look[2]=data.chest&&!data.hideHat&&i===data.girl?4:0})
  partnerId=companion=p2Mount=mountId=-1;duo=secondSkating=secondFlying=flying=false
@@ -3951,7 +3993,9 @@ renderer.shadowMap.autoUpdate=false
 renderer.setAnimationLoop(now=>{
  readPads(now)
  let dt=Math.min(.06,clock.getDelta())
- if(document.hidden||document.querySelector('dialog[open]')){
+ const paused=document.hidden||document.querySelector('dialog[open]')
+ if(atMenu||train.active||games.active||studio||paused)dash.audio(false)
+ if(paused){
   measureAt=frames=0
   return
  }
@@ -3965,6 +4009,7 @@ renderer.setAnimationLoop(now=>{
  animate(dt)
  magicFrame()
  trails.frame(dt,time)
+ dashFrame()
  updateGameSites()
  if(!games.active){playerLabels();renderRanch()}
 })

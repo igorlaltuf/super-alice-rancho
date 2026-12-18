@@ -455,3 +455,5 @@ kick|leo|Corra até a bola pra chutar! Faça gol entre as traves!
 trails|bella|Siga as placas ou toque num lugar no mapa. Tem surpresas pelo caminho!
 trainTicket|alice|Piuí! Vamos dar uma volta no trenzinho das nuvens?
 trainTrip|clara|O trem dá a volta no mapa todo! Se quiser descer na próxima estação, toque no botão amarelo.
+superRun|estrela|Cinco estrelinhas! Você ganhou a supercorrida! Corra para fazer um arco-íris!
+starGuide|alice|Vamos atrás da estrela! Toque de novo na estrelinha para buscar a próxima.

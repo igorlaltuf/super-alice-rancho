@@ -4,6 +4,14 @@ Jogo 3D em português para uma ou duas crianças explorarem o rancho, cuidarem d
 
 [Jogar no navegador](https://igorlaltuf.github.io/super-alice-rancho/)
 
+## Supercorrida das cinco estrelas
+
+Toque no contador ⭐ ou em **Mapa → Buscar a próxima estrela** para ir até a estrela mais próxima. Repita até completar as cinco. Em dupla, as estrelas são compartilhadas.
+
+A quinta estrela ativa o modo Nyan por 20 segundos para os dois jogadores. Depois, corra a pé com **Shift**, **LT/L2** ou **🏃** para deixar um rastro de arco-íris e correr mais rápido pelo tempo que quiser. Toque em **🌈** para ganhar mais 20 segundos sem segurar o comando. A recompensa fica salva.
+
+A música especial vem do [site Nyan Cat](https://www.nyan.cat/index.php?cat=original) durante a supercorrida e requer internet. A composição original é creditada a Daniwell-Aidn nos [créditos do site](https://www.nyan.cat/credits.php). Sem conexão, o poder continua funcionando com a música do rancho.
+
 ## Trenzinho das Nuvens
 
 Toque em **Mapa → Trem**, aperte **J** ou escolha uma estação no cenário. Em dupla, escolha se os dois vão embarcar ou se só a criança selecionada vai passear. A câmera do passeio é compartilhada.
@@ -39,7 +47,7 @@ No celular, toque nas cores. A vila também tem show de talentos, pintura, confe
 
 No menu inicial, selecione **1 jogador** ou **2 jogadores**. Toque no cartão de cada jogador e escolha uma das 15 crianças. Confira os modelos 3D e confirme. Para trocar de personagem durante uma aventura, volte ao menu inicial pelo botão ☰ e use **Continuar**.
 
-Baixe [docs/index.html](docs/index.html) pelo botão **Download raw file** do GitHub e abra o arquivo no navegador. O jogo inclui os sons, as vozes e os modelos 3D e funciona sem internet. O progresso fica no navegador do aparelho.
+Baixe [docs/index.html](docs/index.html) pelo botão **Download raw file** do GitHub e abra o arquivo no navegador. O jogo funciona sem internet com as vozes, a música do rancho e os modelos 3D incluídos. O progresso fica no navegador do aparelho.
 
 Use as setas ou toque no chão para andar. Segure **Shift** ou **LT/L2** no controle para correr e solte para andar. Em dupla, J1 usa **Shift direito** com as setas e J2 usa **Shift esquerdo** com WASD. Cada jogador também pode tocar em **🏃** para manter a corrida e em **🚶** para voltar a andar.
 
