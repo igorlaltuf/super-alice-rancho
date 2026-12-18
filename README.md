@@ -18,20 +18,30 @@ Toque no baú rosa e verde do rancho ou chegue perto dele e use **E** (J1), **F*
 
 O botão 🚲 alterna entre bicicleta, skate, vassoura voadora e caminhada. O ícone mostra a próxima opção. Use **B** no teclado ou **LB/L1** no controle. J2 tem seu próprio botão de transporte e pode usar **G**. Perto de um animal disponível, **G** e **LB/L1** dão preferência à montaria.
 
+## Roupas e mar
+
+Em **Aventuras → Guarda-roupa**, toque em **Roupa** para alternar entre 12 opções. Ao entrar no mar a pé, a criança veste uma roupa de natação azul-marinho. A roupa escolhida volta ao sair.
+
+Escolha **Marina** no mapa, fale com a sereia e nade até as três pérolas perto dos golfinhos. Volte para receber a cauda de sereia para as meninas ou a prancha para os meninos. A conquista vale para a partida inteira. Cada criança pode alternar entre a recompensa e a natação.
+
+Perto do píer da Ilha Pirata, toque em **Embarcar** e use os controles de movimento. **Descer** volta à água. Encontre as três chaves e abra o baú da ilha para ganhar o chapéu com tapa-olho e papagaio. O conjunto também fica disponível na chapelaria.
+
 ## Trenzinho do Vale
 
 Toque em **Mapa → Trem**, aperte **J** ou escolha uma estação no cenário. Em dupla, escolha se os dois vão embarcar ou se só a criança selecionada vai passear. A câmera do passeio é compartilhada.
 
-Os trilhos ficam no chão e contornam o rancho. O trem para na Praia, na Savana, no Lago, na Mata das Copas, na Serra e no Campinho, mesmo vazio. Para visitar as ilhas, use o barco ou uma montaria voadora. Para completar a volta, basta esperar. O botão amarelo, **E** ou **A** no controle pede a próxima parada. Com o trem parado, o mesmo botão desembarca. **Voltar** ou **Esc** deixa a criança na última estação.
+Os trilhos ficam no chão e contornam o rancho. O trem para na Praia, na Savana, no Lago, na Mata das Copas, na Serra e no Campinho, mesmo vazio. Para visitar as ilhas, nade ou use uma montaria voadora. Para completar a volta, basta esperar. O botão amarelo, **E** ou **A** no controle pede a próxima parada. Com o trem parado, o mesmo botão desembarca. **Voltar** ou **Esc** deixa a criança na última estação.
 
 ## Trilhas e brincadeiras
 
-No mapa, **Lugares** leva a 19 destinos e **Brincadeiras** mostra os 16 pontos de atividade. Toque em um ícone para seguir até lá.
+Escolha um destino no mapa e siga a seta. Ela desaparece ao chegar ou quando você toca de novo no mesmo destino. Em dupla, selecione J1 ou J2 antes de marcar o lugar.
+
+Para brincar, procure as placas no mundo e entre no círculo amarelo. Toque na placa ou use **E**, **F** ou **A**. Os dois jogadores podem brincar juntos ou fazer atividades diferentes. Para sair, toque em **×** ou se afaste.
 
 - No rancho, adote um filhote para acompanhar sua criança.
 - A oeste, decore a casa na árvore, brinque de pega-pega e pesque no Lago das Lanternas. Puxe a linha quando a boia brilhar.
 - Ao norte, visite a serra e o Vale da Lua. Depois da primeira transformação, use **Interações** para trocar de animal ou voltar ao normal.
-- Nas colinas, pule dez vezes na corrida de saco. A leste, escolha o aniversariante da festa ou corra contra a bola para chutar no campinho.
+- Nas colinas, pule as barreiras de saco ou de unicórnio. A leste, escolha o aniversariante da festa ou corra contra a bola para chutar no campinho.
 - Perto do litoral, procure a varinha no Bosque das Fadas. Use-a em **Interações** junto dos cristais para descobrir 13 flores mágicas.
 
 **Interações** permite abraçar, fazer cócegas, fazer careta e soltar pum. Para abraçar e fazer cócegas, chegue perto de outra criança. J1 abre as interações com **I** e J2 com **U**.
@@ -40,7 +50,7 @@ Para pular a pé, use **Espaço** ou **C** (J1), **X** (J2), **RB/R1** no contro
 
 ## Vila da Música
 
-Abra o mapa, toque em **Brincadeiras** e escolha **🎹 Vila da Música**. A vila também fica no menu Aventuras. Em **Instrumentos**, escolha um som e um modo de tocar.
+Procure o piano entre a cidade e o campinho. A vila também fica no menu Aventuras. Em **Instrumentos**, escolha um som e um modo de tocar.
 
 - **Mágico** toca a próxima nota da cantiga quando você pressiona uma letra, um número, a barra de espaço ou uma tecla colorida.
 - **Aprender** mostra a próxima tecla com uma estrela.

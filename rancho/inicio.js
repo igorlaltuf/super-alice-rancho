@@ -147,7 +147,7 @@ export function createPicker({$,girls,portrait,speak,voices,stopChat,finish}){
   pending={mode,id,entry,ids,active:0}
   $('welcome').hidden=true;panel.hidden=false
   document.body.classList.add('picking')
-  $('pickPlay').textContent=mode==='mini'?'🎪 Minijogos':mode==='new'?'▶ Jogar':'▶ Continuar'
+  $('pickPlay').textContent=mode==='new'?'▶ Jogar':'▶ Continuar'
   render();speak('chooseKid')
  }
  return {open,get current(){return pending}}

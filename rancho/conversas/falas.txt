@@ -457,3 +457,19 @@ valleyTrain|alice|Piuí! Vamos dar uma volta no trenzinho do vale?
 trainTrip|clara|O trem dá a volta no mapa todo! Se quiser descer na próxima estação, toque no botão amarelo.
 superRun|estrela|Cinco estrelinhas! Você ganhou a supercorrida! Corra para fazer um arco-íris!
 starGuide|alice|Vamos atrás da estrela! Toque de novo na estrelinha para buscar a próxima.
+seaHello|helo|Eu sou a sereia Marina! Pode buscar três pérolas? Siga os golfinhos e nade até as conchinhas brilhantes.
+seaBack|helo|Você achou todas as pérolas! Volte até mim para ganhar seu presente!
+seaTail|helo|Obrigada! Você ganhou uma cauda de sereia. Experimente nadar com ela!
+seaBoard|helo|Obrigada! Aqui está sua prancha de surfe. Vamos pegar uma onda?
+seaBoat|theo|Suba no barco pirata! Use as setas para navegar e toque em descer para nadar.
+seaPrize|maju|Um tapa-olho e um papagaio! Você pode usar os dois com o chapéu pirata.
+huntBush|mel|Vamos brincar de esconde-esconde? Procure os três amigos atrás dos arbustos!
+runStars|estrela|Corra de unicórnio pelas estrelas. Pule as cercas e chegue à bandeira!
+roofPets|theo|Voe com a capa até os bichinhos nos telhados para resgatar os três!
+playSnow|floco|Chegue perto dos amigos e jogue cinco bolas de neve!
+playPark|dudu|Vamos brincar? Chegue perto de cada brinquedo e toque em brincar!
+playDance|carmem|Vamos dançar? Pise nas luzes coloridas que acendem no chão!
+playSack|theo|Pule dentro do saco até a bandeira! Use o botão de pular.
+playTag|davi|Pegue a criança com a estrela! É só chegar pertinho dela três vezes.
+playFish|maju|Toque em lançar e espere a boia brilhar. Aí é só puxar!
+playParty|mel|Vamos cantar parabéns, soprar as velinhas e abrir o presente!

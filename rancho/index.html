@@ -259,66 +259,26 @@ body:has(#snowInvite:not([hidden])) :is(#tip,#riding,#duoTouch){display:none}
 @media(max-width:560px){#routes button:not(.token){font-size:clamp(9px,2.65vw,13px)}#routes button.token{width:24px;height:24px;font-size:17px}}
 #leftBar #run{background:#ffde86}
 #run[aria-pressed=true]{background:#287d59!important;color:white}
-#leftBar #play{background:#714dbe;color:white}
 #home{top:385px}
 body.playing> :is(header,#leftBar,#tools,#home,#care,#tip,#tags,#transport,#riding,#padHelp,#labels,#notice,#duoTouch,#snowInvite,#gameTitle){display:none!important}
-#playHUD{position:absolute;inset:0;pointer-events:none}
-#playHUD button{pointer-events:auto}
-#playHead,#playBar,#playTip,#celebrate{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
-#playHead{top:10px;padding:8px 17px;white-space:nowrap;line-height:1.08}
-#playHead b{color:#88409e}
-#playHead small{font-size:16px;color:#276850}
-#quitGame,#playPad{position:absolute;top:12px}
-#quitGame{left:12px;color:white;background:#973754}
-#playPad{right:12px}
-#playBar{display:flex;justify-content:center;gap:9px;bottom:14px;width:max-content;max-width:98%}
-#playBar button{min-width:66px;font-size:18px;flex-direction:column;gap:2px;padding:7px 15px}
-#playBar b{font-size:29px}
-#playBar button.lit{transform:translateY(-9px) scale(1.08);box-shadow:0 0 0 5px #ffe35a,0 0 25px white}
-#playTip{bottom:104px;width:max-content;max-width:93%;padding:5px 14px;font-size:16px}
-#playHUD.targets #playTip{bottom:18px}
-#playHUD.targets #playBar{inset:0;width:100%;height:100%;max-width:none;transform:none}
-#playHUD .target:active{filter:brightness(1.2)}
 #leftBar{z-index:3}
-#leftBar :is(#run,#play){min-width:46px}
+#leftBar #run{min-width:46px}
 @media(max-width:740px) and (min-height:501px){
- #leftBar #play,#leftBar #run{height:47px;flex-direction:column;gap:0;line-height:1.1;font-size:18px}
- #leftBar :is(#play,#run) span{display:block;font-size:10px}
+ #leftBar #run{height:47px;flex-direction:column;gap:0;line-height:1.1;font-size:18px}
+ #leftBar #run span{display:block;font-size:10px}
  #home{top:350px}
 }
-#playHUD .target{position:absolute;transform:translate(-50%,-50%);border:0;box-shadow:none;background:transparent;padding:0;min-width:47px;min-height:46px}
-#playHUD .target:focus-visible,#playHUD button.p1{outline:4px solid #ff4869}
-#playHUD button.p2{box-shadow:0 0 0 5px #337fff}
-#playHUD .target em{position:absolute;top:0;background:#fff4bc;border:2px solid white;color:#683080;border-radius:20px;padding:2px 7px;font:700 15px sans-serif}
-#playHUD button.done{opacity:0;pointer-events:none}
-#celebrate{top:49%;transform:translate(-50%,-50%);width:min(385px,91%);padding:20px;background:#fffae7}
-#celebrate strong{display:block;font-size:30px;color:#a83971}
-#celebrate p{margin:11px 0 18px}
-#celebrate button{margin:4px;font-size:16px}
 body.playing>#speech{top:80px;width:min(440px,94vw);font-size:15px}
 @media(max-width:740px),(max-height:600px){
  #home{top:335px}
- #leftBar #play,#leftBar #run{padding:3px 6px}
- #leftBar :is(#play,#run) span{display:none}
- #playBar{gap:6px;bottom:10px}
- #playBar button{min-width:0;padding:6px 9px;font-size:13px}
- #playBar b{font-size:24px}
- #playHead{font-size:14px;padding:6px 9px}
- #playHead small{font-size:13px}
- #playPad,#quitGame{font-size:13px;padding:7px}
- #quitGame{left:5px}#playPad{right:5px}
- #playTip{font-size:13px;bottom:86px}
+ #leftBar #run{padding:3px 6px}
+ #leftBar #run span{display:none}
  body.playing>#speech{top:68px;font-size:13px}
 }
 @media(max-height:500px){
  #leftBar{display:grid;grid-template-columns:auto auto;gap:4px}
  #home{top:202px}
- #playHead{top:3px}
- #playBar{bottom:4px}
- #playBar button{flex-direction:row;padding:4px 8px}
- #playTip{bottom:50px;font-size:12px;padding:3px 10px}
  body.playing>#speech{top:3px;left:50%;width:65%;max-width:400px;padding:3px 9px}
- body.playing.talking #playHead{display:none}
 }
 body.starting> :is(header,#leftBar,#tools,#home,#care,#tip,#tags,#transport,#riding,#padHelp,#labels,#notice,#duoTouch,#snowInvite){display:none!important}
 #welcome{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:47%;padding-left:4vw;gap:clamp(16px,4vh,44px)}
@@ -329,12 +289,11 @@ body.starting> :is(header,#leftBar,#tools,#home,#care,#tip,#tags,#transport,#rid
 #startButtons i{position:absolute;left:18px;font:1.12em sans-serif}
 #startButtons #resume:not(:disabled){background:#158269;color:white;box-shadow:0 5px #166052}
 #startButtons #newGame{background:#cc3767;color:white;box-shadow:0 5px #99254e}
-#startButtons #miniHome{background:#7949ba;color:white;box-shadow:0 5px #542989}
 #startButtons button:disabled{background:#ebefeb;color:#777786;cursor:default}
 #resumeInfo{font-size:13px;color:inherit}
 #autoLabel{justify-self:center;background:#fff9e7ed;border-radius:18px;text-align:center;padding:6px 13px;color:#65516c;font-size:13px}
 #emblem{background:#fff0c2;color:#754565;box-shadow:none;font-size:21px;padding:3px 7px;border:0}
-@media(max-width:740px) and (min-height:501px){#leftBar :is(#play,#run) span{display:block}#home{top:352px}}
+@media(max-width:740px) and (min-height:501px){#leftBar #run span{display:block}#home{top:352px}}
 @media(max-aspect-ratio:96/100){
  #welcome{width:100%;padding:4vh 0 2.8vh;justify-content:space-between}
  #gameTitle{font-size:clamp(16px,min(5.6vw,3.6vh),29px)}
@@ -493,9 +452,6 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
 #mapDialog #routes{height:clamp(340px,52dvh,490px)}
 #mapDialog h2{margin:0}
 #mapDialog #speech{position:static}
-#playBar.chase{display:grid;grid-template-columns:repeat(4,1fr)}
-#playBar.chase button{min-width:45px;padding:3px;font-size:12px;flex-direction:row}
-#playHUD:has(#playBar.chase) #playTip{bottom:124px}
 @media(max-width:740px),(max-height:600px){
  #leftBar :is(#jump,#gestures) span{display:none}
  #leftBar :is(#jump,#gestures){min-width:44px;font-size:19px}
@@ -510,26 +466,24 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
 #trainStop{background:#ffdb50}
 #trainTab{background:#b9f2e9}
 @media(max-width:460px){#atlasTabs{gap:3px}#atlasTabs button{padding:6px 5px;font-size:13px}}
+body:is(.starting,.inside,.playing) .localUI,body:has(.localAction:not([hidden])) #tip{display:none!important}
+.localUI{position:fixed;z-index:5;transform:translate(-50%,-50%)}
+.localAction{display:flex;gap:4px;align-items:center;width:max-content;max-width:46vw}
+.localAction button{background:#fff8dc;border:3px solid white;padding:6px 10px;font-size:clamp(13px,1.7vw,18px);line-height:1.13}
+.localAction button:first-child{background:#32567c;color:white}
+.localArrow{pointer-events:none;color:#ffcf30;font:900 46px/1 sans-serif;-webkit-text-stroke:2px #633071;filter:drop-shadow(0 2px 1px white)}
+#routes button[aria-pressed=true]{outline:4px solid #ffc528;background:#fff7b0}
 </style>
 <div id="trainHUD" hidden>
  <div class="panel"><b id="trainName"></b><span id="trainCount"></span></div>
  <nav><button id="trainStop"></button><button id="trainExit">↩ Voltar</button></nav>
 </div>
-<div id="playHUD" hidden>
- <div class="panel" id="playHead"><b id="playName"></b><small id="playScore"></small></div>
- <button id="quitGame">✕ Sair</button><button id="playPad" aria-label="Repetir instruções">🔊 Dica</button>
- <div id="playBar"></div><div class="panel" id="playTip"></div>
- <div class="panel" id="celebrate" hidden><strong>⭐ Viva!</strong><p id="playResult"></p>
- <button class="primary7" id="againGame">↻ De novo</button><button id="otherGame">🎪 Mais jogos</button></div>
-</div>
-
 <section id="welcome" hidden aria-label="Menu inicial">
  <h1 id="gameTitle">As Aventuras de<strong>Super Alice</strong>no Rancho de Unicórnios</h1>
  <nav id="startButtons" aria-label="Partidas">
   <button id="resume"><i>▶</i><span>Continuar<small id="resumeInfo"></small></span></button>
   <button id="newGame"><i>✦</i> Novo jogo</button>
   <button id="saves"><i>📚</i> Partidas salvas</button>
-  <button id="miniHome"><i>🎪</i> Minijogos</button>
   <small id="autoLabel">O jogo salva sozinho neste navegador.</small>
  </nav>
 </section>
@@ -549,7 +503,7 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
 <div id="care" class="panel" hidden></div>
 <dialog id="journal" class="panel"><h2>Diário do rancho</h2><div id="entries"></div><p id="explain"></p><button id="back">Voltar</button> <button id="next" hidden>Novo dia</button></dialog>
 <div class="panel" id="riding" hidden><button id="fly">Voar</button><button id="off">Desmontar</button></div>
-<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="mapPlayers" hidden><button></button> <button></button></div><div id="atlasTabs"><button id="placesTab">🧭 Lugares</button> <button id="funTab">🎪 Brincadeiras</button> <button id="trainTab">🚂 Trem</button></div><div id="routes"></div><button id="starAction"></button><div id="atlasStars"></div><p id="mapTask"></p><button id="mapGames">🎪 Minijogos</button> <button id="cancel">Voltar</button></dialog>
+<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="mapPlayers" hidden><button></button> <button></button></div><div id="atlasTabs"><button id="placesTab">🧭 Lugares</button> <button id="funTab">🧜‍♀️ Marina</button> <button id="trainTab">🚂 Trem</button></div><div id="routes"></div><button id="starAction"></button><div id="atlasStars"></div><p id="mapTask"></p><button id="cancel">Voltar</button></dialog>
 <dialog class="panel" id="toyBox"><h2 id="toyTitle">Baú de brinquedos</h2><div id="shelf"></div><button id="storeToy">Guardar brinquedo</button> <button id="putBack">Voltar</button></dialog>
 <div id="transport">
  <div id="wheels">
@@ -565,7 +519,6 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
 
 <button id="run" aria-label="Correr" aria-pressed="false" title="Segure Shift ou LT/L2 para correr">🏃 <span>Correr</span></button>
 <button id="jump" title="Pular (Espaço)" aria-label="Pular">⬆️ <span>Pular</span></button>
-<button id="play" aria-label="Minijogos" title="Minijogos (N)">🎪 <span>Minijogos</span></button>
 <button id="gestures" aria-label="Interações" title="Interações (I)">🤗 <span>Interações</span></button>
 </div>
 <dialog class="panel" id="village" aria-labelledby="vTitle">

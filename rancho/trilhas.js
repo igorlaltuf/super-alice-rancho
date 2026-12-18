@@ -1,6 +1,6 @@
 
 export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,pet,models,girls,
- data,save,beginBook,card,launch,speak,toot,say,chime,party,now,ready,stop,goTo,games,seated}){
+ data,save,beginBook,card,launch,speak,toot,say,chime,party,now,ready,stop,goTo,seated}){
  const wood=0xa96538,cream=0xffebbd,rose=0xf05b8f,gold=0xffd54a,mint=0x2ebcae,ink=0x443356
  const pi=Math.PI,sides=[-1,1],colors=[rose,mint,0xa56fde,gold]
  const kid=j=>models[party()[j]],where=j=>kid(j).root.position
@@ -62,7 +62,6 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
    cyl(g,rose,0,1.31,0,.86,.62)
    for(const i of [-1,0,1]){
     cyl(g,mint,i*.43,1.91,0,.076,.64)
-    ball(g,gold,i*.43,2.28,0,.1,.21,.11)
    }
    for(const s of sides)ball(g,s>0?mint:gold,s*1.22,2,0,.41,.54,.41)
   }else if(n===11||n===12){
@@ -275,12 +274,9 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
  }
  function play(n,j){
   if(n===7)return house()
-  if(n===8)return games.start(8)
   if(n===9)return choosePet(j,true)
-  if(n===10)return games.chooseBirthday()
   if(n===11)return choosePet(j,false)
   if(n===12){spell(j);speak('spell');return}
-  if(n===13||n===14)return games.start(n-7)
   if(n===15){speak('kick');goTo(64,-28,false,j)}
  }
  function reset(){
