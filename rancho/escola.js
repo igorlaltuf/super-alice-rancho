@@ -80,8 +80,18 @@ export function school({T,world,group,box,cyl,ball,ring,rod,flower,face,bake,wal
   }
   cyl(outfit,shirt,0,1.26,0,.424,.79,.34)
   if(elder||id==='anna')cyl(outfit,trousers,0,.758,0,.552,.57,.39)
-  if(!surf)for(const s of [-1,1])rod(outfit,white,[s*.19,1.6,.277],[0,1.21,.41],.018)
-  box(outfit,surf?gold:white,0,1.2,.42,.21,.158,.04,.017)
+  if(elder){
+   // Blue sleeveless vest over the cream blouse.
+   cyl(outfit,0x1861be,0,1.237,0,.454,.743,.374)
+   for(const s of [-1,1]){
+    rod(outfit,cream,[s*.2,1.615,.324],[0,1.335,.427],.036)
+    box(outfit,0x4286e5,s*.203,1.048,.385,.18,.143,.052,.02).rotation.y=s*.46
+   }
+   rod(outfit,0x9fd8ff,[0,1.337,.424],[0,.869,.457],.017)
+   for(const h of [.94,1.107,1.269])ball(outfit,gold,0,h,.461,.029)
+  }
+  if(!surf&&!elder)for(const s of [-1,1])rod(outfit,white,[s*.19,1.6,.277],[0,1.21,.41],.018)
+  if(!elder)box(outfit,surf?gold:white,0,1.2,.42,.21,.158,.04,.017)
   const head=group(g,0,2.06,0)
   ball(head,hair,0,.09,-.11,.67,.68,.596)
   ball(head,skin,0,0,.071,.583,.564,.53)
@@ -91,7 +101,13 @@ export function school({T,world,group,box,cyl,ball,ring,rod,flower,face,bake,wal
    ball(head,hair,s*.27,.452,.298,.344,.159,.192).rotation.z=-s*.44
    ball(head,hair,s*.542,.08,.084,.12,.436,.28)
    ball(head,gold,s*.555,-.168,.19,.055)
-   if(elder)ring(head,navy,s*.216,.008,.632,.157,.023)
+   if(elder){
+    ring(head,navy,s*.216,.008,.632,.157,.023)
+    ball(head,0x83dfff,s*.214,.002,.596,.069,.088,.038)
+    ball(head,0x20365c,s*.214,.009,.625,.029,.044,.021)
+    ball(head,white,s*.214-.018,.039,.645,.016)
+    ball(head,hair,s*.49,-.115,-.104,.151,.283,.292)
+   }
    else if(!surf){
     const length=tall?.61:.86
     box(head,hair,s*.537,.035-length*.72,-.104,.198,length*2,.509,.087)
@@ -99,7 +115,7 @@ export function school({T,world,group,box,cyl,ball,ring,rod,flower,face,bake,wal
    }
   }
   if(elder){
-   ball(head,hair,0,.627,-.29,.377,.33,.335)
+   ball(head,hair,0,.061,-.32,.591,.584,.421)
    box(head,navy,0,.02,.631,.13,.037,.03)
    flower(head,-.48,.44,.302,palette[0],.162).rotation.x=1.27
   }
@@ -121,7 +137,7 @@ export function school({T,world,group,box,cyl,ball,ring,rod,flower,face,bake,wal
  bela.rotation.y=.22
  const carol=adult('carol',26.55,.04,0xd69568,0x62362b,0xef7466)
  const anna=adult('anna',36.82,.56,0xedb891,0x251d28,0x9676d5)
- const maga=adult('maga',32,-1.36,0xe1a57e,0xdbd8e3,0x9860a3)
+ const maga=adult('maga',32,-1.36,0xe1a57e,0x221e2b,cream)
  const ju=adult('ju',39,27.6,0xd59165,0x522b24,0x21bec2)
  carol.rotation.y=.42;anna.rotation.y=-.3
  const staff={bella:bela,carol,anna,maga,ju}

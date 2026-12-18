@@ -1,3 +1,4 @@
+import {farmyard} from './quintal.js'
 import {school} from './escola.js'
 import {winterMagic} from './gelo.js'
 import {ocean} from './mar.js'
@@ -716,6 +717,7 @@ const home=[[-9,1],[.3,-3.2],[10,7.8],[-10,7.8],[-5,7.6],[5,7.6],[11.5,-.9],[-.1
 // Locations of free animals and eggs before the children bring them home.
 const discovery=[[-5,18],[5,-26],[-59,14],[-27,-61],[-34,-29.7],[34,-29.7],[70,12],[-59,-27]]
 const pets=home.map(([x,z],i)=>pet(i,x,z))
+const yard=farmyard({T,world,group,ball,cyl,bake,turn,blocked,pets,models})
 const egg=group(world,discovery[3][0],0,discovery[3][1])
 ball(egg,wood,0,.16,0,.62,.18,.55)
 for(let i=0;i<11;i++)ball(egg,gold,.48*Math.cos(i*.571),.23,.43*Math.sin(i*.571),.17,.128,.15)
@@ -823,7 +825,7 @@ function save(){
 const clips=typeof VOICE_BANK==='undefined'?{}:VOICE_BANK
 const narrator=new Audio()
 const cast={
- carol:['Tia Carol','👩🏻‍🏫'],ju:['Tia Ju','🏄🏽‍♀️'],anna:['Miss Anna Clara','👩🏻‍🏫'],maga:['Maga','👵🏼'],
+ carol:['Tia Carol','👩🏻‍🏫'],ju:['Tia Ju','🏄🏽‍♀️'],anna:['Miss Anna Clara','👩🏻‍🏫'],maga:['Magá','👵🏼'],
  ...Object.fromEntries(girlVoices.map((voice,i)=>[voice,[girls[i],i]])),
  lion:['Juba','🦁'],giraffe:['Lili','🦒'],elephant:['Tico','🐘'],
  marina:['Marina','🧜‍♀️'],bella:['Tia Bela','👩🏻'],estrela:['Estrela','🦄'],nuvem:['Nuvem','🪽'],pipoca:['Pipoca','🦕'],
@@ -1651,7 +1653,7 @@ function guideText(){
   $('tip').textContent=done?(area===10?'Toque no Floco para brincar!':'Aventura completa!'):area===10?'Toque nos três flocos de neve!':'Encontre as três borboletas!'
  }
  if(area>=14)$('tip').textContent='Siga as trilhas e procure as placas douradas!'
- if(area===21)$('tip').textContent='Toque nas professoras ou fale com a Maga na porta!'
+ if(area===21)$('tip').textContent='Toque nas professoras ou fale com a Magá na porta!'
  $('location').textContent=places[area]
  $('home').hidden=player.position.length()<6
 }
@@ -2064,6 +2066,7 @@ function travelMenu(j){
  }
  card('🐴','Montarias',()=>nursery(j),'Animais e ovos')
  card('🚂','Trenzinho',()=>train.ticket(j),'Estações')
+ card('⛵','Canoa à vela',launch(()=>guide(j,lagoon.canoe.position.x,lagoon.canoe.position.z,'Canoa à vela','canoe')),'Praia das Conchas')
  card('🏴‍☠️','Barco pirata',launch(()=>guide(j,boat.position.x,boat.position.z,'Barco pirata','boat')),'Embarque no píer')
  const child=party()[j],surf=shorts(child)
  card(surf?'🏄':'🧜‍♀️',surf?'Prancha':'Cauda',launch(()=>{
@@ -2741,10 +2744,10 @@ renderer.domElement.onpointerdown=e=>{
   if(carpetPrompt(j))return interact(j)
   return walkTo(carpetSpot.x,carpetSpot.z)
  }
- for(const o of [lagoon.marina,boat]){
+ for(const o of [lagoon.marina,boat,lagoon.canoe]){
   if(!ray.intersectObject(o).length)continue
   const p=j?buddyPos():player.position
-  if(p.distanceTo(o.position)<3.5&&lagoon.prompt(j))return interact(j)
+  if(p.distanceTo(o.position)<4.9&&lagoon.prompt(j))return interact(j)
   return walkTo(o.position.x,o.position.z)
  }
  for(const {pearl} of lagoon.dolphins)if(pearl.visible&&ray.intersectObject(pearl).length)return walkTo(pearl.position.x,pearl.position.z)
@@ -3109,6 +3112,7 @@ function avoidStill(pos,old,auto=false,second=false){
   pos.x=o.x+r*x;pos.z=o.z+r*z
  }
  for(const p of pets)if(p.root.visible&&p.i!==mountId&&p.i!==p2Mount)circle(p.root.position,young(p.i)?.95:1.44)
+ if(Math.abs(pos.x)<10&&Math.abs(pos.z)<8)for(const a of yard.animals)circle(a.root.position,a.dog?.93:.72)
  circle(lagoon.marina.position,1.62)
  if(!auto)for(const car of train.cars)circle(car.position,1.6)
  if(pos.x>24&&pos.x<43)for(const {root} of staff)circle(root.position,1.2)
@@ -3213,6 +3217,7 @@ function resolveBumps(dt){
 function animate(dt){
  for(const [i,m] of models.entries())contacts[i].last.copy(m.root.position)
  time+=dt;campus.frame(time)
+ if(nearView(yard.animals[0].root.position))yard.frame(dt,time)
  const pos=player.position
  let dir=inputDir(0)
  if(action||ice.frozen(data.girl)||seated(data.girl))dir.setScalar(0)
@@ -4150,7 +4155,7 @@ function partnerFrame(dt){
  const fast=powered(1),running=isRunning(1)
  const move=dir.lengthSq()>.001
  if(move){
-  const speed=games.has(1,1)?7.2:flyingRide(secondVehicle)?11:p2Mount>=0||secondVehicle?8.3:fast?12.5:running?8.15:auto?6.3:5.2
+  const speed=games.has(1,1)?7.2:flyingRide(secondVehicle)?11:lagoon.aboard(1)?9:p2Mount>=0||secondVehicle?8.3:fast?12.5:running?8.15:auto?6.3:5.2
   const step=auto?Math.min(dir.length(),dt*speed):dt*speed
   v.addScaledVector(dir.normalize(),step)
   limit(v,secondFlying)
@@ -4546,7 +4551,7 @@ function guide(j,x,z,name,key){
  guides[j]={goal,key,name,next:0}
  say('➤ '+name)
 }
-const lagoon=ocean({T,world,group,cyl,ball,box,ring,bake,flower,boat,data,save,chime,say,speak,wear,shorts,guide,
+const lagoon=ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data,save,chime,say,speak,wear,shorts,guide,
  stop:stopRoute,players:()=>party().map((id,j)=>{
   const m=models[id]
   return {id,m,grounded:j?p2Mount<0&&!secondVehicle:mountId<0&&!wheels,swimming:j?buddyWet():sailing,moving:m.root.position.distanceToSquared(contacts[id].last)>.00001}

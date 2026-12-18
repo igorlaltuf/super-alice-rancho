@@ -6,7 +6,7 @@ Jogo 3D em português para uma ou duas crianças explorarem o rancho, cuidarem d
 
 ## Escola e praia
 
-Escolha **Escola** no mapa e siga a seta. Maga recebe a turma na porta. No pátio, toque no nome de cada professora para conversar. Tia Bela dá as pistas do tesouro, Tia Carol convida para a amarelinha e Miss Anna Clara ensina números e cores em inglês. Toque no balão para ouvir a fala de novo. No mapa, **🏄 Tia Ju** indica onde encontrar a professora com a prancha, no mar.
+Escolha **Escola** no mapa e siga a seta. Magá, de colete azul, recebe a turma na porta. No pátio, toque no nome de cada professora para conversar. Tia Bela dá as pistas do tesouro, Tia Carol convida para a amarelinha e Miss Anna Clara ensina números e cores em inglês. Toque no balão para ouvir a fala de novo. No mapa, **🏄 Tia Ju** indica onde encontrar a professora com a prancha, no mar.
 
 ## Como jogar pelo celular
 
@@ -30,7 +30,7 @@ A música especial vem do [site Nyan Cat](https://www.nyan.cat/index.php?cat=ori
 
 ## Rancho e animais
 
-Em uma partida nova, a criança começa a pé, de mãos vazias. Só o cavalo Canela mora no rancho. Alimente, escove e brinque com ele para montar. A montaria continua disponível nos dias seguintes.
+Em uma partida nova, a criança começa a pé, de mãos vazias. Uma galinha e um cachorro passeiam pelo rancho. O cavalo Canela é a primeira montaria. Alimente, escove e brinque com ele para montar. A montaria continua disponível nos dias seguintes.
 
 Em **Aventuras → Animais e ovos**, escolha um amigo e siga a seta. Convide os animais ou dê três carinhos a cada ovo no local da descoberta. Eles vão para o rancho. Amora e Trovão precisam de dois ciclos de cuidados para crescer.
 
@@ -73,6 +73,8 @@ A descoberta fica salva para a dupla. Cada criança pode voar no seu próprio ta
 Em **Aventuras → Guarda-roupa**, toque em **Roupa** para alternar entre 12 opções. Ao entrar no mar a pé, a criança veste uma roupa de natação azul-marinho. A roupa escolhida volta ao sair.
 
 Escolha **Marina** no mapa, fale com a sereia e nade até as três pérolas perto dos golfinhos. Volte para receber a cauda de sereia para as meninas ou a prancha para os meninos. A conquista vale para a partida inteira. Cada criança pode alternar entre a recompensa e a natação.
+
+Escolha **Transportes → Canoa à vela** e siga a seta até a Praia das Conchas. Chegue perto da canoa e toque em **Navegar**. Use os controles de movimento para velejar. Toque em **Descer** para nadar. Em dupla, cada jogador pode pilotar uma embarcação ao mesmo tempo.
 
 Perto do píer da Ilha Pirata, toque em **Embarcar** e use os controles de movimento. **Descer** volta à água. Encontre as três chaves e abra o baú da ilha para ganhar o chapéu com tapa-olho e papagaio. O conjunto também fica disponível na chapelaria.
 

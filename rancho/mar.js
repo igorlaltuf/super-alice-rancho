@@ -1,5 +1,5 @@
 // The docked sloop, swimmers and quest all live in the ranch scene.
-export function ocean({T,world,group,cyl,ball,box,ring,bake,flower,boat,data,save,chime,say,speak,players,wear,shorts,stop,guide}){
+export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data,save,chime,say,speak,players,wear,shorts,stop,guide}){
  const teal=0x10b5ab,pink=0xff76a6,navy=0x152952,cream=0xfff4da,gold=0xffce54,blue=0x589acb
  const sides=[-1,1],pi=Math.PI,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
  const marina=group(world,32,.37,29),body=group(marina),fin=group(marina,0,.08,-.38)
@@ -68,9 +68,55 @@ export function ocean({T,world,group,cyl,ball,box,ring,bake,flower,boat,data,sav
   const r={suit,wake,surf,tail}
   rigs.set(m,r);return r
  }
- let captain=-1
+ // A double-ended hull with a smaller balancing float and a curved woven sail.
+ const canoe=group(world),cedar=0x99502f,bamboo=0xedb262,coral=0xe65b44
+ ball(canoe,cedar,0,.18,0,.62,.45,2.28)
+ ball(canoe,bamboo,0,.36,0,.635,.308,2.18)
+ ball(canoe,cedar,1.63,.105,0,.216,.2,1.68)
+ for(const s of sides){
+  rod(canoe,cedar,[0,.38,1.8*s],[0,.79,2.36*s],.135)
+  rod(canoe,bamboo,[0,.72,2.29*s],[0,.96,2.44*s],.077)
+  rod(canoe,cedar,[0,.44,s*.83],[1.62,.23,s*.83],.076)
+  rod(canoe,cream,[.23,.46,s*.76],[1.64,.25,s*.71],.041)
+  for(let k=-1;k<=1;k++)ring(canoe,cream,1.63,.105,s*.8+k*.074,.199,.025)
+ }
+ for(let k=-8;k<=8;k++)box(canoe,k%2?bamboo:0xf7c97f,.24,.587,k*.133,1.56,.116,.123,.025)
+ const rigging=group(canoe,-.46,.62,-.73)
+ rigging.rotation.y=.43
+ rod(rigging,cedar,[0,0,0],[0,3.95,0],.062)
+ rod(rigging,cedar,[0,.59,0],[2.56,.98,0],.058)
+ rod(rigging,cream,[0,3.77,0],[2.48,.98,0],.021)
+ // The coloured bands follow the same billow as the sail.
+ for(const [from,to,color] of [[0,.06,coral],[.06,.11,gold],[.11,.79,cream],[.79,.84,teal],[.84,.90,cream],[.9,1,coral]]){
+  const cloth=new T.PlaneGeometry(1,1,10,8),p=cloth.attributes.position
+  for(let k=0;k<p.count;k++){
+   const u=p.getX(k)+.5,v=from+(to-from)*(.5-p.getY(k))
+   p.setXYZ(k,.025+u*(.05+2.42*v),3.74-v*(3.14-.38*u),.23*Math.sin(pi*u)*v)
+  }
+  // The baked scenery material only draws front faces.
+  const back=cloth.clone()
+  back.index.array.reverse()
+  for(const side of [cloth,back]){
+   side.computeVertexNormals()
+   rigging.add(new T.Mesh(side,new T.MeshBasicMaterial({color})))
+  }
+ }
+ for(let k=0;k<8;k++){
+  const a=k*pi/4
+  ball(rigging,k%2?gold:coral,.68+.223*Math.sin(a),1.99+.223*Math.cos(a),.148,.081,k%2?.135:.21,.04).rotation.z=-a
+ }
+ ball(rigging,teal,.68,1.99,.173,.126,.126,.043)
+ bake(canoe)
+ const fleet=[
+  {root:boat,x:29,z:40,yaw:pi,label:'🏴‍☠️ Embarcar',height:.8},
+  {root:canoe,x:25.7,z:26.3,yaw:.54,label:'⛵ Navegar',height:.65}
+ ]
+ const vessel=j=>fleet.find(c=>c.captain===j)
  function dock(){
-  captain=-1;boat.visible=true;boat.position.set(29,0,40);boat.rotation.y=pi
+  for(const c of fleet){
+   c.captain=-1;c.root.visible=true
+   c.root.position.set(c.x,0,c.z);c.root.rotation.y=c.yaw
+  }
  }
  function reset(){
   dock()
@@ -81,7 +127,8 @@ export function ocean({T,world,group,cyl,ball,box,ring,bake,flower,boat,data,sav
   data.pearls??=[]
  }
  function release(j){
-  if(captain===j)captain=-1
+  const craft=vessel(j)
+  if(craft)craft.captain=-1
  }
  function swim(m,id,wet,t,moving,reward=true){
   if(!wet&&!rigs.has(m))return
@@ -131,15 +178,26 @@ export function ocean({T,world,group,cyl,ball,box,ring,bake,flower,boat,data,sav
  }
  function prompt(j){
   const {m,id,swimming,grounded}=players()[j],p=m.root.position
-  if(captain===j)return ['⚓ Descer',()=>{
+  if(vessel(j))return ['⚓ Descer',()=>{
    release(j);stop(j)
    const dx=p.x<0?2.6:-2.6
-   p.x+=dx
+   p.x=T.MathUtils.clamp(p.x+dx,-86,86)
   }]
   if(dist(marina.position,p)<3.7)return [data.marinaDone?'🧜‍♀️ Trocar':data.pearls.length===3?'🎁 Receber':'🧜‍♀️ Marina',()=>talk(j)]
-  if((swimming||grounded)&&captain<0&&dist(boat.position,p)<4.9)return ['🏴‍☠️ Embarcar',()=>{
-   stop(j);p.copy(boat.position);p.y=0;captain=j;speak('seaBoat')
-  }]
+  if(swimming||grounded){
+   let craft,distance=4.9
+   for(const c of fleet){
+    const d=dist(c.root.position,p)
+    if(c.captain<0&&d<distance){craft=c;distance=d}
+   }
+   if(craft)return [craft.label,()=>{
+    if(craft.captain>=0)return
+    stop(j);p.copy(craft.root.position);p.y=0;craft.captain=j
+    m.root.rotation.y=craft.root.rotation.y
+    if(craft.root===boat)speak('seaBoat')
+    else{chime(659);say('⛵ Use os controles para navegar!')}
+   }]
+  }
   if(swimming&&data.marinaDone)return [data.plainSwim?.[id]?(shorts(id)?'🏄 Surfar':'🧜‍♀️ Cauda'):'🌊 Nadar',()=>talk(j)]
  }
  function frame(t){
@@ -147,14 +205,17 @@ export function ocean({T,world,group,cyl,ball,box,ring,bake,flower,boat,data,sav
   const visitors=players()
   visitors.forEach(({m,id,swimming,moving},j)=>{
    if(!swimming)release(j)
-   if(captain===j){
-    boat.position.copy(m.root.position);boat.rotation.y=m.root.rotation.y
-    m.seat.position.set(0,.8+.05*Math.sin(t*3),-.12)
+   const craft=vessel(j)
+   if(craft){
+    craft.root.position.copy(m.root.position);craft.root.rotation.y=m.root.rotation.y
+    m.seat.position.set(0,craft.height+.05*Math.sin(t*3),.18)
     m.seat.rotation.set(.06,0,0)
    }
-   swim(m,id,swimming&&captain!==j,t,moving)
+   swim(m,id,swimming&&!craft,t,moving)
   })
-  boat.position.y=.061*Math.sin(t*3);boat.rotation.z=.025*Math.sin(t*2)
+  for(const {root} of fleet){
+   root.position.y=.061*Math.sin(t*3);root.rotation.z=.025*Math.sin(t*2)
+  }
   dolphins.forEach(({g,tail,pearl,x,z},i)=>{
    const a=t*.83+i*2,k=t*2.6+2*i
    g.position.set(x+Math.sin(a)*2.55,.12+Math.sin(k)*.49,z+Math.cos(a)*2.23)
@@ -162,7 +223,7 @@ export function ocean({T,world,group,cyl,ball,box,ring,bake,flower,boat,data,sav
    pearl.visible=!!data.marinaQuest&&!data.pearls.includes(i)
    pearl.position.y=.61+.14*Math.sin(t*3+i)
    if(!pearl.visible)return
-   const j=visitors.findIndex(({m,swimming},n)=>swimming&&n!==captain&&dist(m.root.position,pearl.position)<1.85)
+   const j=visitors.findIndex(({m,swimming},n)=>swimming&&!vessel(n)&&dist(m.root.position,pearl.position)<1.85)
    if(j<0)return
    pearl.visible=false;data.pearls.push(i);save();chime(787);chime(988,.16)
    say('🐚 Pérolas • '+data.pearls.length+'/3')
@@ -171,5 +232,5 @@ export function ocean({T,world,group,cyl,ball,box,ring,bake,flower,boat,data,sav
   })
  }
  reset()
- return {frame,reset,prompt,release,swim,marina,dolphins,aboard:j=>captain===j}
+ return {frame,reset,prompt,release,swim,marina,dolphins,canoe,aboard:j=>!!vessel(j)}
 }

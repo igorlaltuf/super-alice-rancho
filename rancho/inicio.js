@@ -5,11 +5,29 @@ export function titleScene({T,renderer,group,ball,box,cyl,flower,girl,pet,bake,a
  sun.position.set(-5,10,6);scene.add(sun,new T.HemisphereLight(0xfffbff,0xffd0ba,1.91))
  scene.background=new T.Color(0x96def8)
  const meadow=group(scene),white=0xfff9ea
- const alice=girl(0),star=pet(0,0,0)
+ const star=pet(0,0,0)
  star.tag.remove();star.crown.visible=false
- scene.add(alice.root,star.root)
- alice.root.visible=true;alice.root.position.set(-.81,0,.56);alice.root.rotation.y=.21
- star.root.position.set(.81,0,-.01);star.root.rotation.y=-.67
+ scene.add(star.root)
+ const photo=group(scene),risers=group(photo)
+ // Three staggered rows leave the middle spot free for the landing.
+ const lineup=[[0,5,2,10],[1,8,4,11,3,14],[6,7,9,12,13]],classmates=[]
+ for(const [row,ids] of lineup.entries()){
+  const y=row*.565,z=.92-row*.93
+  if(row){
+   box(risers,0xa56342,0,y-.301,z,5.09,.59,1.03,.045)
+   box(risers,0xf5b664,0,y-.039,z,5.15,.09,1.07,.035)
+  }
+  for(const [k,i] of ids.entries()){
+   const child=girl(i)
+   const x=row?(k-(ids.length-1)/2)*.839:[-.91,-1.75,.91,1.75][k]
+   child.root.visible=true;child.root.scale.setScalar(.515)
+   child.root.position.set(x,y,z);child.root.rotation.y=-x*.095
+   photo.add(child.root)
+   ball(risers,row?0xc38248:0x69ba54,x,y+.012,z,.344,.017,.21)
+   classmates.push(child)
+  }
+ }
+ bake(risers)
  box(meadow,0x94dc70,0,-.21,4,100,.4,23)
  for(let j=-7;j<=7;j++){
   ball(meadow,j%2?0x55bc98:0x69c787,j*2.44,.07,-8.5,3.5,1.37+.56*Math.cos(4*j),3.95)
@@ -33,11 +51,10 @@ export function titleScene({T,renderer,group,ball,box,cyl,flower,girl,pet,bake,a
  }
  for(let k=0;k<190;k++){
   const x=11*Math.sin(k*4.17),z=5*Math.sin(k*.75)+2.46
-  if(Math.abs(x)<2.18&&Math.abs(z)<1.46)continue
+  if(Math.abs(x)<2.7&&Math.abs(z)<1.68)continue
   flower(meadow,x,.08,z,[white,0xff78b7,0xffaa47,0xae8afb][k%4],.13+.07*Math.cos(k)).rotation.x=.65
  }
- ball(meadow,0x67b458,-.81,.007,.56,.82,.032,.555)
- const starShadow=ball(scene,0x67b458,.81,.007,0,.82,.032,.555)
+ const starShadow=ball(scene,0x67b458,0,.014,.92,.82,.032,.555)
  bake(meadow)
  const sparkles=group(scene)
  for(let k=0;k<17;k++)ball(sparkles,0xffef80,2.8*Math.cos(9*k),.7+(k*89%21)/10,.21+Math.sin(k),.031)
@@ -66,16 +83,16 @@ export function titleScene({T,renderer,group,ball,box,cyl,flower,girl,pet,bake,a
  const sample=new T.Vector3(),smooth=T.MathUtils.smoothstep
  function fly(t,w,h,portrait){
   const u=Math.min(1,Math.max(0,t/3.38)),land=smooth(u,.62,1)
-  const initialSize=portrait?.52:.62
-  const yaw=1.28-1.95*land,scale=initialSize+(1-initialSize)*land
+  const initialSize=.435,finalSize=.52
+  const yaw=1.28-1.95*land,scale=initialSize+(finalSize-initialSize)*land
   function path(a){
    const x=portrait?-w*.63:-w*.46
-   const y=portrait?Math.min(2,h*.207):Math.min(2.38,h*.394)
+   const y=2.72
    const arc=Math.sin(Math.PI*a)
-   return sample.set(x+(.81-x)*(1-(1-a)**2)+arc*.6,
-    (y+.13*Math.sin(a*10))*(1-smooth(a,.64,1)),-.38*(1-smooth(a,.57,1))-.01)
+   return sample.set(x+(.05-x)*(1-(1-a)**2)+arc*.6,
+    (y+.13*Math.sin(a*10))*(1-smooth(a,.64,1)),.92)
   }
-  starShadow.visible=land>.1;starShadow.scale.set(.82*land,.032,.555*land)
+  starShadow.visible=land>.1;starShadow.scale.set(.45*land,.018,.28*land)
   star.root.position.copy(path(u));star.root.rotation.set(0,yaw,(1-land)*.1*Math.cos(10*u),'YXZ')
   star.root.scale.setScalar(scale)
   for(const [i,wing] of wings.entries())wing.rotation.z=(i?1:-1)*(.77*Math.sin(20*t)*(1-land)-land*1.38)
@@ -85,9 +102,9 @@ export function titleScene({T,renderer,group,ball,box,cyl,flower,girl,pet,bake,a
   ribbon.material.opacity=1-smooth(u,.61,.94)
   for(let k=0;k<=steps;k++){
    const a=Math.max(0,u-k*.49/steps),p=path(a)
-   const turn=1.28-1.95*smooth(a,.62,1),size=initialSize+(1-initialSize)*smooth(a,.62,1)
+   const turn=1.28-1.95*smooth(a,.62,1),size=initialSize+(finalSize-initialSize)*smooth(a,.62,1)
    for(let i=0;i<bands.length;i++)for(let j=0;j<2;j++){
-    const edge=(3.5-i-j)*.118*(1-.45*k/steps)
+    const edge=(3.5-i-j)*.062*(1-.45*k/steps)
     positions.setXYZ((i*(steps+1)+k)*2+j,p.x-.9*size*Math.sin(turn),p.y+.76*size+edge,p.z-.9*size*Math.cos(turn))
    }
   }
@@ -122,7 +139,7 @@ export function titleScene({T,renderer,group,ball,box,cyl,flower,girl,pet,bake,a
   })
  }
  return (now,pick,elapsed)=>{
-  star.root.visible=alice.root.visible=!pick
+  star.root.visible=photo.visible=!pick
   shadows[0].visible=shadows[1].visible=!!pick
   if(pick){
    starShadow.visible=ribbon.visible=false
@@ -133,12 +150,15 @@ export function titleScene({T,renderer,group,ball,box,cyl,flower,girl,pet,bake,a
   for(const m of previews.values())m.root.visible=false
 
   const t=now*.001,aspect=innerWidth/innerHeight,portrait=aspect<.96
-  const h=portrait?Math.max(8.6,4.65/aspect):Math.max(5.25,8.9/aspect),w=h*aspect
-  const cx=portrait?0:-w*.206,cy=portrait?1.29-h*.085:1.37
+  const h=portrait?Math.max(8.95,5.68/aspect):Math.max(5.68,10.55/aspect),w=h*aspect
+  const cx=portrait?0:-w*.226,cy=portrait?1.16-h*.075:1.39
   Object.assign(cam,{left:-w/2,right:w/2,bottom:-h/2,top:h/2})
-  cam.position.set(cx,cy+6,24);cam.lookAt(cx,cy,0);cam.updateProjectionMatrix()
-  alice.arms[0].rotation.z=-2.45+.39*Math.sin(4.4*t)
-  alice.body.position.y=.043*Math.sin(2.5*t)
+  cam.position.set(cx,cy+8,24);cam.lookAt(cx,cy,0);cam.updateProjectionMatrix()
+  for(const [i,m] of classmates.entries()){
+   const side=m.root.position.x<0?0:1
+   m.arms[side].rotation.z=(side?1:-1)*(1.98+.4*Math.sin(4.4*t+i*2))
+   m.body.position.y=.044*Math.sin(2.55*t+i)
+  }
   fly(elapsed,w,h,portrait)
   star.head.rotation.z=.082*Math.cos(t*2);star.head.rotation.y=.18*Math.sin(t)
   sparkles.position.y=.18*Math.sin(t*2.42)

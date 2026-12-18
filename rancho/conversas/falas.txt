@@ -610,7 +610,7 @@ tickle_anna|anna|That tickles!
 silly_anna|anna|What a funny face!
 joke0anna|anna|Oh, what a smell!
 joke1anna|anna|Phew! Who did that?
-magaHi|maga|Olá! Sou a Maga. Pode entrar! A turma está no pátio.
+magaHi|maga|Olá! Sou a Magá. Pode entrar! A turma está no pátio.
 magaMore|maga|A Miss Anna Clara vai ensinar você a contar em inglês!
 hug_maga_a|maga|Ah, que abraço carinhoso!
 tickle_maga|maga|Ai, eu tenho cócegas!
