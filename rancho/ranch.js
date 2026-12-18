@@ -496,13 +496,13 @@ const treasures=starSpots.map(([x,z])=>{
 })
 
 
-const girls=['Alice','Clarinha','Liz','Helo','Maju','Carmem','Theo','Lukas','Davi','Rafa','Leo','Henri','Dudu','Mel','Vicente']
+const girls=['Alice','Clarinha','Liz','Helo','Maju','Carmen','Theo','Lukas','Davi','Rafa','Leo','Henri','Dudu','Mel','Vicente']
 const girlVoices=girls.map((name,i)=>i===1?'clara':name.toLowerCase())
 const shorts=i=>i>=6&&i!==13
 const duduCut=i=>[9,10,12].includes(i)
 const hairFlower=i=>[1,2,4].includes(i)
 const longHair=i=>!shorts(i)&&i!==2&&i!==3
-const hair=[0xffda61,0x18141d,0x18141d,0x43213e,0xffda61],skin=[0xffc398,0xf3b68b,0xffdbad,0xca875e,0xffdbad],dress=[0xe51d40,0x24c7a0,0xffaa22,0xb675f5,0x45afff]
+const hair=[0xffda61,0x18141d,0x18141d,0x43213e,0xffda61],skin=[0xffc398,0xffdbad,0xf3b68b,0xca875e,0xffdbad],dress=[0xe51d40,0x24c7a0,0xffaa22,0xb675f5,0x45afff]
 hair.push(0x18141d,0x18141d,0xffda61,0x241f30,0xb67b4e,0x18141d,0x703927,0x24202b,0x18141d,0x493134)
 skin.push(skin[0],skin[3],0xffd5ae,0xf6bc95,0xffca99,0xffd4a1,0xfbc8a4,0xffc8a2,0xffae80,0xf7be99)
 dress.push(0xe43f82,0x2a9cc5,0xff8935,0x42b370,0xef4944,0x4558d8,0x00a9a4,0xe4a429,0xa263ed,0x6b64cb)

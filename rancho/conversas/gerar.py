@@ -18,7 +18,7 @@ profiles={
  'lion':('faber',0,1.02,.96),
  'giraffe':('helena',0,1.34,1.1),
  'elephant':('faber',0,1.45,.96),
- 'carmem':('helena',0,1.15,1.02),
+ 'carmen':('helena',0,1.15,1.02),
  'theo':('faber',0,1.32,1.06),
  'lukas':('faber',0,1.24,0.98),
  'davi':('faber',0,1.43,1.04),

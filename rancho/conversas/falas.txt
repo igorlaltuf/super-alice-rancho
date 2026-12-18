@@ -212,17 +212,17 @@ snowPlay|floco|Pegue três bolinhas de neve! Toque nelas ou corra até elas!
 snowWin|floco|Pegou todas! Você é uma estrela da neve!
 snowLater|floco|Até já! É só tocar em mim pra brincar!
 pumFloco|floco|Eca! Minha cenoura sentiu esse pum!
-carmem|carmem|Oi! Aqui é Carmem!
-g5ask|carmem|Quer um carinho?
-g5next|carmem|E agora?
-g5invite|carmem|Quer vir pro nosso rancho?
-g5pirate|carmem|Qual é a pista?
-g5hat|carmem|Olha o chapéu que eu ganhei!
-g5talk|carmem|Vamos colher flores?
-g5yes|carmem|Vamos lá!
-g5follow|carmem|Eu vou com você!
-g5bye|carmem|Até logo!
-pumCarmem|carmem|Eca! Cadê o perfume?
+carmen|carmen|Oi! Aqui é Carmen!
+g5ask|carmen|Quer um carinho?
+g5next|carmen|E agora?
+g5invite|carmen|Quer vir pro nosso rancho?
+g5pirate|carmen|Qual é a pista?
+g5hat|carmen|Olha o chapéu que eu ganhei!
+g5talk|carmen|Vamos colher flores?
+g5yes|carmen|Vamos lá!
+g5follow|carmen|Eu vou com você!
+g5bye|carmen|Até logo!
+pumCarmen|carmen|Eca! Cadê o perfume?
 theo|theo|Oi! Aqui é Theo!
 g6ask|theo|O que você quer fazer?
 g6next|theo|O que mais?
@@ -324,7 +324,7 @@ g14bye|vicente|Até logo!
 pumVicente|vicente|Socorro! Que cheiro!
 heroes|theo|Olha, uma capa! Vamos voar pelos três aros dourados?
 heroHelp|bella|Toque nos aros ou use o botão de ação para voar até eles!
-heroWin|carmem|Conseguimos! A estrela da cidade acendeu!
+heroWin|carmen|Conseguimos! A estrela da cidade acendeu!
 wilds|mel|Que bichos lindos! Vamos ajudar os três?
 wildHelp|bella|Toque em cada animal pra ouvir o que ele quer.
 lionAsk|lion|Sou o leão Juba! Minha juba está toda bagunçada. Cadê a escova?
@@ -345,8 +345,8 @@ joke0helo|helo|Dispensa o veterinário que o porco deu sinal de vida!
 joke1helo|helo|Estragou a fazendinha, colega!
 joke0maju|maju|Dispensa o veterinário que o porco deu sinal de vida!
 joke1maju|maju|Estragou a fazendinha, colega!
-joke0carmem|carmem|Dispensa o veterinário que o porco deu sinal de vida!
-joke1carmem|carmem|Estragou a fazendinha, colega!
+joke0carmen|carmen|Dispensa o veterinário que o porco deu sinal de vida!
+joke1carmen|carmen|Estragou a fazendinha, colega!
 joke0theo|theo|Dispensa o veterinário que o porco deu sinal de vida!
 joke1theo|theo|Estragou a fazendinha, colega!
 joke0lukas|lukas|Dispensa o veterinário que o porco deu sinal de vida!
@@ -397,13 +397,13 @@ mgRace|estrela|Vamos correr! Toque em pular um pouquinho antes de cada cerca!
 mgRescue|theo|Olha os bichinhos nos telhados! Toque em cada um pra voar e salvar!
 mgSnow|floco|Toque na turma pra jogar neve! Vamos acertar cinco bolinhas?
 mgPark|dudu|Vamos na roda gigante? Escolha um brinquedo e aperte de novo pra brincar!
-mgDance|carmem|Olhe a dança! Depois toque nos desenhos na mesma ordem!
+mgDance|carmen|Olhe a dança! Depois toque nos desenhos na mesma ordem!
 mgFound|davi|Você me achou!
 mgLaugh|mel|Hi hi hi! Tô aqui!
 mgCatch|lua|Oba! Você me salvou!
 mgSnowHit|floco|Brrr! Que geladinho!
 mgTry|bella|Vamos tentar de novo? Vou mostrar bem devagar.
-mgTurn|carmem|Agora é sua vez!
+mgTurn|carmen|Agora é sua vez!
 mgBravo|bella|Que legal! Você ganhou uma estrela!
 mgRun|theo|Vamos correr!
 mgWalk|liz|Agora vamos andar devagar.
@@ -417,7 +417,7 @@ g1sorry|clara|Opa! Desculpa! Você tá bem?
 g2sorry|liz|Opa! Desculpa! Você tá bem?
 g3sorry|helo|Opa! Desculpa! Você tá bem?
 g4sorry|maju|Opa! Desculpa! Você tá bem?
-g5sorry|carmem|Opa! Desculpa! Você tá bem?
+g5sorry|carmen|Opa! Desculpa! Você tá bem?
 g6sorry|theo|Opa! Desculpa! Você tá bem?
 g7sorry|lukas|Opa! Desculpa! Você tá bem?
 g8sorry|davi|Opa! Desculpa! Você tá bem?
@@ -437,7 +437,7 @@ artTime|helo|Escolha uma cor, desenhe e pendure o quadro na sua casa!
 cakeTime|mel|Vamos fazer um doce? Escolha a massa, a cobertura e os enfeites!
 campTime|davi|Vamos montar a barraca, assar um marshmallow e procurar estrelas!
 rareTime|liz|Escolha um ovo e faça carinho nele até o bichinho nascer!
-gardenTime|carmem|Plante uma sementinha e dê água pra ela crescer!
+gardenTime|carmen|Plante uma sementinha e dê água pra ela crescer!
 mixTime|maju|Escolha dois ingredientes e misture. Vamos ver o que acontece!
 gestures|alice|O que vamos fazer? Chegue perto de alguém pra abraçar ou fazer cócegas!
 hug|clara|Um abraço bem apertado!
@@ -468,7 +468,7 @@ runStars|estrela|Corra de unicórnio pelas estrelas. Pule as cercas e chegue à 
 roofPets|theo|Voe com a capa até os bichinhos nos telhados para resgatar os três!
 playSnow|floco|Chegue perto dos amigos e jogue cinco bolas de neve!
 playPark|dudu|Vamos brincar? Chegue perto de cada brinquedo e toque em brincar!
-playDance|carmem|Vamos dançar? Pise nas luzes coloridas que acendem no chão!
+playDance|carmen|Vamos dançar? Pise nas luzes coloridas que acendem no chão!
 playSack|theo|Pule dentro do saco até a bandeira! Use o botão de pular.
 playTag|davi|Pegue a criança com a estrela! É só chegar pertinho dela três vezes.
 playFish|maju|Toque em lançar e espere a boia brilhar. Aí é só puxar!
