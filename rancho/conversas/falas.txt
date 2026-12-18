@@ -94,9 +94,9 @@ g1pirate|clara|Como eu acho as chaves?
 g2pirate|liz|Onde a gente procura?
 g3pirate|helo|Tem alguma pista?
 g4pirate|maju|Por onde eu começo?
-g0hat|alice|Tia Bella, olha o meu chapéu!
-g1hat|clara|Achamos o tesouro, tia Bella!
-g2hat|liz|A gente conseguiu, tia Bella!
+g0hat|alice|Tia Bela, olha o meu chapéu!
+g1hat|clara|Achamos o tesouro, tia Bela!
+g2hat|liz|A gente conseguiu, tia Bela!
 g3hat|helo|Consegui as três chaves!
 g4hat|maju|Olha o que eu ganhei!
 p0food|estrela|Minha barriga fez barulho! Me dá uma maçã?
@@ -239,7 +239,7 @@ g7ask|lukas|Como posso ajudar?
 g7next|lukas|Mais alguma coisa?
 g7invite|lukas|Quer conhecer a turma?
 g7pirate|lukas|Como eu encontro as chaves?
-g7hat|lukas|Olha só, tia Bella!
+g7hat|lukas|Olha só, tia Bela!
 g7talk|lukas|Quer explorar a floresta?
 g7yes|lukas|Legal!
 g7follow|lukas|Pode ir, eu vou atrás!
@@ -272,7 +272,7 @@ g10ask|leo|Quer um carinho?
 g10next|leo|O que mais?
 g10invite|leo|Quer conhecer a turma?
 g10pirate|leo|Como eu encontro as chaves?
-g10hat|leo|Olha só, tia Bella!
+g10hat|leo|Olha só, tia Bela!
 g10talk|leo|Que tal uma corrida?
 g10yes|leo|Vamos lá!
 g10follow|leo|Vamos nessa!
@@ -305,7 +305,7 @@ g13ask|mel|Tá com fome?
 g13next|mel|E agora?
 g13invite|mel|Quer conhecer a turma?
 g13pirate|mel|Como eu encontro as chaves?
-g13hat|mel|Olha só, tia Bella!
+g13hat|mel|Olha só, tia Bela!
 g13talk|mel|Vamos brincar na neve?
 g13yes|mel|Combinado!
 g13follow|mel|Eu vou com você!
@@ -589,3 +589,32 @@ hug_elephant_a|elephant|Obrigado pelo abraço, amiga!
 hug_elephant_o|elephant|Obrigado pelo abraço, amigo!
 tickle_elephant|elephant|Ai, que cócegas!
 silly_elephant|elephant|Que cara de sapinho!
+carolHi|carol|Oi! Eu sou a tia Carol. Vamos pular amarelinha?
+carolMore|carol|A tia Ju está no mar, com a pranchinha dela!
+hug_carol_a|carol|Que abraço gostoso!
+tickle_carol|carol|Ai, quanta cócega!
+silly_carol|carol|Que careta engraçada!
+joke0carol|carol|Quem soltou esse pum no pátio?
+joke1carol|carol|Vamos abrir as janelas!
+juHi|ju|Oi, eu sou a tia Ju! Vamos nadar até a minha prancha?
+juMore|ju|Olha os golfinhos! Vamos contar quantos são?
+hug_ju_a|ju|Obrigada pelo abraço!
+tickle_ju|ju|Ai, até a prancha balançou!
+silly_ju|ju|Que careta! Parece até um peixinho!
+joke0ju|ju|Quem fez essas bolhinhas?
+joke1ju|ju|Esse pum fez até onda!
+annaHi|anna|Hello! I'm Miss Anna Clara. Let's count together! One, two, three!
+annaMore|anna|Look at the rainbow! Red, orange, yellow, green, blue and purple!
+hug_anna_a|anna|Thank you for the hug!
+tickle_anna|anna|That tickles!
+silly_anna|anna|What a funny face!
+joke0anna|anna|Oh, what a smell!
+joke1anna|anna|Phew! Who did that?
+magaHi|maga|Olá! Sou a Maga. Pode entrar! A turma está no pátio.
+magaMore|maga|A Miss Anna Clara vai ensinar você a contar em inglês!
+hug_maga_a|maga|Ah, que abraço carinhoso!
+tickle_maga|maga|Ai, eu tenho cócegas!
+silly_maga|maga|Que careta bonita!
+joke0maga|maga|Ih, que cheirinho é esse?
+joke1maga|maga|Eita, que barulhão!
+schoolBela|bella|Que bom ver você na escola! Vamos procurar o tesouro do pirata?

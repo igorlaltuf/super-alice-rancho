@@ -15,6 +15,10 @@ voices=dict(np.load(models/'voices.bin'))
 pipers={}
 # base, mistura, altura e andamento
 profiles={
+ 'carol':('af_sarah',.56,1.06,1.02),
+ 'ju':('helena',0,1.12,1.06),
+ 'anna':('af_heart',1,1,.93),
+ 'maga':('pf_dora',1,.91,.92),
  'lion':('faber',0,1.02,.96),
  'giraffe':('helena',0,1.34,1.1),
  'elephant':('faber',0,1.45,.96),
@@ -77,7 +81,7 @@ for line in (root/'falas.txt').read_text().splitlines():
    a=np.concatenate([cheer(call,1.14,1.39,1.26),cheer(first,1.14,1.30,1.19),np.zeros(int(rate*.06)),cheer(last,1.16,1.36,1.08)])
    speed=pitch=1
   else:
-   a,rate=kok.create(text,voice=style,lang='pt-br',speed=.99)
+   a,rate=kok.create(text,voice=style,lang='en-us' if speaker=='anna' else 'pt-br',speed=.99)
   data=(a*30000/max(.08,np.abs(a).max())).astype('<i2').tobytes()
  filters=f'asetrate={round(rate*pitch)},aresample=24000,atempo={speed/pitch},highpass=f=90,apad=pad_dur=0.14,loudnorm=I=-17:TP=-2:LRA=9,aresample=24000'
  if key=='opening':

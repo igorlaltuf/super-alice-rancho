@@ -4,6 +4,14 @@ Jogo 3D em português para uma ou duas crianças explorarem o rancho, cuidarem d
 
 [Jogar no navegador](https://igorlaltuf.github.io/super-alice-rancho/)
 
+## Escola e praia
+
+Escolha **Escola** no mapa e siga a seta. Maga recebe a turma na porta. No pátio, toque no nome de cada professora para conversar. Tia Bela dá as pistas do tesouro, Tia Carol convida para a amarelinha e Miss Anna Clara ensina números e cores em inglês. Toque no balão para ouvir a fala de novo. No mapa, **🏄 Tia Ju** indica onde encontrar a professora com a prancha, no mar.
+
+## Como jogar pelo celular
+
+Abra o jogo em um navegador com WebGL 2. Toque no chão para andar e nos personagens para conversar. Use os botões da tela para correr, pular, dançar e escolher interações, transportes ou itens. Em dupla, o segundo jogador usa o controle virtual azul e os botões J2.
+
 ## O desafio do Floco
 
 Na Montanha de Neve, junte os três flocos e espere o boneco acordar. Aceite o convite e pegue as três bolinhas azuis. A dupla ganha a roupa azul com capa e o poder de gelo. A roupa também fica no guarda-roupa como **Capa de gelo**. Você pode trocar de roupa e continuar usando a magia.
@@ -86,7 +94,7 @@ Para brincar, procure as placas no mundo e entre no círculo amarelo. Toque na p
 - Nas colinas, pule as barreiras de saco ou de unicórnio. A leste, escolha o aniversariante da festa ou corra contra a bola para chutar no campinho.
 - Perto do litoral, procure a varinha no Bosque das Fadas. Use-a em **Interações** junto dos cristais para descobrir 13 flores mágicas.
 
-**Interações** permite abraçar, fazer cócegas, fazer careta e soltar pum. Chegue perto de outra criança, da Tia Bella, do Floco acordado ou de um animal. O menu mostra quem vai responder. Se houver mais de um por perto, toque em **Escolher amigo**. J1 abre as interações com **I** e J2 com **U**.
+**Interações** permite abraçar, fazer cócegas, fazer careta e soltar pum. Chegue perto de outra criança, da Tia Bela, do Floco acordado ou de um animal. O menu mostra quem vai responder. Se houver mais de um por perto, toque em **Escolher amigo**. J1 abre as interações com **I** e J2 com **U**.
 
 Para pular a pé, use **Espaço** ou **C** (J1), **X** (J2), **RB/R1** no controle ou o botão **⬆️** na tela. Dá para pular correndo e passar por cima de cercas baixas. Em montarias voadoras, **Espaço** continua alternando entre voar e pousar.
 

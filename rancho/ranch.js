@@ -1,3 +1,4 @@
+import {school} from './escola.js'
 import {winterMagic} from './gelo.js'
 import {ocean} from './mar.js'
 import {cozyMusic} from './lofi.js'
@@ -292,7 +293,7 @@ for(let i=0;i<30;i++){
 bake(land,true)
 const sides=[-1,1]
 
-const places=['Rancho de Unicórnios','Floresta de Cristal','Cidade das Flores','Campo de Flores','Piquenique','Praia das Conchas','Ilha do Farol','Ilha Coral','Ilha Pirata','Mar Azul','Montanha de Neve','Bosque das Fadas','Base dos Heróis','Savana Selvagem','Lago das Lanternas','Mata das Copas','Vale da Lua','Parque do Sol','Campinho','Colinas do Vento','Trilha das Araucárias']
+const places=['Rancho de Unicórnios','Floresta de Cristal','Cidade das Flores','Campo de Flores','Piquenique','Praia das Conchas','Ilha do Farol','Ilha Coral','Ilha Pirata','Mar Azul','Montanha de Neve','Bosque das Fadas','Base dos Heróis','Savana Selvagem','Lago das Lanternas','Mata das Copas','Vale da Lua','Parque do Sol','Campinho','Colinas do Vento','Trilha das Araucárias','Escola']
 const forest=group(world),city=group(world)
 function pine(x,z,s){
  trunk(x-32,z-30,.31*s)
@@ -380,7 +381,7 @@ for(let j=0;j<17;j++){
 }
 bake(city,true)
 // All landmarks use world space. The two paths meet at three crossroads.
-const stops=[[0,2],[-32,-28],[32,-28],[0,19],[-32,19],[32,19],[-32,49],[0,49],[32,49],[64,-62],[64,19],[-64,-62],[-64,19],[-64,-28],[-32,-62],[0,-62],[32,-62],[64,-28],[0,-28]]
+const stops=[[0,2],[-32,-28],[32,-28],[0,19],[-32,19],[32,19],[-32,49],[0,49],[32,49],[64,-62],[64,19],[-64,-62],[-64,19],[-64,-28],[-32,-62],[0,-62],[32,-62],[64,-28],[0,-28],[32,2]]
 forest.position.set(-32,0,-30)
 city.position.set(32,0,-30)
 sparks.position.z=-30
@@ -403,7 +404,7 @@ for(let side=-2;side<=2;side++){
    ball(g,0xfad394,x,.016,z,1.12,.034,1.31)
   }
   for(let z of [5,19]){
-   const sign=group(g,x===0&&z===5?4.55:x-1.63,0,z-1.44)
+   const sign=group(g,x===0&&z===5?4.55:x===32&&z===5?23.44:x-1.63,0,z-1.44)
    cyl(sign,wood,0,.76,0,.082,1.5)
    for(let j of [-1,1]){
     let arrow=group(sign,0,1.22+j*.21,0)
@@ -822,9 +823,10 @@ function save(){
 const clips=typeof VOICE_BANK==='undefined'?{}:VOICE_BANK
 const narrator=new Audio()
 const cast={
+ carol:['Tia Carol','👩🏻‍🏫'],ju:['Tia Ju','🏄🏽‍♀️'],anna:['Miss Anna Clara','👩🏻‍🏫'],maga:['Maga','👵🏼'],
  ...Object.fromEntries(girlVoices.map((voice,i)=>[voice,[girls[i],i]])),
  lion:['Juba','🦁'],giraffe:['Lili','🦒'],elephant:['Tico','🐘'],
- marina:['Marina','🧜‍♀️'],bella:['Tia Bella','👩🏻'],estrela:['Estrela','🦄'],nuvem:['Nuvem','🪽'],pipoca:['Pipoca','🦕'],
+ marina:['Marina','🧜‍♀️'],bella:['Tia Bela','👩🏻'],estrela:['Estrela','🦄'],nuvem:['Nuvem','🪽'],pipoca:['Pipoca','🦕'],
  faisca:['Faísca','🐲'],lua:['Lua','🦊'],algodao:['Algodão','🐰'],amora:['Amora','🦄'],
  canela:['Canela','🐴'],trovao:['Trovão','🐉'],floco:['Floco','⛄']
 }
@@ -836,6 +838,7 @@ for(const task of ['food','comb','ball','feed','brush','play','ride'])
  reuseLine('p8'+task,task==='play'?'p6play':'p0'+task,'canela')
 for(const i of [0,1,2])for(const line of ['wild','friend'])reuseLine('p'+i+line,'p4'+line,castPets[i])
 for(const key of Object.keys(clips))if(key.includes('faisca'))reuseLine(key.replace('faisca','canela'),key,'canela')
+for(const id of ['anna','carol','ju','maga'])reuseLine('hug_'+id+'_o','hug_'+id+'_a',id)
 reuseLine('meetHorse','welcome','canela')
 const balloon=$('speech')
 let greeted=false,dialogueToken=0,speechTimer,lastChat=[],talking='',chatOwner=null,lastRegion='',lastRegionAt=0
@@ -1037,7 +1040,8 @@ function options7(){
   card(emoji,name,launch(()=>$(id).click()))
  }
  card('🧸','Baú de brinquedos',launch(()=>openToys()))
- card('👩','Tia Bella',launch(askBella))
+ card('🏫','Escola',launch(()=>guide(0,32,2,'Escola',19)))
+ card('🏄','Tia Ju',launch(()=>guide(0,39,27.6,'Tia Ju','ju')))
 }
 $('hub').onclick=hub
 $('exit7').onclick=()=>book.close()
@@ -1542,7 +1546,7 @@ mapIcons.push(
 )
 mapIcons.push('<path d="M1 29L15 3L30 29Z" fill="#72a1db"/><path d="M8 16L15 3L23 16L18 14L14 18Z" fill="white"/>','<g fill="#b572ee"><ellipse cx="9" cy="11" rx="8" ry="9"/><ellipse cx="23" cy="11" rx="8" ry="9"/><circle cx="10" cy="23" r="6"/><circle cx="22" cy="23" r="6"/></g><rect x="14" y="6" width="4" height="22" rx="2" fill="#523450"/>')
 mapIcons.push('<path fill="#df2850" d="M2 4L16 1 30 4V14Q30 25 16 31Q2 25 2 14Z"/><path fill="#ffea56" d="M17 4L8 17H15L13 27 24 12H17Z"/>','<circle cx="16" cy="17" r="15" fill="#a54a29"/><circle cx="16" cy="17" r="11" fill="#ffbe4b"/><circle cx="12" cy="15" r="2"/><circle cx="20" cy="15" r="2"/><ellipse cx="16" cy="21" rx="4" ry="3" fill="white"/><circle cx="16" cy="19" r="2"/>')
-const mapNames=['Rancho','Floresta','Cidade','Flores','Piquenique','Praia','Farol','Coral','Piratas','Neve','Fadas','Heróis','Savana','Lago','Casa na árvore','Vale da Lua','Parque','Campinho','Colinas']
+const mapNames=['Rancho','Floresta','Cidade','Flores','Piquenique','Praia','Farol','Coral','Piratas','Neve','Fadas','Heróis','Savana','Lago','Casa na árvore','Vale da Lua','Parque','Campinho','Colinas','Escola']
 function showMap(j=0){
  if(action||$('journal').open||$('mapDialog').open)return
  keys={}
@@ -1563,9 +1567,9 @@ function showMap(j=0){
  }
  const atlas=[
   [50,53],[30,32],[70,32],[50,72],[30,63],[70,68],[21,90],[50,90],[79,90],[90,11],[90,69],[10,11],[10,69],
-  [10,32],[30,11],[50,11],[70,11],[90,32],[50,32]
+  [10,32],[30,11],[50,11],[70,11],[90,32],[50,32],[70,53]
  ]
- const symbols=['🏡','🌲','🏘️','🌻','🧺','🏖️','🗼','🐚','🏴‍☠️','🏔️','🦋','🦸','🦁','🎣','🌳','🌙','🎡','⚽','🌾']
+ const symbols=['🏡','🌲','🏘️','🌻','🧺','🏖️','🗼','🐚','🏴‍☠️','🏔️','🦋','🦸','🦁','🎣','🌳','🌙','🎡','⚽','🌾','🏫']
  function pin(b,x,y){
   b.style.left=x+'%';b.style.top=y+'%';routes.append(b)
  }
@@ -1573,6 +1577,7 @@ function showMap(j=0){
   $('starAction').textContent=rainbow.visible?(runLocks[traveler]?'🚶 Andar':'🌈 Supercorrida'):'⭐ Buscar a próxima estrela'
   $('guitarTab').hidden=!!data.guitar
   $('guitarTab').setAttribute('aria-pressed',guides[traveler]?.key==='guitar')
+  $('juTab').setAttribute('aria-pressed',guides[traveler]?.key==='ju')
   $('bikeTab').hidden=!!data.bike
   $('bikeTab').setAttribute('aria-pressed',guides[traveler]?.key==='bike')
   $('carpetTab').hidden=!!data.carpet
@@ -1604,6 +1609,7 @@ function showMap(j=0){
   else guide(traveler,x,z,name,key)
  }
  $('guitarTab').onclick=()=>choose(guitarSpot.x,guitarSpot.z,'Guitarra • Vila da Música','guitar')
+ $('juTab').onclick=()=>choose(39,27.6,'Tia Ju','ju')
  $('bikeTab').onclick=()=>choose(bikeSpot.x,bikeSpot.z,'Bicicleta • Campinho','bike')
  $('carpetTab').onclick=()=>choose(carpetSpot.x,carpetSpot.z,'Tapete • Vale da Lua','carpet')
  $('funTab').onclick=()=>choose(32,29,'Marina','marina')
@@ -1624,6 +1630,7 @@ $('home').onclick=()=>{if(!action)go(0,2)}
 $('atlas').onclick=showMap
 $('cancel').onclick=()=>$('mapDialog').close()
 function region(x,z){
+ if(x>23&&x<41&&z> -9&&z<7)return 21
  if(isSea(x,z))return 9
  if(z< -45)return x< -48?12:x< -16?15:x<16?16:x<48?17:10
  if(z< -12)return x< -48?14:x< -16?1:x<16?19:x<48?2:18
@@ -1644,6 +1651,7 @@ function guideText(){
   $('tip').textContent=done?(area===10?'Toque no Floco para brincar!':'Aventura completa!'):area===10?'Toque nos três flocos de neve!':'Encontre as três borboletas!'
  }
  if(area>=14)$('tip').textContent='Siga as trilhas e procure as placas douradas!'
+ if(area===21)$('tip').textContent='Toque nas professoras ou fale com a Maga na porta!'
  $('location').textContent=places[area]
  $('home').hidden=player.position.length()<6
 }
@@ -2355,9 +2363,9 @@ function seaUpdate(pos,dt){
  if(data.chest)prize.position.y=.074*Math.sin(time*4)
 }
 refreshHunt()
-// Bella lives at the barn and gives hints. She is separate from the player roster.
-function makeBella(){
- const g=group(world,-3.39,0,-2.67),skinTone=0xd59870,brunette=0x30212c
+// Keep Bela's original likeness and her pirate quest at the school.
+function makeBela(x,z){
+ const g=group(world,x,0,z),skinTone=0xd59870,brunette=0x30212c
  g.rotation.y=.49
  for(const s of sides){
   cyl(g,0x456598,s*.186,.527,0,.16,.81,.193)
@@ -2389,23 +2397,44 @@ function makeBella(){
  bake(g)
  return g
 }
-const bella=makeBella()
-const bellaTag=document.createElement('button')
-bellaTag.className='tag';bellaTag.textContent='Tia Bella ♥'
-$('tags').append(bellaTag)
-function askBella(){
+const campus=school({T,world,group,box,cyl,ball,ring,rod,flower,face,bake,wall,white,gold,makeBela})
+const staff=Object.entries(campus.staff).map(([id,root])=>{
+ const tag=document.createElement('button')
+ tag.className='tag';tag.textContent=cast[id][0]
+ const person={id,root,tag,turn:0}
+ tag.onclick=()=>talkTeacher(person,tag.second?1:0)
+ $('tags').append(tag)
+ return person
+})
+function talkTeacher(person,j){
+ if(action||studio||atMenu||book.open)return
+ const {id}=person
+ if(guides[j]?.key===(id==='ju'?'ju':19))guides[j]=null
+ stopRoute(j)
+ if(id==='bella')return askBela()
+ conversation(id+(person.turn++%2?'More':'Hi'))
+}
+function teacherPrompt(j,pos){
+ if(pos.x<21||pos.x>44)return
+ let nearest=null,distance=3.2
+ for(const person of staff){
+  const d=pos.distanceTo(person.root.position)
+  if(d<distance){nearest=person;distance=d}
+ }
+ if(nearest)return ['💬 '+cast[nearest.id][0],()=>talkTeacher(nearest,j)]
+}
+function askBela(){
  if(action)return
- keys={};leave()
+ keys={}
  $('hint').textContent=data.chest?'Que lindo chapéu! Vamos visitar o navio?':'Oi, '+girls[data.girl]+'! Vamos procurar as chaves do pirata?'
  $('clue').textContent=data.chest?'Visitar navio':'🔑 '+places[6+nextClue()]
  $('bella').showModal()
  if(data.chest)conversation(girlLine('hat'), 'pirateDone')
  else if(data.keysFound.length===3)conversation(girlLine('yes'),'lastKey')
  else if(data.keysFound.length)conversation('pirateNext',girlLine('yes'),'clue'+nextClue())
- else conversation('pirateAsk',girlLine('pirate'),'pirateHint')
+ else conversation('schoolBela',girlLine('pirate'),'pirateHint')
  chime(660);chime(880,.15)
 }
-bellaTag.onclick=askBella
 $('clue').onclick=()=>{$('bella').close();hunt()}
 $('bye').onclick=()=>$('bella').close()
 
@@ -2661,7 +2690,8 @@ function toot(j=0,preferred){
  models.forEach((other,k)=>add(other.root,girlVoices[k],2.48,other.seat.position.y))
  pets.forEach(p=>add(p.root,castPets[p.i],2.5))
  for(const a of zoo)add(a.g,a.voice,a.y+1.18)
- add(bella,'bella',3.2);add(snowPal,'floco',3.75)
+ for(const {id,root} of staff)add(root,id,3.2)
+ add(snowPal,'floco',3.75)
  nearby.sort((a,b)=>a.d-b.d)
  if(nearby.length){
   const id=nearby.find(a=>a.voice===preferred)?.voice??nearby[0].voice
@@ -2738,7 +2768,7 @@ renderer.domElement.onpointerdown=e=>{
  if(ray.intersectObject(cottage).length)return enterStudio('house')
  for(let i=0;i<2;i++)if(nests[i].visible&&ray.intersectObject(nests[i]).length)return incubator(i+6,j)
  for(let i=0;i<models.length;i++)if(i!==data.girl&&i!==partnerId&&models[i].root.visible&&ray.intersectObject(models[i].root).length)return friendPage(i,j)
- if(ray.intersectObject(bella).length)return askBella()
+ for(const person of staff)if(ray.intersectObject(person.root).length)return talkTeacher(person,j)
  if(ray.intersectObject(chest).length)return hunt(j)
  for(const key of locks)if(key.visible&&ray.intersectObject(key).length)return walkTo(key.position.x,key.position.z)
  if(ray.intersectObject(toyChest).length)return openToys(j)
@@ -2944,6 +2974,10 @@ function camera(dt){
   goal.y=1+Math.max(model.seat.position.y,models[partnerId].seat.position.y)*.5
   framing=Math.min(1,cam.right*1.45/(Math.abs(pos.x-buddy.x)+4),cam.top*1.48/(Math.abs(pos.z-buddy.z)*.65+5))
  }
+ if(!duo&&area===21&&pos.z> -2&&!flying&&!near&&Math.abs(pos.x-32)<7.5){
+  goal.set(32,1.38,.45)
+  framing=Math.min(framing,cam.right/8.9,cam.top/7.2)
+ }
  if(!duo&&area===12&&Math.abs(pos.x+64)<9){
   goal.set(-64,2.1,-62.58)
   framing=Math.min(framing,cam.right/7.7,cam.top/7.3)
@@ -3015,26 +3049,29 @@ function screenPoint(v,j=paneFor(v)){
 }
 function mapLabels(near){
  const rects=[]
- function place(tag,obj,height,margin,hidden=false){
+ function place(tag,obj,height,margin,hidden=false,halfWidth=54){
   const v=obj.position.clone();v.y=height
   let {x,y,pane,j}=screenPoint(v)
   const top=pane.y+(pane.y?56:94)
   tag.hidden=hidden||near&&!j||x<pane.x+margin||x>pane.right-margin||y<top||y>pane.bottom-(pane.bottom===innerHeight?91:12)
   if(tag.hidden)return
   tag.second=!!j
-  if(y<405&&innerWidth<=740&&!pane.x)x=Math.max(x,105)
+  if(y<405&&innerWidth<=740&&!pane.x)x=Math.max(x,halfWidth+53)
   if(split&&y<387&&!pane.y){
    if(!pane.x)x=Math.max(x,innerWidth<=740?107:164)
    if(pane.right===innerWidth)x=Math.min(x,pane.right-(innerWidth<=740?109:172))
   }
-  while(rects.some(r=>Math.abs(x-r.x)<108&&Math.abs(y-r.y)<36))y-=37
+  while(rects.some(r=>Math.abs(x-r.x)<halfWidth+r.halfWidth&&Math.abs(y-r.y)<36))y-=37
   if(y<top-24){tag.hidden=true;return}
-  rects.push({x,y})
+  rects.push({x,y,halfWidth})
   tag.style.left=x+'px';tag.style.top=y+'px'
  }
  for(const {tag,root} of train.stations)place(tag,root,2.75,46,!!action)
  place(shopTag,millinery,2.28,54)
- place(bellaTag,bella,3.04,46)
+ for(const {id,root,tag} of staff){
+  const width=(innerWidth<=740?12:16)+tag.textContent.length*(innerWidth<=740?3.3:4.1)
+  place(tag,root,id==='carol'?3.36:3.05,width,false,width)
+ }
  for(const p of pets)place(p.tag,p.root,2.86,42,!p.root.visible||p.i===mountId||p.i===p2Mount||selected===p.i)
 }
 function turn(o,angle,d){
@@ -3074,7 +3111,7 @@ function avoidStill(pos,old,auto=false,second=false){
  for(const p of pets)if(p.root.visible&&p.i!==mountId&&p.i!==p2Mount)circle(p.root.position,young(p.i)?.95:1.44)
  circle(lagoon.marina.position,1.62)
  if(!auto)for(const car of train.cars)circle(car.position,1.6)
- circle(bella.position,1.2)
+ if(pos.x>24&&pos.x<43)for(const {root} of staff)circle(root.position,1.2)
  if(snowPal.visible)circle(snowPal.position,1.44)
 
  // A map trip should end beside a waiting player instead of pushing them.
@@ -3175,7 +3212,7 @@ function resolveBumps(dt){
 }
 function animate(dt){
  for(const [i,m] of models.entries())contacts[i].last.copy(m.root.position)
- time+=dt
+ time+=dt;campus.frame(time)
  const pos=player.position
  let dir=inputDir(0)
  if(action||ice.frozen(data.girl)||seated(data.girl))dir.setScalar(0)
@@ -4005,7 +4042,8 @@ function nearest(pos,j=0){
  const add=(obj,fn,i=-1)=>options.push({d:pos.distanceTo(obj.position),fn,i})
  for(const p of pets)if(p.root.visible&&p.i!==mountId&&p.i!==p2Mount)add(p.root,()=>visit(p.i),p.i)
  add(millinery,()=>enterStudio('hats'))
- add(bella,askBella);add(cottage,()=>enterStudio('house'))
+ for(const person of staff)add(person.root,()=>talkTeacher(person,j))
+ add(cottage,()=>enterStudio('house'))
  for(const [k,nest] of [egg,...nests].entries())if(nest.visible)add(nest,()=>incubator(nestIds[k],j))
  for(const [i,m] of models.entries())if(i!==partnerId&&i!==data.girl&&m.root.visible)add(m.root,()=>friendPage(i,j))
  return options.sort((a,b)=>a.d-b.d)[0]
@@ -4178,7 +4216,7 @@ function playerLabels(){
  const compact=innerWidth<=740,used=[],visible=[]
  // Tags use their bottom centre as the anchor. Reuse projected positions
  // instead of measuring DOM boxes every frame.
- for(const tag of [bellaTag,shopTag,...pets.map(p=>p.tag),...gameSites.map(g=>g.tag),...train.stations.map(s=>s.tag)]){
+ for(const tag of [...staff.map(p=>p.tag),shopTag,...pets.map(p=>p.tag),...gameSites.map(g=>g.tag),...train.stations.map(s=>s.tag)]){
   if(!tag.hidden)used.push({x:parseFloat(tag.style.left),y:parseFloat(tag.style.top),w:72,h:36})
  }
  for(const [i,m] of models.entries()){
@@ -4392,7 +4430,7 @@ function nearbyFriends(j){
   if(i!==id&&m.seat.visible&&!seated(i)&&m.seat.position.y<1.7)add(m.root,girlVoices[i],m)
  })
  for(const p of pets)if(p.i!==mountId&&p.i!==p2Mount)add(p.root,castPets[p.i])
- add(bella,'bella')
+ for(const {id,root} of staff)add(root,id)
  if(awake)add(snowPal,'floco')
  for(const a of zoo)add(a.g,a.voice)
  return near.sort((a,b)=>a.d-b.d)
@@ -4544,7 +4582,8 @@ function animalPrompt(j){
  }
 }
 function localPrompt(j){
- const prompt=bikePrompt(j)||carpetPrompt(j)||guitarPrompt(j)||lagoon.prompt(j)||games.prompt(j)||animalPrompt(j)
+ const prompt=bikePrompt(j)||carpetPrompt(j)||guitarPrompt(j)||games.prompt(j)||
+  (!lagoon.aboard(j)&&teacherPrompt(j,j?buddyPos():player.position))||lagoon.prompt(j)||animalPrompt(j)
  if(prompt)return prompt
  const pos=j?buddyPos():player.position,id=data[hand(j)]
  if(id===fishingRod&&pos.distanceTo(gameSites[8].entry)<3.5)return ['🎣 Pescar',()=>startSite(8,j)]
@@ -4686,6 +4725,7 @@ function showWelcome(){
  $('autoLabel').textContent=canStore?'O jogo salva sozinho neste navegador.':'O progresso fica só nesta aba.'
 }
 function startPlaying(){
+ for(const person of staff)person.turn=0
  for(const state of arrivals)state.region=-1
  book.close();stopChat();keys={};atMenu=false;greeted=true
  $('welcome').hidden=true;document.body.classList.remove('starting')
