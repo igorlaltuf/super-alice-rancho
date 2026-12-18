@@ -12,7 +12,7 @@ button{cursor:pointer;display:inline-flex;align-items:center;justify-content:cen
 button:hover{transform:translateY(-3px);background:#fff}
 button:active{transform:scale(.96)}
 svg{width:26px;height:26px;vertical-align:middle;flex:none}
-header,#tools,#foot,#choices,#care,#notice,#tip,#tags,.tag{position:absolute}
+header,#tools,#care,#notice,#tip,#tags,.tag{position:absolute}
 header,#tools{top:20px;display:flex;align-items:center;gap:10px}
 header{left:22px;padding:9px 18px 10px 12px;font-size:23px;line-height:1.1}
 header svg{width:49px;height:49px}
@@ -24,13 +24,13 @@ small{font-size:14px;color:#996344;display:block;margin-top:4px}
 .tag{pointer-events:auto;transform:translate(-50%,-100%);padding:4px 10px;font-size:16px;white-space:nowrap;display:flex;align-items:center;gap:4px;cursor:pointer;border-width:2px}
 .tag:after{content:'';position:absolute;top:100%;left:calc(50% - 7px);border:7px solid transparent;border-top-color:#fff7df}
 .tag svg{width:18px;height:18px}
-#foot,#care,#notice,#tip{left:50%;transform:translateX(-50%);text-align:center}
-#foot,#care{bottom:20px}
-#choices{position:relative;display:flex;padding:6px 10px;gap:4px;border-radius:32px}
-#choices button{border:0;flex-direction:column;box-shadow:none;font-size:14px;gap:0;padding:2px 7px 4px;width:78px;border-radius:21px}
-#choices svg{width:52px;height:46px}
-#choices .active,#next{background:#ed6481;color:white}
-#tip{bottom:122px;font-size:16px;color:white;text-shadow:0 1px 4px #52431d,0 0 6px #49391a;white-space:nowrap;pointer-events:none}
+#care,#notice,#tip{left:50%;transform:translateX(-50%);text-align:center}
+#care{bottom:20px}
+
+
+
+#next{background:#ed6481;color:white}
+#tip{bottom:28px;font-size:16px;color:white;text-shadow:0 1px 4px #52431d,0 0 6px #49391a;white-space:nowrap;pointer-events:none}
 #notice{top:16%;padding:10px 20px;pointer-events:none;max-width:90vw;width:max-content}
 #care{padding:12px 16px;white-space:nowrap}
 #care div{display:flex;gap:8px;margin-top:10px}
@@ -45,13 +45,14 @@ p{font-size:16px;line-height:1.45}
 @media(max-width:740px),(max-height:560px){
 header,#tools{top:10px;gap:5px}header{left:9px;font-size:16px;padding:6px 9px}header svg{width:30px;height:30px}small{font-size:12px}
 #tools{right:9px}#tools button{min-width:35px;height:38px;padding:5px}#tools #goal{padding:5px 8px;font-size:14px}
-#tools svg{width:20px}#choices button{width:60px;font-size:12px;padding:1px}#choices svg{width:40px;height:36px}
-#foot,#care{bottom:9px}#tip{bottom:87px;font-size:13px}.tag{font-size:13px;padding:3px 7px}
+#tools svg{width:20px}
+#care{bottom:9px}#tip{bottom:24px;font-size:13px}.tag{font-size:13px;padding:3px 7px}
 #care{padding:8px}#care button{font-size:13px;padding:8px;gap:3px}#care div{gap:5px}#care svg{width:19px}
 }
 @media(max-width:540px){header svg,#zoom{display:none}#tip{white-space:normal;width:90vw}#notice{font-size:15px}}
-@media(max-height:500px){#tip{display:none}#notice{top:20%}#choices svg{height:26px}#choices{padding:3px 7px}}
+@media(max-height:500px){#tip{display:none}#notice{top:20%}}
 
+#riding:not([hidden])~#tip{bottom:100px}
 #riding{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;padding:7px;white-space:nowrap}
 #mapDialog{width:min(620px,96vw);padding:18px;max-height:97dvh;touch-action:pan-y}
 #routes{position:relative;height:min(320px,55dvh);background:#a7df96;border-radius:26px;overflow:hidden}
@@ -132,7 +133,7 @@ header,#tools{top:10px;gap:5px}header{left:9px;font-size:16px;padding:6px 9px}he
 #leftBar{position:absolute;left:22px;top:106px;display:grid;gap:9px;justify-items:start}
 #leftBar button{padding:7px 11px;height:47px;font-size:16px}
 #leftBar #hub{color:white;background:#9b4c94}
-#join.on{background:#d8f4ff}
+
 #home{top:221px}
 #book{width:min(540px,94vw);max-height:93dvh;padding:20px;touch-action:pan-y}
 #book h2{margin-bottom:4px}
@@ -154,13 +155,13 @@ button.padSelected{outline:4px solid #f04485;outline-offset:1px;box-shadow:0 0 0
 #labels [data-role="0"]{background:#fffafa;color:#562e69;border-color:#e4b6f6}
 #labels [data-role="2"]{background:#2065cf}
 @media(max-width:740px){#labels span{font-size:12px;line-height:14px;padding:1px 6px}}
-#choices button.second{background:#2065cf;color:white}
+
 #studio{position:absolute;inset:0;pointer-events:none;text-align:center}
 #studioTitle,#edit{position:absolute;left:50%;transform:translateX(-50%);padding:10px 14px}
 #studioTitle{top:12px;font-size:21px;white-space:nowrap}
 #edit{bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:max-content;max-width:96%;pointer-events:auto}
 #edit button{padding:8px 12px;font-size:16px}
-body.inside> :is(header,#leftBar,#tools,#home,#foot,#care,#tip,#tags,#transport,#plush,#riding,#padHelp,#labels,#notice){display:none}
+body.inside> :is(header,#leftBar,#tools,#home,#care,#tip,#tags,#transport,#plush,#riding,#padHelp,#labels,#notice){display:none}
 @media(max-width:740px),(max-height:600px){
  #leftBar{top:104px;left:9px;gap:6px}
  #leftBar button{height:40px;font-size:13px;padding:5px 8px}
@@ -193,7 +194,7 @@ body.inside> :is(header,#leftBar,#tools,#home,#foot,#care,#tip,#tags,#transport,
  #duoTouch button{background:#2675c6;color:white;font-size:14px;padding:9px}
  #stick{display:grid;place-items:center;width:78px;height:78px;background:#3080d8a1;border-radius:50%;border:3px solid white}
  #stick b{display:grid;place-items:center;width:36px;height:36px;color:white;border-radius:50%;background:#256ac7}
- body.duo #foot{display:none}
+
  body.duo #tip{bottom:92px}
  body.duo #care{bottom:92px}
  body.duo #riding{bottom:90px}
@@ -249,7 +250,7 @@ dialog[open]{max-height:94dvh;overflow:auto;touch-action:pan-y}
 #snowInvite button{font-size:15px;margin-top:7px}
 #yesSnow{background:#257867;color:white}
 body.inside #snowInvite{display:none}
-body:has(#snowInvite:not([hidden])) :is(#foot,#tip,#riding,#duoTouch){display:none}
+body:has(#snowInvite:not([hidden])) :is(#tip,#riding,#duoTouch){display:none}
 @media(max-height:500px){#snowInvite{bottom:6px;font-size:14px;padding:4px 9px}#snowInvite button{padding:4px}}
 @media(min-width:741px) and (max-height:600px){body>#speech{width:min(460px,calc(100% - 310px))}}
 #gameTitle{position:absolute;z-index:4;pointer-events:none;top:104px;left:50%;transform:translateX(-50%) rotate(-2deg);text-align:center;margin:0;color:#6b3684;font-size:clamp(13px,2.2vw,21px);line-height:1.14;background:#fff6d9;border:4px solid white;border-radius:40px 22px;padding:10px 24px;box-shadow:0 5px #b6688a,0 9px 20px #4c30433b;white-space:nowrap}
@@ -258,21 +259,13 @@ body:has(#snowInvite:not([hidden])) :is(#foot,#tip,#riding,#duoTouch){display:no
 #book #title7{font-size:clamp(17px,3vw,23px);line-height:1.12}
 @media(max-height:500px){#gameTitle{top:73px;padding:5px 18px;font-size:13px}}
 @media(max-width:370px){#gameTitle{font-size:12px;padding:8px 10px}}
-#foot{display:flex;align-items:center;gap:4px}
-#foot>button{padding:0 6px;min-width:32px;height:45px;font:700 30px sans-serif;background:#ffde8b}
-@media(max-width:510px){
- #choices{gap:1px;padding:5px 2px}
- #choices button{width:calc((100vw - 96px)/5);font-size:clamp(10px,2.9vw,13px);padding:0}
- #choices svg{width:min(9vw,40px)}
- #foot>button{min-width:29px;padding:0 3px}
-}
 #routes button:not(.token){width:18%;padding:4px 1px}
 @media(max-width:560px){#routes button:not(.token){font-size:clamp(9px,2.65vw,13px)}#routes button.token{width:24px;height:24px;font-size:17px}}
 #leftBar #run{background:#ffde86}
 #run[aria-pressed=true]{background:#287d59!important;color:white}
 #leftBar #play{background:#714dbe;color:white}
 #home{top:385px}
-body.playing> :is(header,#leftBar,#tools,#home,#foot,#care,#tip,#tags,#transport,#plush,#riding,#padHelp,#labels,#notice,#duoTouch,#snowInvite,#gameTitle){display:none!important}
+body.playing> :is(header,#leftBar,#tools,#home,#care,#tip,#tags,#transport,#plush,#riding,#padHelp,#labels,#notice,#duoTouch,#snowInvite,#gameTitle){display:none!important}
 #playHUD{position:absolute;inset:0;pointer-events:none}
 #playHUD button{pointer-events:auto}
 #playHead,#playBar,#playTip,#celebrate{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
@@ -331,7 +324,7 @@ body.playing>#speech{top:80px;width:min(440px,94vw);font-size:15px}
  body.playing>#speech{top:3px;left:50%;width:65%;max-width:400px;padding:3px 9px}
  body.playing.talking #playHead{display:none}
 }
-body.starting> :is(header,#leftBar,#tools,#home,#foot,#care,#tip,#tags,#transport,#plush,#riding,#padHelp,#labels,#notice,#duoTouch,#snowInvite){display:none!important}
+body.starting> :is(header,#leftBar,#tools,#home,#care,#tip,#tags,#transport,#plush,#riding,#padHelp,#labels,#notice,#duoTouch,#snowInvite){display:none!important}
 #welcome{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:47%;padding-left:4vw;gap:clamp(16px,4vh,44px)}
 #gameTitle{position:relative;inset:auto;transform:rotate(-3deg);font-size:clamp(17px,min(2.5vw,3.7vh),32px);padding:.52em 1.15em .68em;line-height:1.08;filter:drop-shadow(0 6px 12px #35547422);border-radius:52px 24px;box-shadow:0 5px #be6b8b}
 #gameTitle strong{font-size:2.06em;letter-spacing:-.045em;margin-bottom:.06em}
@@ -427,6 +420,44 @@ body.starting> :is(header,#leftBar,#tools,#home,#foot,#care,#tip,#tags,#transpor
 .vShirt:before,.vShirt:after{content:'';position:absolute;top:3px;left:-16px;width:21px;height:7px;background:var(--shirt);border-radius:6px;transform:rotate(40deg)}
 .vShirt:after{left:19px;transform:rotate(-40deg)}
 @media(max-height:500px){.vShow{height:64px}.vShirt{height:15px}}
+body.picking>#speech{display:none}
+#picker{position:absolute;left:25%;top:50%;transform:translate(-50%,-50%);width:min(48vw,610px);max-height:97dvh;overflow:auto;touch-action:pan-y;text-align:center;padding:clamp(8px,1.6vw,18px);background:#fff7e8f7;border-radius:30px}
+#picker h2{margin:7px 0;font-size:clamp(17px,2vw,25px);color:#653359}
+#picker button{padding:5px 6px;min-width:0;line-height:1.05}
+.pickRow{display:flex;gap:8px;justify-content:center}
+.pickRow button{flex:1;font-size:clamp(14px,1.7vw,19px);min-height:40px}
+#pickModes button[aria-pressed=true]{background:#75469f;color:white}
+#pickTabs button{background:#ffd3e3;border-color:#e884a8;gap:9px}
+#pickTabs #pickTwo{background:#cdeaff;border-color:#73aff0}
+#pickTabs span{font-size:13px;text-align:left}
+#pickTabs strong{display:block;font-size:18px}
+#pickTabs svg{width:43px;height:43px}
+#pickGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0}
+#pickGrid button{position:relative;flex-direction:column;gap:2px;background:white;border-width:2px;font-size:clamp(11px,1.32vw,16px);border-radius:17px}
+#pickGrid svg{width:100%;height:clamp(32px,7.3dvh,66px)}
+#pickGrid [data-player="1"],#pickOne[aria-pressed=true]{background:#cf316a!important;color:white}
+#pickGrid [data-player="2"],#pickTwo[aria-pressed=true]{background:#216ac8!important;color:white}
+#pickGrid button[data-player]:not([data-player="0"]):before{content:attr(data-player);position:absolute;right:1px;top:1px;border-radius:50%;color:#422448;background:#fff3a1;padding:2px 5px;font-size:12px}
+#pickPlay{background:#167b5f;color:white;flex:1.65}
+#picker button:focus-visible,#picker .padSelected{outline:4px solid #ffad23}
+@media(max-aspect-ratio:1/1){
+ #picker{left:50%;top:auto;bottom:1.3dvh;transform:translateX(-50%);width:min(96vw,580px);max-height:61dvh;padding:9px}
+ #pickGrid{gap:5px;margin:8px 0}
+ #pickGrid svg{height:clamp(29px,5.6dvh,56px)}
+ #pickGrid button{padding:3px 0;font-size:clamp(10px,3vw,14px)}
+ #pickTabs svg{width:36px;height:36px}
+ #picker h2{margin:5px 0}
+}
+@media(max-height:580px) and (min-aspect-ratio:1/1){
+ #picker{width:52vw;left:27%;padding:5px 9px;border-radius:18px}
+ #picker button{padding:2px;min-height:27px;border-width:1px;font-size:12px}
+ #picker h2{font-size:14px;margin:3px}
+ #pickGrid{gap:4px;margin:6px 0}
+ #pickGrid button{font-size:10px;border-radius:10px}
+ #pickGrid svg{height:clamp(20px,8dvh,36px)}
+ #pickTabs svg{width:28px;height:28px}
+ #pickTabs span{font-size:10px}#pickTabs strong{font-size:14px}
+}
 </style>
 <div id="playHUD" hidden>
  <div class="panel" id="playHead"><b id="playName"></b><small id="playScore"></small></div>
@@ -446,12 +477,19 @@ body.starting> :is(header,#leftBar,#tools,#home,#foot,#care,#tip,#tags,#transpor
   <small id="autoLabel">O jogo salva sozinho neste navegador.</small>
  </nav>
 </section>
+<section id="picker" class="panel" aria-labelledby="pickTitle" hidden>
+ <div class="pickRow" id="pickModes"><button id="solo">1 jogador</button><button id="pair">2 jogadores</button></div>
+ <h2 id="pickTitle"></h2>
+ <div class="pickRow" id="pickTabs"><button id="pickOne"></button><button id="pickTwo"></button></div>
+ <div id="pickGrid"></div>
+ <div class="pickRow"><button id="pickCancel">‹ Voltar</button><button id="pickPlay">▶ Jogar</button></div>
+</section>
 <div id="tags"></div>
 <header class="panel"><button id="emblem" aria-label="Menu inicial" title="Salvar e voltar ao menu inicial">☰</button><div><span id="location">Rancho de Unicórnios</span><small><span id="day"></span><span id="starCount"></span></small></div></header>
 <div id="tools"><button id="atlas"><svg viewBox="0 0 24 24"><path fill="#fff7df" d="M1 5L8 2V19L1 22ZM9 2L15 5V22L9 19ZM16 5L23 2V19L16 22Z"/></svg>Mapa</button><button id="goal" aria-label="Diário do rancho"></button><button id="zoom" aria-label="Alterar zoom"></button><button id="music" aria-label="Música"></button><button id="help" aria-label="Como jogar">?</button></div>
 <button id="home" aria-label="Voltar ao rancho" hidden></button><div id="notice" class="panel" hidden></div>
 <div id="tip">Toque em uma criatura para cuidar dela</div>
-<div id="foot"><button id="prevKids" aria-label="Turma anterior">‹</button><div id="choices" class="panel"></div><button id="nextKids" aria-label="Próxima turma">›</button></div>
+
 <div id="care" class="panel" hidden></div>
 <dialog id="journal" class="panel"><h2>Diário do rancho</h2><div id="entries"></div><p id="explain"></p><button id="back">Voltar</button> <button id="next" hidden>Novo dia</button></dialog>
 <div class="panel" id="riding" hidden><button id="fly">Voar</button><button id="off">Desmontar</button></div>
@@ -470,7 +508,7 @@ body.starting> :is(header,#leftBar,#tools,#home,#foot,#care,#tip,#tags,#transpor
 <div id="snowInvite" class="panel" hidden>⛄ Quer brincar na neve?<br><button id="yesSnow">❄️ Sim!</button> <button id="noSnow">Depois</button></div>
 <div id="leftBar">
 <button id="hub" aria-label="Aventuras"><svg viewBox="0 0 32 32"><path d="M6 13V8Q6 1 16 1Q26 1 26 8V13" stroke="#593550" stroke-width="3" fill="none"/><rect x="2" y="6" width="28" height="25" rx="8" fill="#ffb64b"/><rect x="4" y="16" width="24" height="13" rx="5" fill="#ed645c"/><path fill="#fff4c2" d="M16 10l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/></svg><span>Aventuras</span></button>
-<button id="join" aria-label="Dois jogadores"></button>
+
 <button id="run" aria-label="Correr" aria-pressed="false" title="Correr (Shift)">🏃 <span>Correr</span></button>
 <button id="play" aria-label="Minijogos" title="Minijogos (N)">🎪 <span>Minijogos</span></button>
 <button id="pum" aria-label="Soltar pum" title="Soltar pum (P)">💨 Pum</button>

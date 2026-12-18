@@ -26,7 +26,6 @@ adult|bella|Agora você já pode montar! Vamos passear?
 care|bella|Dê comida, passe a escova e brinque de bola.
 love|clara|Olha a sua coroa de flores!
 fly|nuvem|Lá em cima as nuvens parecem algodão!
-boat|bella|Todos a bordo do barco pirata!
 bella|bella|Vamos procurar o tesouro do pirata?
 pirateHint|bella|Toque no baú! Ele mostra o caminho para as três chaves.
 pirateDone|bella|Que chapéu bonito! Vamos visitar o navio de novo?

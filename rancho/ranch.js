@@ -1,5 +1,5 @@
 import {createVillage} from './vila.js'
-import {titleScene} from './inicio.js'
+import {titleScene,createPicker} from './inicio.js'
 import {createGames} from './brincadeiras.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -932,7 +932,7 @@ function hub(){
  card('🏠','Casa da Alice',launch(()=>enterStudio('house')))
  card('👗','Guarda-roupa',launch(()=>enterStudio('outfit')))
  card('🥚','Berçário',nursery)
- card('🎮',duo?'Dupla':'Dois jogadores',playersMenu)
+ card('🎮','Como jogar',controlsHelp)
  card('❄️','Montanha',launch(()=>go(64,2)),'Boneco de neve')
  card('🦋','Bosque das Fadas',launch(()=>go(64,19)),'Flores mágicas')
  card('💞','Turma',friendsMenu)
@@ -953,27 +953,13 @@ function options7(){
 }
 $('hub').onclick=hub
 $('exit7').onclick=()=>book.close()
-function playersMenu(){
- beginBook('Brincar em dupla','J1 usa as setas e E. J2 usa WASD e F. Com dois controles, cada um usa o seu.','help')
- card('🎮','Como jogar',controlsHelp,'Veja os botões',true)
- girls.forEach((name,i)=>{
-  if(i===data.girl)return
-  card(portrait(i),name,launch(()=>setPartner(i)),i===partnerId?'Jogador 2':'Escolher para J2')
- })
- if(duo)card('👤','Voltar a um jogador',launch(()=>setPartner(-1)),'',true)
-}
 function controlsHelp(){
  beginBook('Controles','Joguem perto um do outro. Os prêmios são da dupla!','help')
- const rows=['Analógico esquerdo ou direcional para andar','A para interagir, B para voltar ou descer','Y abre Aventuras, X abre o mapa','RB troca a criança, LB monta ou desmonta','J1 usa setas, E e R. J2 usa WASD, F e G','J liga ou desliga a dupla. V abre Aventuras.','Shift ou LT alterna a corrida. N abre os minijogos.']
+ const rows=['Analógico esquerdo ou direcional para andar','A para interagir, B para voltar ou descer','Y abre Aventuras, X abre o mapa','LB monta ou desmonta','J1 usa setas, E e R. J2 usa WASD, F e G','V abre Aventuras. Escolha a dupla no menu inicial.','Shift ou LT alterna a corrida. N abre os minijogos.']
  for(const text of rows){const r=document.createElement('p');r.className='wide';r.textContent=text;r.style.cssText='grid-column:1/-1;margin:0';$('cards').append(r)}
- card('🎮','Escolher dupla',playersMenu,'',true)
 }
-$('join').onclick=playersMenu
 function showTeam(){
- $('join').innerHTML=duo?'🎮 Dupla':'🎮 2P'
- $('join').classList.toggle('on',duo)
  document.body.classList.toggle('duo',duo)
- Array.from($('choices').children).forEach((b,j)=>b.classList.toggle('second',j===partnerId))
 }
 
 let model,player,selected=-1,destination=null,action=null,time=0,keys={},closeUp=false
@@ -1139,28 +1125,14 @@ function openToys(){
 $('plush').onclick=openToys
 $('putBack').onclick=()=>$('toyBox').close()
 
-let rosterPage=0
-function showRoster(page){
- rosterPage=(page+3)%3
- Array.from($('choices').children).forEach((b,i)=>b.hidden=Math.floor(i/5)!==rosterPage)
-}
-$('prevKids').onclick=()=>showRoster(rosterPage-1)
-$('nextKids').onclick=()=>showRoster(rosterPage+1)
 function switchGirl(i){
  if(action||i===partnerId)return
  let pos=player?.position.clone()||new T.Vector3(-.6,0,1.61),angle=player?.rotation.y||.27
  if(player)player.visible=false
  model=models[i];player=model.root;player.visible=true
  player.position.copy(pos);player.rotation.y=angle
- data.girl=i;arrangeToys();showRoster(Math.floor(i/5))
- Array.from($('choices').children).forEach((b,j)=>b.classList.toggle('active',j===i))
+ data.girl=i;arrangeToys()
 }
-girls.forEach((name,i)=>{
- let b=document.createElement('button')
- b.innerHTML=portrait(i)+name
- b.onclick=()=>{if(i!==partnerId){switchGirl(i);save();speak(girlVoices[i])}}
- $('choices').append(b)
-})
 switchGirl(data.girl)
 const tasks=['Alimentar','Escovar','Brincar'],items=['apple','brush','ball']
 const progress=v=>Number(!!(v&1))+Number(!!(v&2))+Number(!!(v&4))
@@ -1553,7 +1525,9 @@ function crossShore(pos,previous){
   }else toggleFlight()
  }
  if(sailing!==(wet&&!flying)){
-  sailing=wet&&!flying;if(sailing)speak('boat');refresh()
+  sailing=wet&&!flying
+  if(sailing&&talking==='bella')stopChat()
+  refresh()
  }
 }
 function drive(pos,moved){
@@ -1886,7 +1860,6 @@ layout()
 function refresh(){
  guideText()
  vehicleControls()
- $('foot').hidden=mountId>=0||!!wheels||selected>=0
 
  let total=data.care.reduce((a,v)=>a+progress(v),0)
  $('goal').innerHTML=icon('heart')+total+' / '+(pets.filter(p=>resident(p.i)).length*3)
@@ -1925,7 +1898,7 @@ $('next').onclick=()=>{
 function leave(){
  gameTrip=-1
  selected=-1;destination=null;route=[];guided=false;guideText()
- $('foot').hidden=mountId>=0||!!wheels;$('tip').hidden=false;$('care').hidden=true
+ $('tip').hidden=false;$('care').hidden=true
 }
 function visit(i){
  if(action||!pets[i].root.visible)return
@@ -1941,7 +1914,7 @@ function visit(i){
 function openCare(first=true){
  const i=selected
  petChat(i,first)
- $('foot').hidden=$('tip').hidden=true
+ $('tip').hidden=true
  $('care').hidden=false
  $('care').innerHTML=species[i]+' '+names[i]+' • '+progress(data.care[i])+'/3 <button id="close" aria-label="Fechar">×</button><div></div>'
  $('close').onclick=()=>{stopChat();leave()}
@@ -2172,7 +2145,10 @@ onkeydown=e=>{
  }
  if(games.active){e.preventDefault();if(!e.repeat)games.key(e.code);return}
  if(atMenu&&!book.open){
+  if(e.code==='Tab')return
   e.preventDefault()
+  if(e.code==='Escape')return backPanel()
+  if(['Space','Enter'].includes(e.code)&&activePanel().contains(document.activeElement)&&!e.repeat)return document.activeElement.click()
   if(e.code.startsWith('Arrow'))navigatePanel(['ArrowUp','ArrowLeft'].includes(e.code)?-1:1)
   else if(!e.repeat&&['Space','Enter','KeyE'].includes(e.code))navigatePanel(0,true)
   return
@@ -2199,7 +2175,6 @@ onkeydown=e=>{
  if(e.code==='KeyY'&&duo)toggleDance(1)
  if(e.code==='KeyH'&&duo)toot(1)
  if(e.code==='KeyV')hub()
- if(e.code==='KeyJ')setPartner(duo?-1:(data.girl+1)%girls.length)
  if(e.code==='KeyF'&&duo)interact(1)
  if(e.code==='KeyG'&&duo)partnerRide()
  if(e.code==='KeyM')showMap()
@@ -2208,7 +2183,6 @@ onkeydown=e=>{
  if(e.code==='KeyR')mountId<0&&!wheels?(selected>=0&&!destination&&!wild(selected)&&ride(selected)):dismount()
  if(e.code==='Space'&&mountId>=0){e.preventDefault();toggleFlight()}
  if(e.code==='Escape')selected>=0||destination?leave():showWelcome()
- if(/^Digit[1-5]$/.test(e.code)){switchGirl(rosterPage*5+Number(e.code.slice(-1))-1);save()}
  if(e.code==='KeyE')interact(0)
 }
 onkeyup=e=>keys[e.code]=false
@@ -2979,8 +2953,8 @@ function addOutfits(m){
   bake(g);m.accessories[i]=g
  }
 }
-function wear(m,i){
- const [color,extra,hat]=data.looks[i]
+function wear(m,i,look=data.looks[i]){
+ const [color,extra,hat]=look
  m.hat.clear()
  if(hat&&hats[hat])m.hat.add(hats[hat].clone())
  m.styles.forEach((g,j)=>g.visible=j===color)
@@ -3038,7 +3012,7 @@ function enterStudio(mode){
 }
 function exitStudio(){
  stopChat();studio='';keys={};document.body.classList.remove('inside');$('studio').hidden=true
- models.forEach(wear);save()
+ models.forEach((m,i)=>wear(m,i));save()
 }
 function insideFrame(now){
  const wide=innerWidth/innerHeight,closet=studio!=='house'
@@ -3068,24 +3042,6 @@ const secondHeart=hearts[0].clone()
 world.add(secondHeart)
 let helperUntil=0,secondSkating=false,secondFlying=false
 
-function setPartner(i){
- if(action)return
- if(p2Mount>=0)partnerOff(true)
- if(i===data.girl)i=(i+1)%girls.length
- const p=duo?models[partnerId].root.position.clone():player.position.clone().add(point(1.65,0))
- partnerId=i;duo=i>=0;secondSkating=false
- if(duo){limit(p);clearWalls(p);models[i].root.position.copy(p);models[i].root.visible=true}
- if(companion===i)companion=-1
- keys={};showTeam();speak(duo?'two':'one')
- say(duo?'J2 • '+girls[i]+' entrou na brincadeira!':'Um jogador')
-}
-function cycleGirl(j){
- if(action)return
- let i=j?partnerId:data.girl
- do{i=(i+1)%girls.length}while(i===(j?data.girl:partnerId))
- if(j)setPartner(i);else{switchGirl(i);save()}
- speak(girlVoices[i])
-}
 function friendsMenu(){
  beginBook('A turma','Escolha alguém para visitar ou chamar para brincar.','friends')
  girls.forEach((name,i)=>{
@@ -3104,7 +3060,6 @@ function friendPage(i){
   if(companion===i)conversation(girlLine('yes'),girlLine('follow',i))
   else speak(girlLine('bye',i))
  }),'',true)
- card('🎮','Jogar como '+girls[i],launch(()=>{switchGirl(i);save();speak(girlVoices[i])}),'',true)
  card('📍','Encontrar',launch(()=>go(walkers[i].pos.x,walkers[i].pos.z)))
  card('💗','Dançar',launch(()=>{speak(girlLine('yes',i));walkers[i].dance=time+5;walkers[i].pos.copy(player.position).add(point(1.8,0));chime(660);chime(780,.22)}))
 }
@@ -3362,12 +3317,12 @@ function inputDir(j){
  return v
 }
 function activePanel(){
- return document.querySelector('dialog[open]')||(atMenu?$('startButtons'):studio?$('edit'):!$('care').hidden?$('care'):!$('snowInvite').hidden?$('snowInvite'):null)
+ return document.querySelector('dialog[open]')||(atMenu?(picker.current?$('picker'):$('startButtons')):studio?$('edit'):!$('care').hidden?$('care'):!$('snowInvite').hidden?$('snowInvite'):null)
 }
 function backPanel(){
  const panel=activePanel()
  if(panel?.open)panel.close()
- else if(atMenu)return
+ else if(atMenu){if(picker.current)$('pickCancel').click();return}
  else if(panel===$('snowInvite'))$('noSnow').click()
  else if(studio)exitStudio()
  else leave()
@@ -3409,16 +3364,13 @@ function readPads(now){
     navigatePanel(dir);repeatAt[j]=now+(lastDirection[j]===dir?205:395)
    }else if(!activePanel().querySelector('.padSelected'))navigatePanel()
    lastDirection[j]=dir
-  }else if(j&&!duo){
-   if(edge(0)||edge(9))setPartner((data.girl+1)%girls.length)
-  }else{
+  }else if(!j||duo){
    axes[j].set(dx,0,dz)
    if(edge(6))runToggle()
    else if(edge(7))toot(j)
    else if(edge(0))interact(j)
    else if(edge(3)||edge(9))hub()
    else if(edge(2))showMap()
-   else if(edge(5))cycleGirl(j)
    else if(edge(4)||edge(1)){
     if(j){if(edge(1)){partnerOff();secondSkating=false}else partnerRide()}
     else if(mountId>=0||wheels)dismount()
@@ -3432,7 +3384,7 @@ function readPads(now){
   lastButtons[j]=b
  }
  $('padHelp').hidden=pads.length===0
- if(pads.length)$('padHelp').textContent='A Interagir • B Voltar • X Mapa • Y Menu'+(pads.length>1&&!duo?' • A no controle 2 para entrar':'')
+ if(pads.length)$('padHelp').textContent='A Interagir • B Voltar • X Mapa • Y Menu'
 }
 
 const games=createGames({T,$,world,renderer,group,ball,box,ring,cyl,rod,bake,flower,
@@ -3612,7 +3564,7 @@ function updateGameSites(){
 $('play').onclick=games.menu
 $('mapGames').onclick=()=>{$('mapDialog').close();games.menu()}
 const clock=new T.Clock()
-const drawWelcome=titleScene({T,renderer,group,ball,box,cyl,flower,girl,pet,bake})
+const drawWelcome=titleScene({T,renderer,group,ball,box,cyl,flower,girl,pet,bake,addOutfits,wear})
 function showWelcome(){
  if(action||studio||games.active)return
  if(!atMenu&&hasSave)save()
@@ -3647,7 +3599,7 @@ function loadSlot(id,entry){
  }
  lastSorry=-10;contacts.forEach(c=>{c.fall=-10;c.dance=0})
  walkers.forEach((w,i)=>{w.pos.copy(point(...paths[i][0]));w.target=1;w.rest=i+.4;w.dance=0})
- layout();showStars();beach();refreshHunt();questStatus();models.forEach(wear)
+ layout();showStars();beach();refreshHunt();questStatus();models.forEach((m,i)=>wear(m,i))
  awake=snowPal.visible;snowball.visible=false;$('snowInvite').hidden=true
  switchGirl(data.girl)
  const pos=player.position
@@ -3662,13 +3614,21 @@ function loadSlot(id,entry){
  }
  showTeam();leave();refresh()
 }
+const picker=createPicker({$,girls,portrait,speak,voices:girlVoices,stopChat,
+ finish:({mode,id,entry,ids})=>{
+  const [girl,partner=-1]=ids
+  if(mode==='new'||mode==='saved'||girl!==data.girl||partner!==partnerId){
+   loadSlot(id,{...entry,girl,partner})
+  }
+  startPlaying()
+  if(mode==='mini')games.menu()
+  else if(mode==='new')conversation(girlVoices[girl],duo?'two':'welcome')
+  else speak('backRanch')
+ }
+})
 function newRanch(){
- beginBook('Novo jogo','Quem vai começar? Suas outras partidas ficam guardadas.','chooseKid')
- girls.forEach((name,i)=>card(portrait(i),name,()=>{
-  const id=slots.size?originalSlot+'-partida-'+Date.now():originalSlot
-  loadSlot(id,{girl:i,voice:data.voice})
-  startPlaying();conversation(girlVoices[i],'welcome')
- }))
+ const id=slots.size?originalSlot+'-partida-'+Date.now():originalSlot
+ picker.open('new',id,{girl:0,voice:data.voice})
 }
 function savedRanches(){
  beginBook('Partidas salvas','Escolha um rancho para continuar.','savedGames')
@@ -3677,14 +3637,14 @@ function savedRanches(){
   const date=d.updated?new Date(d.updated).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Partida anterior'
   const name=girls[d.girl]+(girls[d.partner]?' e '+girls[d.partner]:'')
   card(portrait(d.girl),name+' • Dia '+Number(d.day),()=>{
-   loadSlot(id,d);startPlaying();speak('backRanch')
+   picker.open('saved',id,d)
   },date+' • ⭐ '+(d.stars?.length||0)+' / 5',true)
  }
 }
 $('newGame').onclick=newRanch
-$('resume').onclick=()=>{startPlaying();speak('backRanch')}
+$('resume').onclick=()=>picker.open('resume',storage,data)
 $('saves').onclick=savedRanches
-$('miniHome').onclick=()=>{startPlaying();games.menu()}
+$('miniHome').onclick=()=>picker.open('mini',storage,data)
 $('emblem').onclick=showWelcome
 if(hasSave)loadSlot(storage,slots.get(storage))
 atMenu=true;showWelcome()
@@ -3717,7 +3677,7 @@ renderer.setAnimationLoop(now=>{
   return
  }
  adjustRendering(now)
- if(atMenu)return drawWelcome(now)
+ if(atMenu)return drawWelcome(now,picker.current)
  if(games.active)return games.frame(dt)
  if(studio)return insideFrame(now)
  games.spin(time)

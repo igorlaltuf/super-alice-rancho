@@ -17,6 +17,8 @@ No celular, toque nas cores. A vila também tem show de talentos, pintura, confe
 
 ## Como jogar
 
+No menu inicial, selecione **1 jogador** ou **2 jogadores**. Toque no cartão de cada jogador e escolha uma das 15 crianças. Confira os modelos 3D e confirme. Para trocar de personagem durante uma aventura, volte ao menu inicial pelo botão ☰ e use **Continuar**.
+
 Baixe [docs/index.html](docs/index.html) pelo botão **Download raw file** do GitHub e abra o arquivo no navegador. O jogo inclui os sons, as vozes e os modelos 3D e funciona sem internet. O progresso fica no navegador do aparelho.
 
 Use as setas ou toque no chão para andar. **Shift** alterna a corrida, **E** interage, **M** abre o mapa e **T** dança. Em dupla, a segunda criança usa **WASD**, **F** para interagir e **Y** para dançar.
