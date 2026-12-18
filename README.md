@@ -1,4 +1,4 @@
-# As Aventuras de Super Alice no Rancho de Unicórnios
+# Super Aventuras do Jardim I
 
 Jogo 3D em português para uma ou duas crianças explorarem o rancho, cuidarem dos animais e descobrirem dez minijogos pelo mapa.
 
