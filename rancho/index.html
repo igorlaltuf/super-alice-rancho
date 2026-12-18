@@ -483,6 +483,8 @@ body:is(.starting,.inside,.playing) .localUI,body:has(.localAction:not([hidden])
 .localAction button:first-child{background:#32567c;color:white}
 .localArrow{pointer-events:none;color:#ffcf30;font:900 46px/1 sans-serif;-webkit-text-stroke:2px #633071;filter:drop-shadow(0 2px 1px white)}
 #routes button[aria-pressed=true]{outline:4px solid #ffc528;background:#fff7b0}
+#atlasTabs{flex-wrap:wrap}
+@media(max-width:420px){#duoTouch button{padding:9px 3px;font-size:13px}}
 </style>
 <div id="trainHUD" hidden>
  <div class="panel"><b id="trainName"></b><span id="trainCount"></span></div>
@@ -513,13 +515,14 @@ body:is(.starting,.inside,.playing) .localUI,body:has(.localAction:not([hidden])
 <div id="care" class="panel" hidden></div>
 <dialog id="journal" class="panel"><h2>Diário do rancho</h2><div id="entries"></div><p id="explain"></p><button id="back">Voltar</button> <button id="next" hidden>Novo dia</button></dialog>
 <div class="panel" id="riding" hidden><button id="fly">Voar</button><button id="off">Desmontar</button></div>
-<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="mapPlayers" hidden><button></button> <button></button></div><div id="atlasTabs"><button id="carpetTab">✨ Tapete</button> <button id="funTab">🧜‍♀️ Marina</button> <button id="trainTab">🚂 Trem</button></div><div id="routes"></div><button id="starAction"></button><div id="atlasStars"></div><p id="mapTask"></p><button id="cancel">Voltar</button></dialog>
+<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="mapPlayers" hidden><button></button> <button></button></div><div id="atlasTabs"><button id="guitarTab">🎸 Guitarra</button> <button id="carpetTab">✨ Tapete</button> <button id="funTab">🧜‍♀️ Marina</button> <button id="trainTab">🚂 Trem</button></div><div id="routes"></div><button id="starAction"></button><div id="atlasStars"></div><p id="mapTask"></p><button id="cancel">Voltar</button></dialog>
 <dialog class="panel" id="toyBox"><h2 id="toyTitle">Baú de brinquedos</h2><div id="shelf"></div><button id="storeToy">Guardar brinquedo</button> <button id="putBack">Voltar</button></dialog>
 <div id="transport">
  <div id="wheels">
   <button id="bike" title="Bike (B)" aria-label="Bike">🚲 <span>Bike</span></button>
  </div>
  <button id="hunt" aria-label="Caça ao tesouro"><svg viewBox="0 0 32 32"><path fill="#9f4b27" d="M2 9Q16 -3 30 9V29H2Z"/><path stroke="#ffca41" stroke-width="4" d="M2 16H30M8 7V29M24 7V29"/><circle fill="#ffcf40" cx="16" cy="18" r="4"/></svg><b id="huntCount"></b></button>
+ <button id="pack" aria-label="Trocar item" title="Trocar item (Q)">🎒 <span>Mochila</span></button>
  <button id="dance" aria-label="Dançar" aria-pressed="false" title="Dançar (T)">💃 <span>Dançar</span></button>
 </div>
 <dialog class="panel" id="bella"><h2>Tia Bella</h2><p id="hint"></p><button id="bye">Voltar</button> <button id="clue"></button></dialog>
@@ -539,7 +542,7 @@ body:is(.starting,.inside,.playing) .localUI,body:has(.localAction:not([hidden])
 <div id="studio" hidden><div class="panel" id="studioTitle"></div><div class="panel" id="edit"></div></div>
 <div id="labels"></div>
 <div id="padHelp" hidden></div>
-<div id="duoTouch"><div id="stick"><b>J2</b></div><div><button id="j2care">J2 ♥</button> <button id="j2run" aria-label="J2 Correr" aria-pressed="false">J2 🏃</button> <button id="j2jump" aria-label="J2 Pular">J2 ⬆️</button> <button id="j2ride">J2 🚲</button></div></div>
+<div id="duoTouch"><div id="stick"><b>J2</b></div><div><button id="j2care">J2 ♥</button> <button id="j2run" aria-label="J2 Correr" aria-pressed="false">J2 🏃</button> <button id="j2jump" aria-label="J2 Pular">J2 ⬆️</button> <button id="pack2" title="Trocar item (Z)" aria-label="J2 Trocar item">🎒</button> <button id="j2ride">J2 🚲</button></div></div>
 <div id="speech" role="button" tabindex="0" aria-label="Ouvir a conversa de novo" hidden><span id="actor"></span><span aria-live="polite"><strong id="speaker"></strong><span id="words"></span></span><span id="listen">↻</span></div>
 <!--game-->
 </html>

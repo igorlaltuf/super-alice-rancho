@@ -108,9 +108,8 @@ export function createGames({T,world,group,ball,box,ring,cyl,rod,bake,flower,wal
    for(let k=0;k<4;k++)cyl(spot(35+4*(k%2),-25+3*Math.floor(k/2)),colors[k],0,.12,0,1,.24)
   }else if(i===8){
    const g=spot(-64,-29)
-   rod(g,navy,[0,0,0],[0,3,-2],.045)
-   rod(g,white,[0,3,-2],[0,.24,-5],.018)
-   ball(g,rose,0,.24,-5,.29)
+   ball(g,rose,0,0,0,.29)
+   g.position.set(-64,.24,-34)
    const fish=spot(-64,-29)
    ball(fish,aqua,0,1.9,-1,.64,.34,.21)
    ball(fish,yellow,-.61,1.9,-1,.22,.36,.09)
@@ -309,6 +308,7 @@ export function createGames({T,world,group,ball,box,ring,cyl,rod,bake,flower,wal
     if(closest<1.18)score(a)
    }
    if(i===8){
+    items[0].position.y=.24+.09*Math.sin(t*6)
     items[0].visible=!!a.until;items[1].visible=t<a.fish
     a.shine.visible=!!a.until&&t>=a.until;a.shine.position.set(-64,.37,-34)
     if(a.shine.visible&&!a.alert){chime(940);a.alert=true}
@@ -329,6 +329,7 @@ export function createGames({T,world,group,ball,box,ring,cyl,rod,bake,flower,wal
   })
  }
  return {list,birthday,park:landmark.base,start,leave,frame,prompt,target,role:id=>roles.get(id),
+  casting:j=>active[j]?.i===8&&active[j].until?active[j].items[0].position:null,
   has:(j,i)=>!!active[j]&&(i===undefined||active[j].i===i),
   reset(){leave(0);leave(1);snow.visible=false},
   get dancing(){return active.some(a=>a?.i===10&&a.note<tune.length)}}

@@ -7,7 +7,7 @@ const songs=[
  ['🎡 Ciranda, Cirandinha','55556543 44445432 33334321 2254321'],
  ['🔔 Frère Jacques','1231 1231 345 345 565431 565431 151 151']
 ].map(([name,notes])=>[name,notes.replaceAll(' ','')])
-function play(ac,i,type){
+export function play(ac,i,type){
  if(!ac)return
  const now=ac.currentTime,f=261.626*2**([0,2,4,5,7,9,11,12][i]/12)
  function tone(freq,volume,length,wave='sine',end=0){

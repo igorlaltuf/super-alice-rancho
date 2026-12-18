@@ -4,7 +4,7 @@ import {superRun} from './supercorrida.js'
 import {railway} from './trem.js'
 import {landscape,outings} from './mundo.js'
 import {trailGames} from './trilhas.js'
-import {createVillage} from './vila.js'
+import {createVillage,play as playNote} from './vila.js'
 import {titleScene,createPicker} from './inicio.js'
 import {createGames} from './brincadeiras.js'
 import * as T from 'three'
@@ -502,7 +502,7 @@ const shorts=i=>i>=6&&i!==13
 const duduCut=i=>[9,10,12].includes(i)
 const hairFlower=i=>[1,2,4].includes(i)
 const longHair=i=>!shorts(i)&&i!==2&&i!==3
-const hair=[0xffda61,0x18141d,0x18141d,0x43213e,0xffda61],skin=[0xffc398,0xffdbad,0xf3b68b,0xca875e,0xffdbad],dress=[0xe51d40,0x24c7a0,0xffaa22,0xb675f5,0x45afff]
+const hair=[0xffda61,0x965430,0x18141d,0x43213e,0xffda61],skin=[0xffc398,0xffdbad,0xf3b68b,0xca875e,0xffdbad],dress=[0xe51d40,0x24c7a0,0xffaa22,0xb675f5,0x45afff]
 hair.push(0x18141d,0x18141d,0xffda61,0x241f30,0xb67b4e,0x18141d,0x703927,0x24202b,0x18141d,0x493134)
 skin.push(skin[0],skin[3],0xffd5ae,0xf6bc95,0xffca99,0xffd4a1,0xfbc8a4,0xffc8a2,0xffae80,0xf7be99)
 dress.push(0xe43f82,0x2a9cc5,0xff8935,0x42b370,0xef4944,0x4558d8,0x00a9a4,0xe4a429,0xa263ed,0x6b64cb)
@@ -1007,7 +1007,7 @@ $('hub').onclick=hub
 $('exit7').onclick=()=>book.close()
 function controlsHelp(){
  beginBook('Controles','Joguem perto um do outro. Os prêmios são da dupla!','help')
- const rows=['A tela se divide quando vocês se afastam. No mapa, escolham J1 ou J2 antes do destino.','Analógico esquerdo ou direcional para andar','A para interagir, B para voltar ou descer','Y abre Aventuras, X abre o mapa','LB monta ou troca o veículo. RB pula.','Pular • Espaço (J1) ou X (J2). Interações • I ou U.','J1 usa setas, E e R. J2 usa WASD, F e G','B troca o veículo. V abre Aventuras.','Segure Shift ou LT/L2 para correr. Em dupla, Shift direito para J1 e esquerdo para J2.']
+ const rows=['Mochila • Q (J1), Z (J2) ou R3 no controle. Procure a guitarra no mapa.','A tela se divide quando vocês se afastam. No mapa, escolham J1 ou J2 antes do destino.','Analógico esquerdo ou direcional para andar','A para interagir, B para voltar ou descer','Y abre Aventuras, X abre o mapa','LB monta ou troca o veículo. RB pula.','Pular • Espaço (J1) ou X (J2). Interações • I ou U.','J1 usa setas, E e R. J2 usa WASD, F e G','B troca o veículo. V abre Aventuras.','Segure Shift ou LT/L2 para correr. Em dupla, Shift direito para J1 e esquerdo para J2.']
  for(const text of rows){const r=document.createElement('p');r.className='wide';r.textContent=text;r.style.cssText='grid-column:1/-1;margin:0';$('cards').append(r)}
 }
 function showTeam(){
@@ -1175,15 +1175,133 @@ function holdToy(step,riding,dancing=false){
  toy.rotation.z=(data.toy===3?.43:.16)+step*.086
  toy.rotation.x=-.21+.04*Math.sin(time*3)
 }
+// The bear, rod and guitar have fixed slots. The chest fills the fourth slot.
+const fishingRod=5,guitar=6
+const itemNames=[...toyNames,'Vara de pesca','Guitarra']
+const itemIcons=['🪆','🧸','🐒','⚔️','🚗','🎣','🎸']
+const hand=j=>j?'buddyToy':'toy'
+function equip(j,id){
+ const field=hand(j)
+ if(id!==fishingRod&&games.has(j,8))games.leave(j)
+ const favorite=toys[id]&&id!==1?id:data[field]
+ if(toys[favorite]&&favorite!==1)data[field+'Favorite']=favorite
+ data[field]=id
+ if(j)arrangeBuddyToys();else arrangeToys()
+ save()
+}
+function cycleItem(j){
+ if(action||studio||atMenu||train.active||(j&&!duo))return
+ const field=hand(j),id=data[field]
+ const favorite=id>=0&&id<toys.length&&id!==1?id:data[field+'Favorite']??0
+ const items=[1,fishingRod,favorite]
+ if(data.guitar)items.push(guitar)
+ const next=items[(items.indexOf(id)+1)%items.length]
+ equip(j,next);chime(587)
+ say(itemIcons[next]+' '+itemNames[next])
+ if(!data.packHint){data.packHint=true;speak('pack');save()}
+}
+$('pack').onclick=()=>cycleItem(0)
+$('pack2').onclick=()=>cycleItem(1)
+function makeGuitar(){
+ const g=group(world),red=0xdf325d
+ ball(g,red,.04,0,0,.36,.37,.108)
+ ball(g,red,-.24,0,0,.32,.27,.102)
+ for(const s of sides){
+  ball(g,red,-.30,s*.2,0,.24,.12,.08).rotation.z=s*.28
+  ball(g,cream,-.16,s*.075,.075,.21,.136,.039)
+ }
+ box(g,wood,-.8,0,0,1.2,.146,.087)
+ box(g,gold,-1.41,0,0,.27,.19,.094,.035)
+ for(let k=0;k<3;k++){
+  box(g,dark,-.18+k*.14,0,.112,.058,.21,.023)
+  box(g,white,-.69,(k-1)*.037,.134,1.64,.009,.01)
+  for(const s of sides)ball(g,white,-1.33-k*.08,s*.117,0,.04)
+ }
+ for(let k=1;k<9;k++)box(g,gold,-.3-k*.11,0,.054,.015,.14,.015)
+ ball(g,gold,.17,-.18,.084,.048)
+ bake(g);return g
+}
+function makePole(){
+ const g=group(world)
+ cyl(g,wood,0,0,0,.057,.54)
+ cyl(g,0x245c95,0,.99,0,.038,1.6,.017)
+ cyl(g,gold,0,.19,0,.062,.07)
+ cyl(g,teal,0,.01,.105,.11,.094).rotation.x=pi/2
+ ball(g,gold,0,.01,.16,.055)
+ for(const y of [.57,1.18,1.77])ring(g,white,0,y,.04,.045,.013)
+ bake(g);return g
+}
+const guitarSpot=new T.Vector3(49,0,-38.5),prizeGuitar=makeGuitar()
+prizeGuitar.position.copy(guitarSpot);prizeGuitar.scale.setScalar(1.65)
+const musicStar=group(world,guitarSpot.x,3.44,guitarSpot.z)
+badge(musicStar,.41);bake(musicStar)
+const gear=[0,1].map(()=>{
+ const electric=prizeGuitar.clone(),pole=makePole()
+ const line=cyl(world,white,0,0,0,.014,1)
+ electric.visible=line.visible=pole.visible=false
+ return {electric,pole,line,strum:-1,note:0}
+})
+const tune=[0,0,4,4,5,5,4,3,3,2,2,1,1,0]
+function strum(j){
+ const kit=gear[j]
+ kit.strum=time
+ sound()
+ if(music)playNote(ac,tune[kit.note++%tune.length],1)
+}
+function guitarPrompt(j){
+ if(data.guitar||(j?buddyPos():player.position).distanceTo(guitarSpot)>2.8)return
+ return ['🎸 Pegar guitarra',()=>{
+  stopRoute(j)
+  data.guitar=true;equip(j,guitar)
+  for(const [k,g] of guides.entries())if(g?.key==='guitar')guides[k]=null
+  speak('guitarFound');strum(j)
+ }]
+}
+const vertical=new T.Vector3(0,1,0),lineEnd=new T.Vector3()
+function gearFrame(dt){
+ prizeGuitar.visible=musicStar.visible=!data.guitar
+ if(!data.guitar){
+  prizeGuitar.position.y=.85+.12*Math.sin(time*3)
+  prizeGuitar.rotation.set(0,.35*Math.sin(time*2),-.99)
+  musicStar.rotation.y=time*2
+ }
+ gear.forEach(({electric,pole,line,strum},j)=>{
+  const id=data[hand(j)],m=j?models[partnerId]:model
+  electric.visible=pole.visible=line.visible=false
+  if(!m||!m.seat.visible||id!==fishingRod&&id!==guitar)return
+  const obj=id===guitar?electric:pole
+  if(obj.parent!==m.body)m.body.add(obj)
+  obj.visible=true
+  const [left,right]=m.arms
+  left.rotation.set(-1.22,0,-.74)
+  if(id===guitar){
+   const u=time-strum,beat=u<.42?Math.sin(u*16):0
+   electric.position.set(.16,.66,.42)
+   electric.rotation.set(0,0,-.36+.058*beat)
+   electric.scale.setScalar(.78)
+   right.rotation.set(-1.2+.53*beat,0,-.47)
+  }else{
+   const cast=games.casting(j)
+   if(cast)turn(m.root,Math.atan2(cast.x-m.root.position.x,cast.z-m.root.position.z),dt)
+   pole.position.set(-.54,.75,.31)
+   pole.rotation.set(cast?.69:.19+.05*Math.sin(time*3),0,.34)
+   if(!cast)return
+   line.visible=true
+   pole.localToWorld(lineEnd.set(0,1.77,.04))
+   line.position.lerpVectors(lineEnd,cast,.5)
+   line.scale.y=lineEnd.distanceTo(cast)
+   line.quaternion.setFromUnitVectors(vertical,lineEnd.sub(cast).normalize())
+  }
+ })
+}
 function openToys(j=0){
  if(action||$('toyBox').open)return
  keys={}
  const field=j?'buddyToy':'toy'
  $('toyTitle').textContent='Baú de brinquedos • '+girls[j?partnerId:data.girl]
  function take(i){
-  data[field]=i
-  if(j)arrangeBuddyToys();else arrangeToys()
-  save();chime(584);chime(782,.14);$('toyBox').close()
+  equip(j,i)
+  chime(584);chime(782,.14);$('toyBox').close()
  }
  $('storeToy').onclick=()=>take(-1)
  $('toyBox').showModal();speak('toysChest')
@@ -1336,6 +1454,8 @@ function showMap(j=0){
   b.style.left=x+'%';b.style.top=y+'%';routes.append(b)
  }
  function draw(){
+  $('guitarTab').hidden=!!data.guitar
+  $('guitarTab').setAttribute('aria-pressed',guides[traveler]?.key==='guitar')
   $('carpetTab').hidden=!!data.carpet
   $('carpetTab').setAttribute('aria-pressed',guides[traveler]?.key==='carpet')
   $('funTab').setAttribute('aria-pressed',guides[traveler]?.key==='marina')
@@ -1364,6 +1484,7 @@ function showMap(j=0){
   if(guides[traveler]?.key===key)guides[traveler]=null
   else guide(traveler,x,z,name,key)
  }
+ $('guitarTab').onclick=()=>choose(guitarSpot.x,guitarSpot.z,'Guitarra • Vila da Música','guitar')
  $('carpetTab').onclick=()=>choose(carpetSpot.x,carpetSpot.z,'Tapete • Vale da Lua','carpet')
  $('funTab').onclick=()=>choose(32,29,'Marina','marina')
  draw()
@@ -2361,6 +2482,10 @@ renderer.domElement.onpointerdown=e=>{
  ray.setFromCamera({x:px/pane.width*2-1,y:1-py/pane.height*2},cam)
  for(const s of train.stations)if(ray.intersectObject(s.root).length)return train.ticket(j,s)
  const walkTo=(x,z)=>go(x,z,false,j)
+ if(prizeGuitar.visible&&ray.intersectObject(prizeGuitar).length){
+  if(guitarPrompt(j))return interact(j)
+  return walkTo(guitarSpot.x,guitarSpot.z)
+ }
  if(giftCarpet.visible&&ray.intersectObject(giftCarpet).length){
   if(carpetPrompt(j))return interact(j)
   return walkTo(carpetSpot.x,carpetSpot.z)
@@ -2503,6 +2628,8 @@ onkeydown=e=>{
   e.preventDefault();$(e.code==='Escape'?'noSnow':'yesSnow').click();return
  }
  if(e.code==='Escape'&&games.has(0))return games.leave(0)
+ if(e.code==='KeyQ')return cycleItem(0)
+ if(e.code==='KeyZ'&&duo)return cycleItem(1)
  if(e.code==='KeyJ')return train.ticket()
  if(e.code==='Space')return mountId>=0?toggleFlight():trails.jump(0)
  if(e.code==='KeyC')trails.jump(0)
@@ -3877,7 +4004,8 @@ function readPads(now){
    lastDirection[j]=dir
   }else if(!j||duo){
    axes[j].set(dx,0,dz);padRun[j]=!!b[6]
-   if(edge(5))trails.jump(j)
+   if(edge(11))cycleItem(j)
+   else if(edge(5))trails.jump(j)
    else if(edge(8))trails.choices(j)
    else if(edge(7))toot(j)
    else if(edge(0))interact(j)
@@ -3973,6 +4101,7 @@ function startSite(i,j=0){
  if(j){partnerOff();setBuddyVehicle('')}else dismount()
  $('snowInvite').hidden=true
  guides[j]=null
+ if(i===8)equip(j,fishingRod)
  games.start(i,j)
 }
 wall(32,-64,5.6,1.8,7)
@@ -4086,7 +4215,15 @@ const localUI=[0,1].map(j=>{
  arrow.hidden=bar.hidden=true
  return {arrow,bar,act,next,exit}
 })
-function localPrompt(j){return carpetPrompt(j)||lagoon.prompt(j)||games.prompt(j)}
+function localPrompt(j){
+ const prompt=carpetPrompt(j)||guitarPrompt(j)||lagoon.prompt(j)||games.prompt(j)
+ if(prompt)return prompt
+ const pos=j?buddyPos():player.position,id=data[hand(j)]
+ if(id===fishingRod&&pos.distanceTo(gameSites[8].entry)<3.5)return ['🎣 Pescar',()=>startSite(8,j)]
+ if(id!==guitar||pos.distanceTo(toyChest.position)<=2.75)return
+ if(gameSites.some(s=>pos.distanceTo(s.entry)<2)||train.nearest(pos).root.position.distanceTo(pos)<3)return
+ return ['🎸 Tocar',()=>strum(j)]
+}
 function updateLocalUI(){
  localUI.forEach(({arrow,bar,act,next,exit},j)=>{
   if(j&&!duo){bar.hidden=arrow.hidden=true;return}
@@ -4215,6 +4352,7 @@ function showWelcome(){
  if(!atMenu&&hasSave)save()
  stopChat();keys={};touchDir.setScalar(0);atMenu=true
  $('welcome').hidden=false;document.body.classList.add('starting')
+ playOpening(true)
  $('resume').disabled=$('saves').disabled=!hasSave
  $('resumeInfo').textContent=hasSave?girls[data.girl]+' • Dia '+data.day:'Comece um novo jogo'
  $('autoLabel').textContent=canStore?'O jogo salva sozinho neste navegador.':'O progresso fica só nesta aba.'
@@ -4295,7 +4433,6 @@ $('saves').onclick=savedRanches
 $('emblem').onclick=showWelcome
 if(hasSave)loadSlot(storage,slots.get(storage))
 atMenu=true;showWelcome()
-playOpening()
 function checkpoint(){if(!atMenu&&hasSave)save()}
 addEventListener('pagehide',checkpoint)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint()})
@@ -4334,7 +4471,7 @@ renderer.setAnimationLoop(now=>{
  animate(dt)
  magicFrame()
  trails.frame(dt,time)
- games.frame(dt,time);lagoon.frame(time);carpetFrame()
+ games.frame(dt,time);lagoon.frame(time);carpetFrame();gearFrame(dt)
  dashFrame()
  updateGameSites()
  playerLabels();updateLocalUI();renderRanch()

@@ -65,7 +65,7 @@ export function titleScene({T,renderer,group,ball,box,cyl,flower,girl,pet,bake,a
  })
  const sample=new T.Vector3(),smooth=T.MathUtils.smoothstep
  function fly(t,w,h,portrait){
-  const u=Math.min(1,Math.max(0,t/2.42)),land=smooth(u,.62,1)
+  const u=Math.min(1,Math.max(0,t/3.38)),land=smooth(u,.62,1)
   const initialSize=portrait?.52:.62
   const yaw=1.28-1.95*land,scale=initialSize+(1-initialSize)*land
   function path(a){

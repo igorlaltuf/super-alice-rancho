@@ -61,14 +61,19 @@ for line in (root/'falas.txt').read_text().splitlines():
  else:
   style=voices['pf_dora']*(1-mix)+voices[base]*mix
   if key=='opening':
-   # Emphasize the title in two beats and stretch the last syllable.
-   first,rate=kok.create('Súper aventuras',voice=style,lang='pt-br',speed=.96)
+   # Hold the stressed E of "super" without slowing down the consonants.
+   call,rate=kok.create('sˈupˈɛːːːɾ!',voice=style,is_phonemes=True,lang='pt-br',speed=.79)
+   vowel=call[int(rate*.47):int(rate*.82)]
+   stretched=subprocess.run(['ffmpeg','-loglevel','error','-f','f32le','-ar',str(rate),'-ac','1','-i','-',
+     '-af','rubberband=tempo=0.43','-f','f32le','-'],input=vowel.astype('<f4').tobytes(),stdout=subprocess.PIPE,check=True)
+   call=np.concatenate([call[int(rate*.14):int(rate*.47)],np.frombuffer(stretched.stdout,dtype='<f4'),call[int(rate*.82):]])
+   first,_=kok.create('Aventuras',voice=style,lang='pt-br',speed=.96)
    last,_=kok.create('do Jardim um!',voice=style,lang='pt-br',speed=.84)
    def cheer(samples,start,peak,end):
     phase=np.linspace(0,1,len(samples))
     pitch=np.interp(phase,[0,.32,.55,.82,1],[start,peak,start,peak,end])
     return np.interp(np.cumsum(pitch),np.arange(len(samples)),samples,right=0)[:int(len(samples)/pitch.mean())]
-   a=np.concatenate([cheer(first,1.14,1.30,1.19),np.zeros(int(rate*.06)),cheer(last,1.16,1.36,1.08)])
+   a=np.concatenate([cheer(call,1.14,1.39,1.26),cheer(first,1.14,1.30,1.19),np.zeros(int(rate*.06)),cheer(last,1.16,1.36,1.08)])
    speed=pitch=1
   else:
    a,rate=kok.create(text,voice=style,lang='pt-br',speed=.99)

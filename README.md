@@ -16,6 +16,10 @@ A música especial vem do [site Nyan Cat](https://www.nyan.cat/index.php?cat=ori
 
 Toque no baú rosa e verde do rancho ou chegue perto dele e use **E** (J1), **F** (J2) ou **A** no controle. Cada criança escolhe entre a boneca, o ursinho, o macaquinho, a espada de balão e o carrinho. **Guardar brinquedo** libera as mãos.
 
+A **🎒 Mochila** troca o item na mão de cada criança. Use **Q** para J1, **Z** para J2 ou **R3** no controle. Os quatro itens são o ursinho, a vara de pesca, outro brinquedo do baú e a guitarra. A boneca ocupa o espaço do brinquedo até você escolher outro.
+
+Em **Mapa → 🎸 Guitarra**, siga a seta até a estrela perto da Vila da Música. Pegue a guitarra para liberar o instrumento para os dois jogadores. Cada toque em **🎸 Tocar** toca a próxima nota de “Brilha, Brilha”. No lago, a pescaria equipa a vara automaticamente. Lance a linha e puxe quando a boia brilhar.
+
 O botão 🚲 alterna entre bicicleta, skate, vassoura voadora e caminhada. O ícone mostra a próxima opção. Use **B** no teclado ou **LB/L1** no controle. J2 tem seu próprio botão de transporte e pode usar **G**. Perto de um animal disponível, **G** e **LB/L1** dão preferência à montaria.
 
 ### Tapete mágico
