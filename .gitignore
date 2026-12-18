@@ -1,0 +1,10 @@
+# Apenas o jogo do rancho faz parte deste repositório.
+/*
+!/.gitignore
+!/README.md
+!/docs/
+!/rancho/
+rancho/node_modules/
+rancho/voz/
+*.log
+__pycache__/

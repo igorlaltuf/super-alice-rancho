@@ -1,0 +1,430 @@
+hello|bella|Oi, turma! Quem quer cuidar dos bichinhos?
+alice|alice|Eu sou a Alice! Vamos brincar?
+clara|clara|Oi! A Clarinha chegou!
+liz|liz|Sou a Liz! Vamos explorar?
+helo|helo|Oi! Aqui é a Helo!
+maju|maju|Eu sou a Maju! Vem comigo!
+welcome|estrela|Eu, eu! Toque em mim pra gente conversar!
+menu|clara|O que a gente vai fazer hoje?
+choose|bella|Toque no desenho da aventura que você quiser!
+map|liz|Aonde a gente vai?
+mapGo|nuvem|Escolha um desenho no mapa que eu mostro o caminho!
+two|bella|Fiquem pertinho pra caber na tela!
+one|bella|Pode deixar! Eu fico aqui com você.
+house|alice|Essa é a minha casa! Quer me ajudar a decorar?
+decorateHint|clara|Vamos tocar na cama pra trocar a colcha?
+decorate|alice|Adorei! Ficou tão aconchegante!
+closet|maju|Que tal um desfile?
+dressHint|helo|Escolha uma roupa e depois um enfeite!
+outfit|liz|Essa cor ficou linda!
+egg|bella|Faça carinho no ovo! Toque três vezes no coração.
+crack|amora|Toc, toc! Tem alguém aí?
+crack2|trovao|Só mais um carinho!
+baby|bella|Olha quem saiu da casquinha!
+grow|bella|Cresceu! Mais uma rodada de cuidados e já pode montar!
+adult|bella|Agora você já pode montar! Vamos passear?
+care|bella|Dê comida, passe a escova e brinque de bola.
+love|clara|Olha a sua coroa de flores!
+fly|nuvem|Lá em cima as nuvens parecem algodão!
+boat|bella|Todos a bordo do barco pirata!
+bella|bella|Vamos procurar o tesouro do pirata?
+pirateHint|bella|Toque no baú! Ele mostra o caminho para as três chaves.
+pirateDone|bella|Que chapéu bonito! Vamos visitar o navio de novo?
+key|bella|Achou uma chave! Toque no baú pra seguir a próxima pista.
+lastKey|bella|Já temos as três! Vamos até o navio pirata!
+gold|faisca|Tesouro! Olha só esse chapéu de pirata!
+star|estrela|Uma estrelinha! Vamos pegar as cinco?
+rainbow|estrela|Olha o arco-íris que a gente fez!
+shell|bella|Pegue três conchas pra gente fazer um castelo!
+castle|bella|Até os peixinhos vieram ver o castelo!
+snow|helo|Vamos fazer um boneco de neve?
+flakes|nuvem|Toque nos três flocos azuis! Eu ajudo!
+fairy|liz|Como a gente acende as flores das fadas?
+wings|lua|Ache as três borboletas! Elas têm um pó mágico!
+found|maju|Achei! Onde será que está a próxima?
+snowEnd|nuvem|Que boneco lindo! Adorei o cachecol!
+fairyEnd|lua|As flores brilharam! As fadas estão felizes!
+toy|maju|Qual pelúcia você quer levar?
+day|pipoca|Bom dia! Já acordei com fome!
+journal|bella|Olha os corações! Eles mostram quem já recebeu carinho.
+home|alice|Vamos voltar pro rancho!
+nursery|bella|Está ouvindo? Escolha um ovo pra ver quem está lá dentro!
+help|bella|Use as setas pra andar. No controle, o botão A serve pra conversar.
+friends|helo|Quem a gente vai chamar?
+0|alice|Vamos pro rancho!
+1|lua|Eu moro na Floresta de Cristal!
+2|algodao|Me encontre na Cidade das Flores!
+3|estrela|Adoro o campo de flores!
+4|pipoca|Piquenique? Eu levo as maçãs!
+5|maju|Vamos pra praia! Você viu as conchas?
+6|bella|Procure a chave perto do farol!
+7|bella|Vamos pra Ilha Coral!
+8|faisca|Lá vem a ilha dos piratas!
+g0ask|alice|Oi! Do que você precisa?
+g1ask|clara|O que eu posso fazer por você?
+g2ask|liz|Quer uma ajudinha?
+g3ask|helo|Do que você está com vontade?
+g4ask|maju|Oi, fofura! O que vamos fazer?
+g0talk|alice|Vem explorar o rancho comigo?
+g1talk|clara|Vamos dar uma volta juntinhas?
+g2talk|liz|Quer vir comigo numa aventura?
+g3talk|helo|Vamos dançar ou passear?
+g4talk|maju|E se a gente fosse brincar lá fora?
+g0follow|alice|Pode ir na frente. Eu vou junto!
+g1follow|clara|Oba! Eu levo o lanche!
+g2follow|liz|Partiu aventura!
+g3follow|helo|Estou bem aqui do seu lado!
+g4follow|maju|Espera por mim!
+g0bye|alice|Até já!
+g1bye|clara|Depois a gente brinca mais!
+g2bye|liz|Tchau! Até a próxima aventura!
+g3bye|helo|Vou ali dançar um pouquinho!
+g4bye|maju|Vou brincar na areia. Até mais!
+g0yes|alice|Claro! Vamos lá!
+g1yes|clara|Vamos sim!
+g2yes|liz|Eu topo!
+g3yes|helo|Vai ser tão legal!
+g4yes|maju|Sim! Vamos nessa!
+g0invite|alice|Quer morar no nosso rancho?
+g1invite|clara|Quer vir pra casa com a gente?
+g2invite|liz|Vem ser da nossa turma?
+g3invite|helo|Quer conhecer o nosso rancho?
+g4invite|maju|Quer um cantinho lá no rancho?
+g0pirate|alice|Onde está a primeira pista?
+g1pirate|clara|Como eu acho as chaves?
+g2pirate|liz|Onde a gente procura?
+g3pirate|helo|Tem alguma pista?
+g4pirate|maju|Por onde eu começo?
+g0hat|alice|Tia Bella, olha o meu chapéu!
+g1hat|clara|Achamos o tesouro, tia Bella!
+g2hat|liz|A gente conseguiu, tia Bella!
+g3hat|helo|Consegui as três chaves!
+g4hat|maju|Olha o que eu ganhei!
+p0food|estrela|Minha barriga fez barulho! Me dá uma maçã?
+p0comb|estrela|Passa a escova na minha crina?
+p0ball|estrela|Joga a bola pra mim!
+p0feed|estrela|Docinha como mel!
+p0brush|estrela|Minha crina até brilhou!
+p0play|estrela|Peguei com o chifre!
+p0ride|estrela|Segura firme na minha crina!
+p0fly|estrela|Vamos alcançar as estrelas!
+p1food|nuvem|Tem uma maçã pra mim?
+p1comb|nuvem|Minhas penas estão tortinhas. Cadê a escova?
+p1ball|nuvem|Joga a bola bem alto?
+p1feed|nuvem|Que maçã cheirosa!
+p1brush|nuvem|Que carinho gostoso!
+p1play|nuvem|Peguei no ar!
+p1ride|nuvem|Vamos voar? Toque em voar!
+p2food|pipoca|Minha barriga tá roncando! Cadê a maçã?
+p2comb|pipoca|Escova minhas costas? Meus bracinhos não alcançam!
+p2ball|pipoca|Ei! Vamos brincar de bola?
+p2feed|pipoca|Crocante! Adorei!
+p2brush|pipoca|Ai, que cosquinha!
+p2play|pipoca|Gol de dinossauro!
+p2ride|pipoca|Lá vai o dinossauro mais rápido do rancho!
+p3food|faisca|Que fome de dragão! Quero uma maçã!
+p3comb|faisca|Tem uma escova pras minhas escamas?
+p3ball|faisca|Posso brincar com a bola?
+p3feed|faisca|Quentinha por dentro!
+p3brush|faisca|Minhas escamas estão brilhando!
+p3play|faisca|Opa! Quase soltei fogo!
+p3ride|faisca|Pode subir! Sou um dragão mansinho.
+p3fly|faisca|Abra as asas comigo!
+p3born|faisca|Eu sou o Faísca! Já posso brincar?
+p4food|lua|Uma maçã vermelha, por favor!
+p4comb|lua|Penteia minhas três caudas?
+p4ball|lua|Aposto que eu pego a bola!
+p4feed|lua|Que delícia!
+p4brush|lua|Três caudas bem fofinhas!
+p4play|lua|Uma bola e três caudas!
+p4ride|lua|Vamos correr pela floresta!
+p4wild|lua|Sim! Toque em convidar pra eu ir com você!
+p4friend|lua|Vou te esperar no rancho!
+p5food|algodao|Eu adoro maçã! Tem uma aí?
+p5comb|algodao|Escova essas orelhas compridas?
+p5ball|algodao|Quero pular atrás da bola!
+p5feed|algodao|Nhac! Que gostoso!
+p5brush|algodao|Tô macio como algodão!
+p5play|algodao|Pula, pula, bolinha!
+p5ride|algodao|Já subiu? Então vamos!
+p5fly|algodao|Um coelho nas nuvens!
+p5wild|algodao|Quero! Aperte o convite, por favor!
+p5friend|algodao|Te vejo no rancho! Vou pulando!
+p6food|amora|Uma maçã pra eu crescer?
+p6comb|amora|Desembaraça meu cabelinho?
+p6ball|amora|Eu quero a bolinha!
+p6feed|amora|Até meu chifrinho cresceu!
+p6brush|amora|Que escova macia!
+p6play|amora|De novo! De novo!
+p6ride|amora|Cresci! Já posso te levar!
+p6fly|amora|Olha como eu voo!
+p6born|amora|Sou a Amora! Quero um abraço!
+p7food|trovao|Tô com uma fominha. Cadê a maçã?
+p7comb|trovao|Faz carinho com a escova?
+p7ball|trovao|Vamos brincar de bola na praia?
+p7feed|trovao|Gostei dessa fruta!
+p7brush|trovao|Até arrepiei!
+p7play|trovao|Essa foi longe!
+p7ride|trovao|Pronto pra aventura!
+p7fly|trovao|Rápido como um raio!
+p7born|trovao|Oi, eu sou o Trovão! Cadê o mar?
+p6crack|amora|Toc, toc! Tem alguém aí?
+p6last|amora|Mais um carinho, por favor!
+p7crack|trovao|Tem um dragão aqui dentro!
+p7last|trovao|Só falta um carinho!
+do|bella|Toque no desenho que ele pediu.
+full|bella|Você já fez tudo! Que tal um passeio?
+thanks|alice|A gente se vê no rancho!
+dress|bella|Você pode vestir a turma toda!
+pirateAsk|bella|Você quer me ajudar a encontrar o tesouro?
+pirateNext|bella|Tem mais pistas nas ilhas. Toque no baú pra achar a próxima!
+newDay|bella|Abra o diário para começar outro dia.
+dragonEgg|faisca|Ainda tô no ovo! Cuide da Estrela, da Nuvem e da Pipoca pra eu sair!
+g0next|alice|E agora? O que falta?
+g1next|clara|Quer mais alguma coisa?
+g2next|liz|O que falta agora?
+g3next|helo|Que tal mais um carinho?
+g4next|maju|O que mais você quer?
+dragonHint|bella|Procure os três corações de cada bichinho no diário.
+hint|bella|Toque no desenho com a borda rosa!
+dayDone|bella|Todo mundo feliz! Vamos começar um novo dia no diário?
+clue0|bella|A chave está na Ilha do Farol. Vamos procurar?
+clue1|bella|Eu vi uma chave na Ilha Coral! Vem comigo!
+clue2|faisca|A chave está na Ilha Pirata. Vamos até o navio!
+pumAlice|alice|Ai, meu nariz! Quem soltou esse pum?
+pumClara|clara|Credo! Vou prender a respiração!
+pumLiz|liz|Eca! Cadê o meu ventilador?
+pumHelo|helo|Que fedor! Vamos abrir as janelas!
+pumMaju|maju|Socorro! Uma nuvem de pum!
+pumBella|bella|Ai, ai, ai! Quem comeu feijão?
+pumEstrela|estrela|Eca! Até meu chifre sentiu!
+pumNuvem|nuvem|Ai! Vou voar pra bem longe desse cheiro!
+pumPipoca|pipoca|Que pum de dinossauro!
+pumFaisca|faisca|Eita! Melhor eu nem soltar fogo!
+pumLua|lua|Ai, meu focinho! Que cheirinho ruim!
+pumAlgodao|algodao|Eca! Vou tampar o nariz com as orelhas!
+pumAmora|amora|Puxa! Prefiro cheirinho de flor!
+pumTrovao|trovao|Que barulhão! Achei que era um trovão!
+shop|liz|Olha a chapelaria! Toque no chapéu gigante pra experimentar!
+hats|maju|Qual é o seu favorito? Toque num chapéu pra provar!
+hatLock|bella|Encontre o tesouro do pirata pra ganhar este chapéu!
+snowAsk|floco|Oi! Eu sou o Floco! Quer brincar na neve comigo?
+snowPlay|floco|Pegue três bolinhas de neve! Toque nelas ou corra até elas!
+snowWin|floco|Pegou todas! Você é uma estrela da neve!
+snowLater|floco|Até já! É só tocar em mim pra brincar!
+pumFloco|floco|Eca! Minha cenoura sentiu esse pum!
+carmem|carmem|Oi! Aqui é Carmem!
+g5ask|carmem|Quer um carinho?
+g5next|carmem|E agora?
+g5invite|carmem|Quer vir pro nosso rancho?
+g5pirate|carmem|Qual é a pista?
+g5hat|carmem|Olha o chapéu que eu ganhei!
+g5talk|carmem|Vamos colher flores?
+g5yes|carmem|Vamos lá!
+g5follow|carmem|Eu vou com você!
+g5bye|carmem|Até logo!
+pumCarmem|carmem|Eca! Cadê o perfume?
+theo|theo|Oi! Aqui é Theo!
+g6ask|theo|O que você quer fazer?
+g6next|theo|O que mais?
+g6invite|theo|Vamos morar no rancho?
+g6pirate|theo|Onde está o tesouro?
+g6hat|theo|Achamos o tesouro!
+g6talk|theo|Vamos dar uma volta?
+g6yes|theo|Eu topo!
+g6follow|theo|Vamos nessa!
+g6bye|theo|Tchau!
+pumTheo|theo|Puxa! Que fedor!
+lukas|lukas|Oi! Aqui é Lukas!
+g7ask|lukas|Como posso ajudar?
+g7next|lukas|Mais alguma coisa?
+g7invite|lukas|Quer conhecer a turma?
+g7pirate|lukas|Como eu encontro as chaves?
+g7hat|lukas|Olha só, tia Bella!
+g7talk|lukas|Quer explorar a floresta?
+g7yes|lukas|Legal!
+g7follow|lukas|Pode ir, eu vou atrás!
+g7bye|lukas|Até a próxima!
+pumLukas|lukas|Foi um trovão ou um pum?
+davi|davi|Oi! Aqui é Davi!
+g8ask|davi|Tá com fome?
+g8next|davi|O que falta?
+g8invite|davi|Quer vir pro nosso rancho?
+g8pirate|davi|Qual é a pista?
+g8hat|davi|Olha o chapéu que eu ganhei!
+g8talk|davi|Vamos procurar estrelas?
+g8yes|davi|Combinado!
+g8follow|davi|Lá vamos nós!
+g8bye|davi|Até logo!
+pumDavi|davi|Ai, meu nariz!
+rafa|rafa|Oi! Aqui é Rafa!
+g9ask|rafa|Vamos cuidar de você?
+g9next|rafa|E agora?
+g9invite|rafa|Vamos morar no rancho?
+g9pirate|rafa|Onde está o tesouro?
+g9hat|rafa|Achamos o tesouro!
+g9talk|rafa|Vamos brincar de pega-pega?
+g9yes|rafa|Oba!
+g9follow|rafa|Eu vou com você!
+g9bye|rafa|Tchau!
+pumRafa|rafa|Quem soltou esse pum?
+leo|leo|Oi! Aqui é Leo!
+g10ask|leo|Quer um carinho?
+g10next|leo|O que mais?
+g10invite|leo|Quer conhecer a turma?
+g10pirate|leo|Como eu encontro as chaves?
+g10hat|leo|Olha só, tia Bella!
+g10talk|leo|Que tal uma corrida?
+g10yes|leo|Vamos lá!
+g10follow|leo|Vamos nessa!
+g10bye|leo|Até a próxima!
+pumLeo|leo|Nossa! Que barulhão!
+henri|henri|Oi! Aqui é Henri!
+g11ask|henri|O que você quer fazer?
+g11next|henri|Mais alguma coisa?
+g11invite|henri|Quer vir pro nosso rancho?
+g11pirate|henri|Qual é a pista?
+g11hat|henri|Olha o chapéu que eu ganhei!
+g11talk|henri|Vamos ver os bichinhos?
+g11yes|henri|Eu topo!
+g11follow|henri|Pode ir, eu vou atrás!
+g11bye|henri|Até logo!
+pumHenri|henri|Vou precisar de uma máscara!
+dudu|dudu|Oi! Aqui é Dudu!
+g12ask|dudu|Como posso ajudar?
+g12next|dudu|O que falta?
+g12invite|dudu|Vamos morar no rancho?
+g12pirate|dudu|Onde está o tesouro?
+g12hat|dudu|Achamos o tesouro!
+g12talk|dudu|Quer passear comigo?
+g12yes|dudu|Legal!
+g12follow|dudu|Lá vamos nós!
+g12bye|dudu|Tchau!
+pumDudu|dudu|Eita! Foi o feijão?
+mel|mel|Oi! Aqui é Mel!
+g13ask|mel|Tá com fome?
+g13next|mel|E agora?
+g13invite|mel|Quer conhecer a turma?
+g13pirate|mel|Como eu encontro as chaves?
+g13hat|mel|Olha só, tia Bella!
+g13talk|mel|Vamos brincar na neve?
+g13yes|mel|Combinado!
+g13follow|mel|Eu vou com você!
+g13bye|mel|Até a próxima!
+pumMel|mel|Prefiro o cheiro das flores!
+vicente|vicente|Oi! Aqui é Vicente!
+g14ask|vicente|Vamos cuidar de você?
+g14next|vicente|O que mais?
+g14invite|vicente|Quer vir pro nosso rancho?
+g14pirate|vicente|Qual é a pista?
+g14hat|vicente|Olha o chapéu que eu ganhei!
+g14talk|vicente|Que tal uma aventura?
+g14yes|vicente|Oba!
+g14follow|vicente|Vamos nessa!
+g14bye|vicente|Até logo!
+pumVicente|vicente|Socorro! Que cheiro!
+heroes|theo|Olha, uma capa! Vamos voar pelos três aros dourados?
+heroHelp|bella|Toque nos aros ou use o botão de ação para voar até eles!
+heroWin|carmem|Conseguimos! A estrela da cidade acendeu!
+wilds|mel|Que bichos lindos! Vamos ajudar os três?
+wildHelp|bella|Toque em cada animal pra ouvir o que ele quer.
+lionAsk|lion|Sou o leão Juba! Minha juba está toda bagunçada. Cadê a escova?
+lionYes|lion|Que beleza! Agora posso rugir!
+giraffeAsk|giraffe|Oi! Sou a girafa Lili. Quero umas folhas bem verdinhas!
+giraffeYes|giraffe|Que folhas deliciosas!
+elephantAsk|elephant|Sou o Tico! Tá calor! Me dá um banho de água fresquinha?
+elephantYes|elephant|Chuvinha boa! Até minha tromba gostou!
+wildWin|mel|Todo mundo feliz! Você ganhou o carinho da savana!
+team|bella|Escolha uma criança para brincar!
+joke0alice|alice|Dispensa o veterinário que o porco deu sinal de vida!
+joke1alice|alice|Estragou a fazendinha, colega!
+joke0clara|clara|Dispensa o veterinário que o porco deu sinal de vida!
+joke1clara|clara|Estragou a fazendinha, colega!
+joke0liz|liz|Dispensa o veterinário que o porco deu sinal de vida!
+joke1liz|liz|Estragou a fazendinha, colega!
+joke0helo|helo|Dispensa o veterinário que o porco deu sinal de vida!
+joke1helo|helo|Estragou a fazendinha, colega!
+joke0maju|maju|Dispensa o veterinário que o porco deu sinal de vida!
+joke1maju|maju|Estragou a fazendinha, colega!
+joke0carmem|carmem|Dispensa o veterinário que o porco deu sinal de vida!
+joke1carmem|carmem|Estragou a fazendinha, colega!
+joke0theo|theo|Dispensa o veterinário que o porco deu sinal de vida!
+joke1theo|theo|Estragou a fazendinha, colega!
+joke0lukas|lukas|Dispensa o veterinário que o porco deu sinal de vida!
+joke1lukas|lukas|Estragou a fazendinha, colega!
+joke0davi|davi|Dispensa o veterinário que o porco deu sinal de vida!
+joke1davi|davi|Estragou a fazendinha, colega!
+joke0rafa|rafa|Dispensa o veterinário que o porco deu sinal de vida!
+joke1rafa|rafa|Estragou a fazendinha, colega!
+joke0leo|leo|Dispensa o veterinário que o porco deu sinal de vida!
+joke1leo|leo|Estragou a fazendinha, colega!
+joke0henri|henri|Dispensa o veterinário que o porco deu sinal de vida!
+joke1henri|henri|Estragou a fazendinha, colega!
+joke0dudu|dudu|Dispensa o veterinário que o porco deu sinal de vida!
+joke1dudu|dudu|Estragou a fazendinha, colega!
+joke0mel|mel|Dispensa o veterinário que o porco deu sinal de vida!
+joke1mel|mel|Estragou a fazendinha, colega!
+joke0vicente|vicente|Dispensa o veterinário que o porco deu sinal de vida!
+joke1vicente|vicente|Estragou a fazendinha, colega!
+joke0bella|bella|Dispensa o veterinário que o porco deu sinal de vida!
+joke1bella|bella|Estragou a fazendinha, colega!
+joke0estrela|estrela|Dispensa o veterinário que o porco deu sinal de vida!
+joke1estrela|estrela|Estragou a fazendinha, colega!
+joke0nuvem|nuvem|Dispensa o veterinário que o porco deu sinal de vida!
+joke1nuvem|nuvem|Estragou a fazendinha, colega!
+joke0pipoca|pipoca|Dispensa o veterinário que o porco deu sinal de vida!
+joke1pipoca|pipoca|Estragou a fazendinha, colega!
+joke0faisca|faisca|Dispensa o veterinário que o porco deu sinal de vida!
+joke1faisca|faisca|Estragou a fazendinha, colega!
+joke0lua|lua|Dispensa o veterinário que o porco deu sinal de vida!
+joke1lua|lua|Estragou a fazendinha, colega!
+joke0algodao|algodao|Dispensa o veterinário que o porco deu sinal de vida!
+joke1algodao|algodao|Estragou a fazendinha, colega!
+joke0amora|amora|Dispensa o veterinário que o porco deu sinal de vida!
+joke1amora|amora|Estragou a fazendinha, colega!
+joke0trovao|trovao|Dispensa o veterinário que o porco deu sinal de vida!
+joke1trovao|trovao|Estragou a fazendinha, colega!
+joke0floco|floco|Dispensa o veterinário que o porco deu sinal de vida!
+joke1floco|floco|Estragou a fazendinha, colega!
+joke0lion|lion|Dispensa o veterinário que o porco deu sinal de vida!
+joke1lion|lion|Estragou a fazendinha, colega!
+joke0giraffe|giraffe|Dispensa o veterinário que o porco deu sinal de vida!
+joke1giraffe|giraffe|Estragou a fazendinha, colega!
+joke0elephant|elephant|Dispensa o veterinário que o porco deu sinal de vida!
+joke1elephant|elephant|Estragou a fazendinha, colega!
+playHub|bella|Qual brincadeira você quer escolher?
+mgHide|mel|Escondemos três amigos! Toque nos arbustos e escute as risadinhas!
+mgRace|estrela|Vamos correr! Toque em pular um pouquinho antes de cada cerca!
+mgRescue|theo|Olha os bichinhos nos telhados! Toque em cada um pra voar e salvar!
+mgSnow|floco|Toque na turma pra jogar neve! Vamos acertar cinco bolinhas?
+mgPark|dudu|Vamos na roda gigante? Escolha um brinquedo e aperte de novo pra brincar!
+mgDance|carmem|Olhe a dança! Depois toque nos desenhos na mesma ordem!
+mgFound|davi|Você me achou!
+mgLaugh|mel|Hi hi hi! Tô aqui!
+mgCatch|lua|Oba! Você me salvou!
+mgSnowHit|floco|Brrr! Que geladinho!
+mgTry|bella|Vamos tentar de novo? Vou mostrar bem devagar.
+mgTurn|carmem|Agora é sua vez!
+mgBravo|bella|Que legal! Você ganhou uma estrela!
+mgRun|theo|Vamos correr!
+mgWalk|liz|Agora vamos andar devagar.
+mgReady|bella|Preparar, apontar, já!
+mgWoo|dudu|Uhu! De novo!
+chooseKid|bella|Escolha quem vai começar a aventura!
+savedGames|bella|Qual aventura a gente vai continuar?
+backRanch|alice|Que bom que você voltou! Vamos brincar?
+g0sorry|alice|Opa! Desculpa! Você tá bem?
+g1sorry|clara|Opa! Desculpa! Você tá bem?
+g2sorry|liz|Opa! Desculpa! Você tá bem?
+g3sorry|helo|Opa! Desculpa! Você tá bem?
+g4sorry|maju|Opa! Desculpa! Você tá bem?
+g5sorry|carmem|Opa! Desculpa! Você tá bem?
+g6sorry|theo|Opa! Desculpa! Você tá bem?
+g7sorry|lukas|Opa! Desculpa! Você tá bem?
+g8sorry|davi|Opa! Desculpa! Você tá bem?
+g9sorry|rafa|Opa! Desculpa! Você tá bem?
+g10sorry|leo|Opa! Desculpa! Você tá bem?
+g11sorry|henri|Opa! Desculpa! Você tá bem?
+g12sorry|dudu|Opa! Desculpa! Você tá bem?
+g13sorry|mel|Opa! Desculpa! Você tá bem?
+g14sorry|vicente|Opa! Desculpa! Você tá bem?

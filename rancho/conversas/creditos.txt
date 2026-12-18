@@ -1,0 +1,8 @@
+Vozes sintéticas em português brasileiro
+Modelos Piper pt_BR-helena-medium e pt_BR-faber-medium
+https://huggingface.co/brunodbarros/piper-tts-pt_BR-helena-medium
+https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_BR/faber/medium
+Kokoro 82M e vozes v1.0
+https://huggingface.co/hexgrad/Kokoro-82M
+https://github.com/thewh1teagle/kokoro-onnx
+O jogo inclui apenas os áudios sintetizados, sem os modelos de voz.

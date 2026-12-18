@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no">
+<title>As Aventuras de Super Alice no Rancho de Unicórnios</title>
+<style>
+@font-face{font-family:Fred;src:url(fredoka.ttf)}
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;background:#bceae5;color:#5a3845;font:18px Fred;touch-action:none}
+canvas{display:block}
+button,.panel,.tag{font:inherit;color:inherit;background:#fff7df;border:3px solid #fffef3;box-shadow:0 4px 0 #78433647,0 5px 16px #60303120;border-radius:24px}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;transition:transform .14s}
+button:hover{transform:translateY(-3px);background:#fff}
+button:active{transform:scale(.96)}
+svg{width:26px;height:26px;vertical-align:middle;flex:none}
+header,#tools,#foot,#choices,#care,#notice,#tip,#tags,.tag{position:absolute}
+header,#tools{top:20px;display:flex;align-items:center;gap:10px}
+header{left:22px;padding:9px 18px 10px 12px;font-size:23px;line-height:1.1}
+header svg{width:49px;height:49px}
+small{font-size:14px;color:#996344;display:block;margin-top:4px}
+#tools{right:22px}
+#tools button{height:50px;min-width:50px;padding:9px}
+#tools #goal{padding:8px 17px}
+#tags{inset:0;pointer-events:none}
+.tag{pointer-events:auto;transform:translate(-50%,-100%);padding:4px 10px;font-size:16px;white-space:nowrap;display:flex;align-items:center;gap:4px;cursor:pointer;border-width:2px}
+.tag:after{content:'';position:absolute;top:100%;left:calc(50% - 7px);border:7px solid transparent;border-top-color:#fff7df}
+.tag svg{width:18px;height:18px}
+#foot,#care,#notice,#tip{left:50%;transform:translateX(-50%);text-align:center}
+#foot,#care{bottom:20px}
+#choices{position:relative;display:flex;padding:6px 10px;gap:4px;border-radius:32px}
+#choices button{border:0;flex-direction:column;box-shadow:none;font-size:14px;gap:0;padding:2px 7px 4px;width:78px;border-radius:21px}
+#choices svg{width:52px;height:46px}
+#choices .active,#next{background:#ed6481;color:white}
+#tip{bottom:122px;font-size:16px;color:white;text-shadow:0 1px 4px #52431d,0 0 6px #49391a;white-space:nowrap;pointer-events:none}
+#notice{top:16%;padding:10px 20px;pointer-events:none;max-width:90vw;width:max-content}
+#care{padding:12px 16px;white-space:nowrap}
+#care div{display:flex;gap:8px;margin-top:10px}
+#care button{font-size:16px;background:#ffdfa5;border:0;box-shadow:0 3px #dbac76}
+#care .done{background:#a8e6af;box-shadow:0 3px #69bc91}
+#care #close{background:none;box-shadow:none;padding:1px 6px;font-size:22px}
+dialog{color:inherit;padding:26px;width:min(420px,92vw);text-align:center;font:inherit}
+dialog::backdrop{background:#381f405c}
+h2{margin:0 0 12px}
+p{font-size:16px;line-height:1.45}
+[hidden]{display:none!important}
+@media(max-width:740px),(max-height:560px){
+header,#tools{top:10px;gap:5px}header{left:9px;font-size:16px;padding:6px 9px}header svg{width:30px;height:30px}small{font-size:12px}
+#tools{right:9px}#tools button{min-width:35px;height:38px;padding:5px}#tools #goal{padding:5px 8px;font-size:14px}
+#tools svg{width:20px}#choices button{width:60px;font-size:12px;padding:1px}#choices svg{width:40px;height:36px}
+#foot,#care{bottom:9px}#tip{bottom:87px;font-size:13px}.tag{font-size:13px;padding:3px 7px}
+#care{padding:8px}#care button{font-size:13px;padding:8px;gap:3px}#care div{gap:5px}#care svg{width:19px}
+}
+@media(max-width:540px){header svg,#zoom{display:none}#tip{white-space:normal;width:90vw}#notice{font-size:15px}}
+@media(max-height:500px){#tip{display:none}#notice{top:20%}#choices svg{height:26px}#choices{padding:3px 7px}}
+
+#riding{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;padding:7px;white-space:nowrap}
+#mapDialog{width:min(620px,96vw);padding:18px;max-height:97dvh;touch-action:pan-y}
+#routes{position:relative;height:min(320px,55dvh);background:#a7df96;border-radius:26px;overflow:hidden}
+#routes>svg{width:100%;height:100%}
+#routes button,#marker{position:absolute;transform:translate(-50%,-50%)}
+#routes button{flex-direction:column;padding:6px;gap:1px;width:21%;font-size:clamp(13px,3vw,17px);border-width:2px;border-radius:18px}
+#routes button:hover{background:#ffeba5}
+#routes button svg{width:36px;height:36px}
+#routes button.token{border-radius:50%;width:42px;height:42px;font-size:26px;color:#fff;background:#ffc333;text-shadow:0 2px #de8820}
+#routes button:disabled{background:#51966d;text-shadow:none}
+#marker{pointer-events:none;background:#ff7191;border:2px solid white;border-radius:50%;width:33px;height:33px;display:grid;place-items:center}
+#starCount{color:#b76a13;margin-left:7px}
+#home{position:absolute;top:108px;left:23px;padding:9px}
+#atlas svg{width:23px;height:23px}
+@media(max-width:540px),(max-height:560px){
+ #home{top:102px;left:9px;padding:8px}
+ #routes button{font-size:12px;padding:5px}
+ #routes button.token{width:34px;height:34px}
+ #mapDialog{padding:10px}
+ #mapDialog h2{font-size:20px;margin-bottom:6px}
+ #mapTask{margin:7px;font-size:14px}
+ #routes button svg{height:26px}
+ #atlas svg{display:none}
+}
+#atlas,#care #mount,#fly,#care #invite{background:#548f79;color:white;box-shadow:0 3px #346450}
+#care div{justify-content:center;flex-wrap:wrap}
+#care{width:max-content;max-width:96vw}
+#journal{max-height:88dvh;touch-action:pan-y}
+@media(max-width:540px){#tools{gap:4px}#help{display:none}#tools #atlas{font-size:14px}header{font-size:14px;max-width:44vw}#tools #goal{font-size:12px;padding:4px}#tools button{min-width:30px;padding:4px}#care button{padding:7px}#tip{font-size:12px}}
+
+#plush{position:absolute;top:90px;right:23px;gap:4px;padding:7px 13px}
+#plush svg{height:33px;width:33px}
+#toyBox{width:min(540px,96vw);padding:16px;touch-action:pan-y;max-height:96dvh}
+#shelf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px auto 18px}
+#shelf button{flex-direction:column;gap:2px;font-size:clamp(14px,3vw,18px);padding:5px 0;background:#ffefd0;border:3px solid #fff}
+#shelf button.picked{border-color:#ed6481;color:#ab305a}
+#shelf canvas{width:min(37vw,26dvh,191px);height:auto;border-radius:20px}
+@media(max-height:550px){#shelf{grid-template-columns:repeat(4,1fr);gap:6px}#shelf canvas{width:min(18vw,29dvh,110px)}#shelf button{font-size:13px}#toyBox{width:min(650px,96vw)}}
+@media(max-width:740px),(max-height:560px){#plush{top:62px;right:10px;padding:5px}#plush span{display:none}}
+
+#transport,#wheels{display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+#transport{position:absolute;right:23px;top:153px}
+#transport button{height:47px;min-width:108px}
+#transport .picked,#dance[aria-pressed=true],#clue{background:#3a917b;color:white}
+#transport svg{width:32px;height:30px}
+#plush{height:51px}
+#routes{height:min(420px,60dvh);background:linear-gradient(#b5e496 54%,#f8dc9b 60%,#82dce6 61%,#61c4e8)}
+#routes button:nth-last-child(n+7){border-width:2px}
+#routes button{padding:4px}
+#routes button.token{width:35px;height:35px;font-size:22px}
+#mapDialog{padding:12px}
+#mapTask{margin:9px 0}
+@media(max-width:740px),(max-height:600px){
+ #plush{top:66px;right:9px;width:43px;height:43px;padding:3px}
+ #plush span,#transport span{display:none}
+ #transport{top:117px;right:9px}
+ #transport,#wheels{gap:7px}
+ #transport button{min-width:43px;height:43px;padding:4px;font-size:14px}
+ #transport #hunt{height:54px;flex-direction:column;gap:0;font-size:12px}
+ #transport #hunt svg{height:23px}
+ #routes{height:min(410px,66dvh)}
+ #routes button{padding:3px;font-size:12px}
+ #routes button svg{height:24px}
+ #routes button.token{height:29px;width:29px}
+ #mapDialog{padding:8px}
+ #mapTask{font-size:13px;margin:5px}
+}
+@media(max-height:480px){
+ #mapDialog h2{display:none}
+ #routes{height:65dvh}
+ #routes button svg{height:19px}
+ #routes button{font-size:11px;padding:2px}
+ #mapTask{display:inline-block;margin:0 12px}
+ #transport{top:104px}
+ #plush{top:57px}
+ #plush,#transport button{height:38px}
+}
+#leftBar{position:absolute;left:22px;top:106px;display:grid;gap:9px;justify-items:start}
+#leftBar button{padding:7px 11px;height:47px;font-size:16px}
+#leftBar #hub{color:white;background:#9b4c94}
+#join.on{background:#d8f4ff}
+#home{top:221px}
+#book{width:min(540px,94vw);max-height:93dvh;padding:20px;touch-action:pan-y}
+#book h2{margin-bottom:4px}
+#intro7{margin:5px 0 12px}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 18px}
+#cards button{min-height:64px;border:2px solid #fffcf3;padding:7px;line-height:1.02;font-size:17px;background:#ffd6dc}
+#cards button:nth-child(4n+2),#cards button:nth-child(4n+3){background:#ccefdc}
+#cards button:nth-child(5n){background:#ffdf9f}
+#cards button i{font:29px sans-serif}
+#cards button:hover{background:#fff}
+#cards small{font-size:13px;color:#694451}
+#cards .wide{grid-column:1/-1}
+#cards button:disabled{opacity:.6}
+#exit7,.primary7{background:#548f79;color:white}
+button.padSelected{outline:4px solid #f04485;outline-offset:1px;box-shadow:0 0 0 7px white}
+#padHelp{position:absolute;bottom:6px;left:7px;padding:4px 9px;border-radius:20px;color:white;background:#4a3948cc;font-size:12px;pointer-events:none}
+#labels span{position:absolute;pointer-events:none;transform:translate(-50%,-100%);background:#e43b73;color:white;font-size:14px;padding:2px 8px;border:2px solid white;border-radius:20px}
+#labels #pTwo{background:#2065cf}
+#choices button.second{background:#2065cf;color:white}
+#studio{position:absolute;inset:0;pointer-events:none;text-align:center}
+#studioTitle,#edit{position:absolute;left:50%;transform:translateX(-50%);padding:10px 14px}
+#studioTitle{top:12px;font-size:21px;white-space:nowrap}
+#edit{bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:max-content;max-width:96%;pointer-events:auto}
+#edit button{padding:8px 12px;font-size:16px}
+body.inside> :is(header,#leftBar,#tools,#home,#foot,#care,#tip,#tags,#transport,#plush,#riding,#padHelp,#labels,#notice){display:none}
+@media(max-width:740px),(max-height:600px){
+ #leftBar{top:104px;left:9px;gap:6px}
+ #leftBar button{height:40px;font-size:13px;padding:5px 8px}
+ #leftBar #hub span{display:none}
+ #home{top:197px;left:9px}
+ #cards button{min-height:54px;font-size:14px}
+ #cards button i{font-size:23px}
+ #book{padding:12px}
+ #book h2,#studioTitle{font-size:18px}
+ #edit{padding:6px;gap:5px}
+ #edit button{font-size:13px;padding:6px 8px}
+ #padHelp{display:none}
+}
+@media(max-height:500px){#leftBar{top:69px}#home{top:162px}#cards{grid-template-columns:repeat(3,minmax(0,1fr))}#cards button{min-height:42px}#studioTitle{top:4px;padding:4px 12px}#edit{bottom:5px}}
+#routes button:not(.token){width:19%}
+#routes button.token{width:30px;height:30px}
+#routes{background:linear-gradient(#acdf92 56%,#ffe0a4 60%,#87d4ea 62%,#63c7e4)}
+#routes button:nth-of-type(10){background:#e1f3ff}
+#routes button:nth-of-type(11){background:#f4e1ff}
+@media(max-width:540px){
+#routes button:not(.token){font-size:10px;width:18%;padding-inline:0}
+#routes button.token{font-size:16px;width:23px;height:23px}
+#marker{width:24px;height:24px}
+#marker svg{width:19px}
+}
+#duoTouch{display:none}
+@media(pointer:coarse){
+ body.duo:not(.inside) #duoTouch{display:flex;position:absolute;bottom:7px;left:8px;right:8px;justify-content:space-between;align-items:center;pointer-events:none}
+ #duoTouch button,#stick{pointer-events:auto}
+ #duoTouch button{background:#2675c6;color:white;font-size:14px;padding:9px}
+ #stick{display:grid;place-items:center;width:78px;height:78px;background:#3080d8a1;border-radius:50%;border:3px solid white}
+ #stick b{display:grid;place-items:center;width:36px;height:36px;color:white;border-radius:50%;background:#256ac7}
+ body.duo #foot{display:none}
+ body.duo #tip{bottom:92px}
+ body.duo #care{bottom:92px}
+ body.duo #riding{bottom:90px}
+ body.duo #riding:not([hidden])~#tip{display:none}
+}
+@media(max-width:540px){
+ #routes button:not(.token){width:18.4%;font-size:10px}
+ #routes button.token{width:22px;height:22px}
+ #marker{width:21px;height:21px}
+}
+#speech{z-index:10;display:flex;align-items:center;gap:10px;text-align:left;background:#fff9e9;border:3px solid white;border-radius:24px;box-shadow:0 4px #66344442,0 7px 17px #6d43232a;cursor:pointer;color:#503244;padding:8px 12px;font-size:17px;line-height:1.17}
+body>#speech{position:absolute;top:98px;left:50%;transform:translateX(-50%);width:min(456px,calc(100% - 345px))}
+#actor{background:#ffdbdf;border-radius:50%;width:46px;height:46px;flex:none;display:grid;place-items:center;font:30px sans-serif}
+#actor svg{width:40px;height:40px}
+#speaker{display:block;font-size:15px;color:#bb315d;margin-bottom:3px}
+#speech.reply #speaker{color:#237863}
+#speech.reply #actor{background:#b9eddb}
+#listen{color:#7c4a69;margin-left:auto;font:700 25px sans-serif}
+#speech:focus-visible{outline:4px solid #fc658e}
+body.talking #notice{display:none}
+dialog #speech{position:sticky;bottom:0;margin-top:13px;font-size:15px;padding:6px 10px;min-height:76px;box-shadow:none;background:#ffe8d3}
+dialog #actor{width:35px;height:35px;font-size:23px}
+dialog #actor svg{width:33px;height:33px}
+dialog #speaker{font-size:14px}
+dialog:has(#speech:not([hidden])) #hint{display:none}
+body.inside>#speech{top:69px}
+@media(max-width:760px),(max-height:600px){
+ body>#speech{top:94px;width:calc(100% - 132px);font-size:14px;padding:6px 8px;gap:5px;border-radius:17px}
+ body>#speech #actor,body>#speech svg{width:29px;height:29px;font-size:21px}
+ body>#speech #speaker{font-size:13px}
+ #listen{font-size:19px}
+ dialog #speech{font-size:14px}
+}
+@media(max-width:500px){
+ body>#speech{width:calc(100% - 150px);left:54%;top:104px}
+ body>#speech #listen{position:absolute;right:7px;top:3px}
+ body.inside>#speech{width:92%;top:64px}
+}
+@media(max-height:500px){
+ body>#speech,body.inside>#speech{top:59px;max-width:410px;font-size:13px}
+ dialog #speech{min-height:52px;margin-top:7px}
+}
+
+#care .requested{outline:3px solid #e95378;outline-offset:1px}
+#care .requested.padSelected{outline:4px solid #633bab}
+dialog[open]{max-height:94dvh;overflow:auto;touch-action:pan-y}
+#leftBar #pum{background:#d9f692;color:#39502f}
+#home{top:276px}
+.yuck{position:absolute;transform:translate(-50%,-100%);font-size:28px;filter:drop-shadow(0 2px 1px white)}
+@media(max-width:740px),(max-height:600px){#home{top:243px}#leftBar #pum{padding:4px}}
+@media(max-height:500px){#home{top:207px}}
+#snowInvite{position:absolute;bottom:12px;z-index:6;left:50%;transform:translateX(-50%);padding:9px 12px;white-space:nowrap;text-align:center}
+#snowInvite button{font-size:15px;margin-top:7px}
+#yesSnow{background:#257867;color:white}
+body.inside #snowInvite{display:none}
+body:has(#snowInvite:not([hidden])) :is(#foot,#tip,#riding,#duoTouch){display:none}
+@media(max-height:500px){#snowInvite{bottom:6px;font-size:14px;padding:4px 9px}#snowInvite button{padding:4px}}
+@media(min-width:741px) and (max-height:600px){body>#speech{width:min(460px,calc(100% - 310px))}}
+#gameTitle{position:absolute;z-index:4;pointer-events:none;top:104px;left:50%;transform:translateX(-50%) rotate(-2deg);text-align:center;margin:0;color:#6b3684;font-size:clamp(13px,2.2vw,21px);line-height:1.14;background:#fff6d9;border:4px solid white;border-radius:40px 22px;padding:10px 24px;box-shadow:0 5px #b6688a,0 9px 20px #4c30433b;white-space:nowrap}
+#gameTitle strong{display:block;font-size:2.15em;color:#cf326c;text-shadow:0 2px white,0 4px #ffb87a;line-height:1.2}
+#gameTitle strong::before,#gameTitle strong::after{content:"✦";color:#ffaf23;font-size:.65em;vertical-align:middle;margin:0 .32em}
+#book #title7{font-size:clamp(17px,3vw,23px);line-height:1.12}
+@media(max-height:500px){#gameTitle{top:73px;padding:5px 18px;font-size:13px}}
+@media(max-width:370px){#gameTitle{font-size:12px;padding:8px 10px}}
+#foot{display:flex;align-items:center;gap:4px}
+#foot>button{padding:0 6px;min-width:32px;height:45px;font:700 30px sans-serif;background:#ffde8b}
+@media(max-width:510px){
+ #choices{gap:1px;padding:5px 2px}
+ #choices button{width:calc((100vw - 96px)/5);font-size:clamp(10px,2.9vw,13px);padding:0}
+ #choices svg{width:min(9vw,40px)}
+ #foot>button{min-width:29px;padding:0 3px}
+}
+#routes button:not(.token){width:18%;padding:4px 1px}
+@media(max-width:560px){#routes button:not(.token){font-size:clamp(9px,2.65vw,13px)}#routes button.token{width:24px;height:24px;font-size:17px}}
+#leftBar #run{background:#ffde86}
+#run[aria-pressed=true]{background:#287d59!important;color:white}
+#leftBar #play{background:#714dbe;color:white}
+#home{top:385px}
+body.playing> :is(header,#leftBar,#tools,#home,#foot,#care,#tip,#tags,#transport,#plush,#riding,#padHelp,#labels,#notice,#duoTouch,#snowInvite,#gameTitle){display:none!important}
+#playHUD{position:absolute;inset:0;pointer-events:none}
+#playHUD button{pointer-events:auto}
+#playHead,#playBar,#playTip,#celebrate{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+#playHead{top:10px;padding:8px 17px;white-space:nowrap;line-height:1.08}
+#playHead b{color:#88409e}
+#playHead small{font-size:16px;color:#276850}
+#quitGame,#playPad{position:absolute;top:12px}
+#quitGame{left:12px;color:white;background:#973754}
+#playPad{right:12px}
+#playBar{display:flex;justify-content:center;gap:9px;bottom:14px;width:max-content;max-width:98%}
+#playBar button{min-width:66px;font-size:18px;flex-direction:column;gap:2px;padding:7px 15px}
+#playBar b{font-size:29px}
+#playBar button.lit{transform:translateY(-9px) scale(1.08);box-shadow:0 0 0 5px #ffe35a,0 0 25px white}
+#playTip{bottom:104px;width:max-content;max-width:93%;padding:5px 14px;font-size:16px}
+#playHUD.targets #playTip{bottom:18px}
+#playHUD.targets #playBar{inset:0;width:100%;height:100%;max-width:none;transform:none}
+#playHUD .target:active{filter:brightness(1.2)}
+#leftBar{z-index:3}
+#leftBar :is(#run,#play){min-width:46px}
+@media(max-width:740px) and (min-height:501px){
+ #leftBar #play,#leftBar #run{height:47px;flex-direction:column;gap:0;line-height:1.1;font-size:18px}
+ #leftBar :is(#play,#run) span{display:block;font-size:10px}
+ #home{top:350px}
+}
+#playHUD .target{position:absolute;transform:translate(-50%,-50%);border:0;box-shadow:none;background:transparent;padding:0;min-width:47px;min-height:46px}
+#playHUD .target:focus-visible,#playHUD button.p1{outline:4px solid #ff4869}
+#playHUD button.p2{box-shadow:0 0 0 5px #337fff}
+#playHUD .target em{position:absolute;top:0;background:#fff4bc;border:2px solid white;color:#683080;border-radius:20px;padding:2px 7px;font:700 15px sans-serif}
+#playHUD button.done{opacity:0;pointer-events:none}
+#celebrate{top:49%;transform:translate(-50%,-50%);width:min(385px,91%);padding:20px;background:#fffae7}
+#celebrate strong{display:block;font-size:30px;color:#a83971}
+#celebrate p{margin:11px 0 18px}
+#celebrate button{margin:4px;font-size:16px}
+body.playing>#speech{top:80px;width:min(440px,94vw);font-size:15px}
+@media(max-width:740px),(max-height:600px){
+ #home{top:335px}
+ #leftBar #play,#leftBar #run{padding:3px 6px}
+ #leftBar :is(#play,#run) span{display:none}
+ #playBar{gap:6px;bottom:10px}
+ #playBar button{min-width:0;padding:6px 9px;font-size:13px}
+ #playBar b{font-size:24px}
+ #playHead{font-size:14px;padding:6px 9px}
+ #playHead small{font-size:13px}
+ #playPad,#quitGame{font-size:13px;padding:7px}
+ #quitGame{left:5px}#playPad{right:5px}
+ #playTip{font-size:13px;bottom:86px}
+ body.playing>#speech{top:68px;font-size:13px}
+}
+@media(max-height:500px){
+ #leftBar{display:grid;grid-template-columns:auto auto;gap:4px}
+ #home{top:202px}
+ #playHead{top:3px}
+ #playBar{bottom:4px}
+ #playBar button{flex-direction:row;padding:4px 8px}
+ #playTip{bottom:50px;font-size:12px;padding:3px 10px}
+ body.playing>#speech{top:3px;left:50%;width:65%;max-width:400px;padding:3px 9px}
+ body.playing.talking #playHead{display:none}
+}
+body.starting> :is(header,#leftBar,#tools,#home,#foot,#care,#tip,#tags,#transport,#plush,#riding,#padHelp,#labels,#notice,#duoTouch,#snowInvite){display:none!important}
+#welcome{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:47%;padding-left:4vw;gap:clamp(16px,4vh,44px)}
+#gameTitle{position:relative;inset:auto;transform:rotate(-3deg);font-size:clamp(17px,min(2.5vw,3.7vh),32px);padding:.52em 1.15em .68em;line-height:1.08;filter:drop-shadow(0 6px 12px #35547422);border-radius:52px 24px;box-shadow:0 5px #be6b8b}
+#gameTitle strong{font-size:2.06em;letter-spacing:-.045em;margin-bottom:.06em}
+#startButtons{width:min(94%,380px);display:grid;gap:clamp(9px,1.6vh,16px);justify-items:stretch}
+#startButtons button{min-height:clamp(46px,8.6vh,72px);border-radius:30px;font-size:clamp(17px,2.1vw,24px);padding:7px 15px;font-weight:700;line-height:1.02;position:relative;box-shadow:0 5px #965b6c65,0 8px 16px #31556222}
+#startButtons i{position:absolute;left:18px;font:1.12em sans-serif}
+#startButtons #resume:not(:disabled){background:#158269;color:white;box-shadow:0 5px #166052}
+#startButtons #newGame{background:#cc3767;color:white;box-shadow:0 5px #99254e}
+#startButtons #miniHome{background:#7949ba;color:white;box-shadow:0 5px #542989}
+#startButtons button:disabled{background:#ebefeb;color:#777786;cursor:default}
+#resumeInfo{font-size:13px;color:inherit}
+#autoLabel{justify-self:center;background:#fff9e7ed;border-radius:18px;text-align:center;padding:6px 13px;color:#65516c;font-size:13px}
+#emblem{background:#fff0c2;color:#754565;box-shadow:none;font-size:21px;padding:3px 7px;border:0}
+@media(max-width:740px) and (min-height:501px){#leftBar :is(#play,#run) span{display:block}#home{top:352px}}
+@media(max-aspect-ratio:96/100){
+ #welcome{width:100%;padding:4vh 0 2.8vh;justify-content:space-between}
+ #gameTitle{font-size:clamp(16px,min(5.6vw,3.6vh),29px)}
+ #startButtons{width:min(85%,380px);gap:1.3vh}
+ #startButtons button{min-height:5.8vh;font-size:clamp(15px,2.49vh,21px);padding:5px 10px}
+ #autoLabel,#resumeInfo{font-size:clamp(10px,1.66vh,14px)}
+}
+@media(max-height:510px) and (min-aspect-ratio:96/100){
+ #welcome{padding-left:2vw;gap:4vh}
+ #gameTitle{font-size:clamp(12px,3.7vh,18px);border-width:2px}
+ #startButtons{grid-template-columns:1fr 1fr;width:95%;gap:11px}
+ #startButtons button{font-size:clamp(12px,2.1vw,17px);flex-direction:column;padding:5px 2px;gap:2px}
+ #startButtons i{position:static}
+ #resumeInfo{font-size:10px}
+ #autoLabel{grid-column:1/-1;font-size:11px}
+}
+#routes{height:clamp(360px,62dvh,495px);background:linear-gradient(#acdf92 68%,#ffe0a4 73%,#87d4ea 75%,#63c7e4)}
+#routes button.gamePin,.gameTag{background:#ffe58a;border-color:#fffbe6;color:#512478;box-shadow:0 4px #a262bf}
+#routes button.gamePin span{font-size:22px}
+#routes button.gamePin:not(.token){font-size:clamp(9px,2.65vw,13px);min-height:49px}
+@media(max-height:545px){#routes button.gamePin:not(.token){min-height:40px;font-size:10px}}
+#routes button.gamePin.won:after{content:'⭐';position:absolute;top:-7px;right:-4px}
+#routes button.gamePin:hover,.gameTag:hover,.gameTag.ready{background:#ffcd49}
+.gameTag.ready:before{content:'▶'}
+.gameTag:after{border-top-color:#a262bf}
+@media(max-height:545px){#routes{height:310px}#routes button.gamePin span{font-size:16px}}
+#dance{background:#ffe0f1}
+#shelf{grid-template-columns:repeat(3,1fr)}
+#shelf canvas{width:min(25vw,26dvh,119px)}
+</style>
+<div id="playHUD" hidden>
+ <div class="panel" id="playHead"><b id="playName"></b><small id="playScore"></small></div>
+ <button id="quitGame">✕ Sair</button><button id="playPad" aria-label="Repetir instruções">🔊 Dica</button>
+ <div id="playBar"></div><div class="panel" id="playTip"></div>
+ <div class="panel" id="celebrate" hidden><strong>⭐ Viva!</strong><p id="playResult"></p>
+ <button class="primary7" id="againGame">↻ De novo</button><button id="otherGame">🎪 Mais jogos</button></div>
+</div>
+
+<section id="welcome" hidden aria-label="Menu inicial">
+ <h1 id="gameTitle">As Aventuras de<strong>Super Alice</strong>no Rancho de Unicórnios</h1>
+ <nav id="startButtons" aria-label="Partidas">
+  <button id="resume"><i>▶</i><span>Continuar<small id="resumeInfo"></small></span></button>
+  <button id="newGame"><i>✦</i> Novo jogo</button>
+  <button id="saves"><i>📚</i> Partidas salvas</button>
+  <button id="miniHome"><i>🎪</i> Minijogos</button>
+  <small id="autoLabel">O jogo salva sozinho neste navegador.</small>
+ </nav>
+</section>
+<div id="tags"></div>
+<header class="panel"><button id="emblem" aria-label="Menu inicial" title="Salvar e voltar ao menu inicial">☰</button><div><span id="location">Rancho de Unicórnios</span><small><span id="day"></span><span id="starCount"></span></small></div></header>
+<div id="tools"><button id="atlas"><svg viewBox="0 0 24 24"><path fill="#fff7df" d="M1 5L8 2V19L1 22ZM9 2L15 5V22L9 19ZM16 5L23 2V19L16 22Z"/></svg>Mapa</button><button id="goal" aria-label="Diário do rancho"></button><button id="zoom" aria-label="Alterar zoom"></button><button id="music" aria-label="Música"></button><button id="help" aria-label="Como jogar">?</button></div>
+<button id="home" aria-label="Voltar ao rancho" hidden></button><div id="notice" class="panel" hidden></div>
+<div id="tip">Toque em uma criatura para cuidar dela</div>
+<div id="foot"><button id="prevKids" aria-label="Turma anterior">‹</button><div id="choices" class="panel"></div><button id="nextKids" aria-label="Próxima turma">›</button></div>
+<div id="care" class="panel" hidden></div>
+<dialog id="journal" class="panel"><h2>Diário do rancho</h2><div id="entries"></div><p id="explain"></p><button id="back">Voltar</button> <button id="next" hidden>Novo dia</button></dialog>
+<div class="panel" id="riding" hidden><button id="fly">Voar</button><button id="off">Desmontar</button></div>
+<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="routes"></div><p id="mapTask"></p><button id="mapGames">🎪 Minijogos</button> <button id="cancel">Voltar</button></dialog>
+<button id="plush" aria-label="Pelúcias">🐶 <span>Pelúcias</span></button>
+<dialog class="panel" id="toyBox"><h2>Escolha uma pelúcia</h2><div id="shelf"></div><button id="putBack">Voltar</button></dialog>
+<div id="transport">
+ <div id="wheels">
+  <button id="bike" title="Bike (B)" aria-label="Bike"><svg viewBox="0 0 36 30"><g fill="none" stroke="#45355e" stroke-width="2.4"><circle cx="8" cy="20" r="6.3"/><circle cx="28" cy="20" r="6.3"/><path stroke="#139682" d="M8 20L14 10H24L18 20H8M12 6L18 20M28 20L22 4H27"/><path d="M8 6H16"/></g></svg><span>Bike</span></button>
+  <button id="skate" title="Skate (K)" aria-label="Skate"><svg viewBox="0 0 36 30"><g transform="rotate(-18 18 15)"><circle cx="9" cy="20" r="4" fill="#754392"/><circle cx="26" cy="20" r="4" fill="#754392"/><path d="M3 10Q4 15 9 15H27Q31 15 33 10" stroke="#f04e83" fill="none" stroke-width="6" stroke-linecap="round"/></g></svg><span>Skate</span></button>
+ </div>
+ <button id="hunt" aria-label="Caça ao tesouro"><svg viewBox="0 0 32 32"><path fill="#9f4b27" d="M2 9Q16 -3 30 9V29H2Z"/><path stroke="#ffca41" stroke-width="4" d="M2 16H30M8 7V29M24 7V29"/><circle fill="#ffcf40" cx="16" cy="18" r="4"/></svg><b id="huntCount"></b></button>
+ <button id="dance" aria-label="Dançar" aria-pressed="false" title="Dançar (T)">💃 <span>Dançar</span></button>
+</div>
+<dialog class="panel" id="bella"><h2>Tia Bella</h2><p id="hint"></p><button id="bye">Voltar</button> <button id="clue"></button></dialog>
+<div id="snowInvite" class="panel" hidden>⛄ Quer brincar na neve?<br><button id="yesSnow">❄️ Sim!</button> <button id="noSnow">Depois</button></div>
+<div id="leftBar">
+<button id="hub" aria-label="Aventuras"><svg viewBox="0 0 32 32"><path d="M6 13V8Q6 1 16 1Q26 1 26 8V13" stroke="#593550" stroke-width="3" fill="none"/><rect x="2" y="6" width="28" height="25" rx="8" fill="#ffb64b"/><rect x="4" y="16" width="24" height="13" rx="5" fill="#ed645c"/><path fill="#fff4c2" d="M16 10l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/></svg><span>Aventuras</span></button>
+<button id="join" aria-label="Dois jogadores"></button>
+<button id="run" aria-label="Correr" aria-pressed="false" title="Correr (Shift)">🏃 <span>Correr</span></button>
+<button id="play" aria-label="Minijogos" title="Minijogos (N)">🎪 <span>Minijogos</span></button>
+<button id="pum" aria-label="Soltar pum" title="Soltar pum (P)">💨 Pum</button>
+</div>
+<dialog class="panel" id="book"><h2 id="title7"></h2><p id="intro7"></p><div id="cards"></div><button id="exit7">Voltar</button></dialog>
+<div id="studio" hidden><div class="panel" id="studioTitle"></div><div class="panel" id="edit"></div></div>
+<div id="labels"><span id="pOne">J1</span><span id="pTwo">J2</span></div>
+<div id="padHelp" hidden></div>
+<div id="duoTouch"><div id="stick"><b>J2</b></div><div><button id="j2care">J2 ♥</button> <button id="j2ride">J2 🛹</button></div></div>
+<div id="speech" role="button" tabindex="0" aria-label="Ouvir a conversa de novo" hidden><span id="actor"></span><span aria-live="polite"><strong id="speaker"></strong><span id="words"></span></span><span id="listen">↻</span></div>
+<!--game-->
+</html>
