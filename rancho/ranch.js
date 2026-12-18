@@ -694,7 +694,7 @@ function pet(id,x,z){
  bake(crown)
  const tag=document.createElement('div')
  tag.className='tag';$('tags').append(tag)
- tag.onclick=()=>visit(id)
+ tag.onclick=()=>tag.second?secondPet(id):visit(id)
  root.rotation.y=x<0?.68:-.5
  return {root,head,feet,wings,body,tag,crown,i:id,x,z}
 }
@@ -773,7 +773,7 @@ data.looks=girls.map((_,i)=>data.looks[i]||[0,0,0])
 function save(){
  if(atMenu)return
  data.position=[player.position.x,player.position.z]
- data.partner=partnerId;data.updated=Date.now()
+ data.partner=partnerId;data.partnerPosition=duo?[buddyPos().x,buddyPos().z]:null;data.updated=Date.now()
  slots.set(storage,structuredClone(data));hasSave=true
  try{
   localStorage.setItem(storage,JSON.stringify(data))
@@ -955,7 +955,7 @@ $('hub').onclick=hub
 $('exit7').onclick=()=>book.close()
 function controlsHelp(){
  beginBook('Controles','Joguem perto um do outro. Os prêmios são da dupla!','help')
- const rows=['Analógico esquerdo ou direcional para andar','A para interagir, B para voltar ou descer','Y abre Aventuras, X abre o mapa','LB monta ou desmonta','J1 usa setas, E e R. J2 usa WASD, F e G','V abre Aventuras. Escolha a dupla no menu inicial.','Shift ou LT alterna a corrida. N abre os minijogos.']
+ const rows=['A tela se divide quando vocês se afastam. No mapa, escolham J1 ou J2 antes do destino.','Analógico esquerdo ou direcional para andar','A para interagir, B para voltar ou descer','Y abre Aventuras, X abre o mapa','LB monta ou desmonta','J1 usa setas, E e R. J2 usa WASD, F e G','V abre Aventuras. Escolha a dupla no menu inicial.','Shift ou LT alterna a corrida. N abre os minijogos.']
  for(const text of rows){const r=document.createElement('p');r.className='wide';r.textContent=text;r.style.cssText='grid-column:1/-1;margin:0';$('cards').append(r)}
 }
 function showTeam(){
@@ -1120,7 +1120,7 @@ function openToys(){
   $('shelf').append(button)
  }
  renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight)
- renderer.render(world,cam)
+ renderRanch()
 }
 $('plush').onclick=openToys
 $('putBack').onclick=()=>$('toyBox').close()
@@ -1146,37 +1146,39 @@ function layout(){
   p.x=x;p.z=z;p.root.position.set(x,0,z)
  }
 }
-let route=[],guided=false,gameTrip=-1
+let route=[],guided=false,gameTrip=-1,secondRoute=[],secondTrip=-1
 const point=(x,z)=>new T.Vector3(x,0,z)
-function go(x,z,announce=true){
+function go(x,z,announce=true,j=0){
  const stop=stops.findIndex(([a,b])=>x===a&&z===b)
  $('mapDialog').close()
  if(announce&&stop>=0&&stop<11)speak(stop===9?'snow':stop===10?'fairy':String(stop))
- leave()
- const pos=player.position
+ if(!j)leave()
+ const pos=j?buddyPos():player.position
+ const path=[]
  // Follow the closest junctions. Walking, riding and flying use the same path.
  const column=x=>x< -48?-64:x<-16?-32:x>48?64:x>16?32:0
  const a=column(pos.x),b=column(x)
  const lane=v=>v<12?5:v<34?19:49
  let row=lane(pos.z),target=lane(z)
  if(Math.hypot(x-pos.x,z-pos.z)>4&&!(heroFlight(pos)&&x< -50&&z<10.75)){
-  if(pos.z<4.3&&pos.x>5.3&&pos.x<10.7&&!flying){
+  if(pos.z<4.3&&pos.x>5.3&&pos.x<10.7&&!(j?secondFlying:flying)){
    const edge=pos.x<8?5.15:10.85
-   route.push(point(edge,pos.z),point(edge,5))
+   path.push(point(edge,pos.z),point(edge,5))
   }
   if(a===b&&Math.abs(x-pos.x)<3&&Math.abs(x-a)<2){
-   route.push(point(a,pos.z))
+   path.push(point(a,pos.z))
   }else{
-   route.push(point(pos.x,row))
+   path.push(point(pos.x,row))
    if(row!==target){
     const cross=Math.abs(pos.x-a)+Math.abs(x-a)<Math.abs(pos.x-b)+Math.abs(x-b)?a:b
-    route.push(point(cross,row),point(cross,target))
+    path.push(point(cross,row),point(cross,target))
    }
-   route.push(point(x,target))
+   path.push(point(x,target))
   }
  }
- route.push(point(x,z))
- destination=route.shift();guided=true
+ path.push(point(x,z))
+ if(j){secondRoute=path;secondTrip=-1;chime(659);return}
+ route=path;destination=route.shift();guided=true
  $('tip').textContent='Toque no chão para escolher outro caminho'
  chime(659)
 }
@@ -1196,10 +1198,24 @@ mapIcons.push(
 mapIcons.push('<path d="M1 29L15 3L30 29Z" fill="#72a1db"/><path d="M8 16L15 3L23 16L18 14L14 18Z" fill="white"/>','<g fill="#b572ee"><ellipse cx="9" cy="11" rx="8" ry="9"/><ellipse cx="23" cy="11" rx="8" ry="9"/><circle cx="10" cy="23" r="6"/><circle cx="22" cy="23" r="6"/></g><rect x="14" y="6" width="4" height="22" rx="2" fill="#523450"/>')
 mapIcons.push('<path fill="#df2850" d="M2 4L16 1 30 4V14Q30 25 16 31Q2 25 2 14Z"/><path fill="#ffea56" d="M17 4L8 17H15L13 27 24 12H17Z"/>','<circle cx="16" cy="17" r="15" fill="#a54a29"/><circle cx="16" cy="17" r="11" fill="#ffbe4b"/><circle cx="12" cy="15" r="2"/><circle cx="20" cy="15" r="2"/><ellipse cx="16" cy="21" rx="4" ry="3" fill="white"/><circle cx="16" cy="19" r="2"/>')
 const mapNames=['Rancho','Floresta','Cidade','Flores','Piquenique','Praia','Farol','Coral','Piratas','Neve','Fadas','Heróis','Savana']
-function showMap(){
+function showMap(j=0){
  if(action||$('journal').open||$('mapDialog').open)return
  keys={}
  const routes=$('routes')
+ const buttons=$('mapPlayers')
+ buttons.hidden=!duo
+ let traveler=duo&&j===1?1:0
+ function select(id){
+  traveler=id
+  Array.from(buttons.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===id))
+ }
+ if(duo){
+  Array.from(buttons.children).forEach((b,i)=>{
+   b.textContent='J'+(i+1)+' • '+girls[i?partnerId:data.girl]
+   b.onclick=()=>select(i)
+  })
+  select(traveler)
+ }
  routes.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M10 11H90V50H10ZM30 11V89H70V11M50 11V89" fill="none" stroke="#ffefb9" stroke-width="7"/></svg>'
  function pin(b,x,z){
   b.style.left=50+x*.625+'%'
@@ -1209,14 +1225,14 @@ function showMap(){
  stops.forEach(([x,z],i)=>{
   const b=document.createElement('button')
   b.innerHTML=svg(mapIcons[i])+mapNames[i]
-  b.onclick=()=>go(x,z)
+  b.onclick=()=>go(x,z,true,traveler)
   pin(b,x,z<10?5:z)
  })
  starSpots.forEach(([x,z],i)=>{
   const b=document.createElement('button')
   b.className='token';b.textContent='★';b.ariaLabel='Estrela '+(i+1)
   if(data.stars.includes(i)){b.disabled=true;b.textContent='✓'}
-  b.onclick=()=>go(x,z)
+  b.onclick=()=>go(x,z,true,traveler)
   pin(b,x,z)
  })
  gameSites.forEach(({icon,name,label,mx,my},i)=>{
@@ -1225,7 +1241,7 @@ function showMap(){
   b.innerHTML='<span>'+icon+'</span>'+label
   if(data.medals[i]||i===6&&data.shows)b.classList.add('won')
   b.style.left=mx+'%';b.style.top=my+'%'
-  b.onclick=()=>visitGame(i)
+  b.onclick=()=>visitGame(i,traveler)
   routes.append(b)
  })
  let marker=document.createElement('span')
@@ -1233,6 +1249,12 @@ function showMap(){
  pin(marker,player.position.x,T.MathUtils.clamp(player.position.z,4,53))
  marker.style.marginLeft='-21px'
  marker.style.marginTop='-13px'
+ if(duo){
+  const other=marker.cloneNode(false)
+  other.removeAttribute('id');other.className='secondMarker';other.innerHTML=portrait(partnerId)
+  other.style.marginLeft='16px'
+  pin(other,buddyPos().x,T.MathUtils.clamp(buddyPos().z,4,53))
+ }
  $('mapTask').textContent=!data.chest?'🔑 '+data.keysFound.length+'/3 • '+places[nextClue()+6]:data.stars.length===5?'Arco-íris no campo de flores!':'Pegue as estrelas para criar um arco-íris!'
  $('mapDialog').showModal();speak('map')
 }
@@ -1305,7 +1327,7 @@ function beach(){
 }
 beach()
 function collectShell(pos){
- if(area!==5)return
+ if(region(pos.x,pos.z)!==5)return
  shells.forEach((o,i)=>{
   if(!o.visible)return
   o.position.y=.49+.155*Math.sin(time*3+i)
@@ -1381,10 +1403,11 @@ function dismount(){
 }
 $('fly').onclick=toggleFlight
 $('off').onclick=dismount
-function invite(i){
+function invite(i,j=0){
  data.friends.push(i)
- conversation(petLine('friend',i),girlLine('yes'))
- leave();save()
+ conversation(petLine('friend',i),girlLine('yes',j?partnerId:data.girl))
+ if(!j)leave()
+ save()
  const p=pets[i];[p.x,p.z]=home[i];p.root.position.set(p.x,0,p.z);refresh()
  say(names[i]+' aceitou! Toque na casinha para voltar.')
  chime(523);chime(659,.16);chime(784,.32)
@@ -1720,20 +1743,21 @@ function nextClue(){
  const index=locks.findIndex((_,i)=>!data.keysFound.includes(i))
  return index<0?2:index
 }
-function hunt(){
+function hunt(j=0){
  if(action)return
- if(data.chest&&area===8){
-  data.hideHat=data.looks[data.girl][2]===4;changeHat(data.girl,data.hideHat?0:4)
+ if(data.chest&&(j?secondArea():area)===8){
+  const kid=j?partnerId:data.girl
+  data.hideHat=data.looks[kid][2]===4;changeHat(kid,data.hideHat?0:4)
   say(data.hideHat?'Chapéu guardado!':'Chapéu pirata!')
   return
  }
  const i=nextClue()
- go(...clues[i],data.chest)
+ go(...clues[i],data.chest,j)
  if(data.chest)say('Vamos visitar o navio!')
  else if(data.keysFound.length===3)say('Temos as três chaves! Vamos até o navio!')
  else speak('clue'+i)
 }
-$('hunt').onclick=hunt
+$('hunt').onclick=()=>hunt()
 function refreshHunt(){
  locks.forEach((key,i)=>key.visible=!data.keysFound.includes(i))
  $('huntCount').textContent=data.chest?'✓':data.keysFound.length+'/3'
@@ -2068,8 +2092,10 @@ function puffFrame(){
  })
  for(const {el,root,height} of noses){
   if(t>1.65){el.remove();continue}
-  const pos=root.position.clone();pos.y+=height+.17*Math.sin(t*11);pos.project(cam)
-  el.style.left=(1+pos.x)*innerWidth/2+'px';el.style.top=(1-pos.y)*innerHeight/2+'px'
+  const pos=root.position.clone();pos.y+=height+.17*Math.sin(t*11)
+  const {x,y,pane}=screenPoint(pos)
+  el.hidden=x<pane.x||x>pane.right||y<pane.y||y>pane.bottom
+  el.style.left=x+'px';el.style.top=y+'px'
  }
  if(t>1.65)noses.length=0
 }
@@ -2077,22 +2103,26 @@ $('pum').onclick=()=>toot()
 const ray=new T.Raycaster(),ground=new T.Plane(new T.Vector3(0,1,0),0)
 renderer.domElement.onpointerdown=e=>{
  if(atMenu||games.active)return
+ const j=split&&(stacked?e.clientY>=views[0].bottom:e.clientX>=views[0].right)?1:0
  if(action)return
- ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam)
+ const pane=views[j],cam=pane.cam,px=e.clientX-pane.x,py=e.clientY-pane.y
+ const here=j?secondArea():area
+ ray.setFromCamera({x:px/pane.width*2-1,y:1-py/pane.height*2},cam)
+ const walkTo=(x,z)=>go(x,z,false,j)
  for(const [i,{root}] of gameSites.entries()){
-  if(ray.intersectObject(root).length||i===4&&ray.intersectObject(games.park).length)return visitGame(i)
+  if(ray.intersectObject(root).length||i===4&&ray.intersectObject(games.park).length)return visitGame(i,j)
  }
- if(area===12){
+ if(here===12){
   if(beacon.visible&&ray.intersectObject(beacon).length)return replayHeroes()
   for(const g of hoops)if(g.visible){
    const v=g.position.clone().project(cam)
-   if(Math.hypot((1+v.x)*innerWidth/2-e.clientX,(1-v.y)*innerHeight/2-e.clientY)<36||ray.intersectObject(g).length)return go(g.position.x,g.position.z)
+   if(Math.hypot((1+v.x)*pane.width/2-px,(1-v.y)*pane.height/2-py)<36||ray.intersectObject(g).length)return walkTo(g.position.x,g.position.z)
   }
  }
- if(area===13)for(const [i,a] of zoo.entries())if(ray.intersectObject(a.g).length)return helpWild(i)
+ if(here===13)for(const [i,a] of zoo.entries())if(ray.intersectObject(a.g).length)return helpWild(i)
  if(snowball.visible){
   const v=snowball.position.clone().project(cam)
-  if(Math.hypot((1+v.x)*innerWidth/2-e.clientX,(1-v.y)*innerHeight/2-e.clientY)<33||ray.intersectObject(snowball).length)return go(targetSnow.x,targetSnow.z)
+  if(Math.hypot((1+v.x)*pane.width/2-px,(1-v.y)*pane.height/2-py)<33||ray.intersectObject(snowball).length)return walkTo(targetSnow.x,targetSnow.z)
  }
  if(awake&&ray.intersectObject(snowPal).length)return snowAsk()
  if(ray.intersectObject(millinery).length)return enterStudio('hats')
@@ -2100,29 +2130,35 @@ renderer.domElement.onpointerdown=e=>{
  for(let i=0;i<2;i++)if(nests[i].visible&&ray.intersectObject(nests[i]).length)return incubator(i+6)
  for(let i=0;i<models.length;i++)if(i!==data.girl&&i!==partnerId&&models[i].root.visible&&ray.intersectObject(models[i].root).length)return friendPage(i)
  if(ray.intersectObject(bella).length)return askBella()
- if(ray.intersectObject(chest).length)return hunt()
- for(const key of locks)if(key.visible&&ray.intersectObject(key).length)return go(key.position.x,key.position.z)
+ if(ray.intersectObject(chest).length)return hunt(j)
+ for(const key of locks)if(key.visible&&ray.intersectObject(key).length)return walkTo(key.position.x,key.position.z)
  if(ray.intersectObjects([...toys,rug]).length)return openToys()
  for(const star of [...treasures,...shells,...questItems]){
   if(!star.visible)continue
   const v=star.position.clone().project(cam)
-  const dx=(v.x+1)*innerWidth/2-e.clientX,dy=(1-v.y)*innerHeight/2-e.clientY
-  if(Math.hypot(dx,dy)<29||ray.intersectObject(star).length)return go(star.position.x,star.position.z)
+  const dx=(v.x+1)*pane.width/2-px,dy=(1-v.y)*pane.height/2-py
+  if(Math.hypot(dx,dy)<29||ray.intersectObject(star).length)return walkTo(star.position.x,star.position.z)
  }
  if(egg.visible&&ray.intersectObject(egg).length)return conversation('dragonEgg','dragonHint')
  const hit=ray.intersectObjects(pets.filter(p=>p.root.visible).map(p=>p.root))[0]
  if(hit){
   let o=hit.object
   while(o.parent!==world)o=o.parent
-  return visit(pets.findIndex(p=>p.root===o))
+  const id=pets.findIndex(p=>p.root===o)
+  return j?secondPet(id):visit(id)
+ }
+ const groundPoint=ray.ray.intersectPlane(ground,new T.Vector3())
+ if(j){
+  if(groundPoint){limit(groundPoint,secondFlying);secondRoute=[groundPoint];secondTrip=-1}
+  return
  }
  leave()
- destination=ray.ray.intersectPlane(ground,new T.Vector3())
+ destination=groundPoint
  if(destination)limit(destination)
 }
-function limit(v){
+function limit(v,airborne=flying){
  v.x=T.MathUtils.clamp(v.x,-73,73);v.z=T.MathUtils.clamp(v.z,-4,56)
- if(flying)return
+ if(airborne)return
  let dx=(v.x-8)/2.56,dz=(v.z-1.12)/2.94,r=Math.hypot(dx,dz)
  if(r<1){
   const a=Math.atan2(dz,dx)
@@ -2187,45 +2223,84 @@ onkeydown=e=>{
 }
 onkeyup=e=>keys[e.code]=false
 onblur=()=>keys={}
-let quality=1
+let quality=1,split=false,stacked=false
 const focus=new T.Vector3(),view=new T.Vector3(3,17,26)
+const partnerCam=cam.clone(),partnerSun=sun.clone()
+world.add(partnerSun);partnerSun.visible=false
+const views=[{cam,focus,sun},{cam:partnerCam,focus:new T.Vector3(),sun:partnerSun}]
+const buddyPos=()=>models[partnerId].root.position
+function layoutViews(){
+ stacked=innerHeight>innerWidth
+ const halfW=split&&!stacked?Math.floor(innerWidth/2):innerWidth
+ const halfH=split&&stacked?Math.floor(innerHeight/2):innerHeight
+ views.forEach((pane,j)=>{
+  const x=j&&split&&!stacked?halfW:0,y=j&&split&&stacked?halfH:0
+  const width=x?innerWidth-x:halfW,height=y?innerHeight-y:halfH
+  Object.assign(pane,{x,y,width,height,right:x+width,bottom:y+height})
+  const aspect=width/height
+  const w=Math.max(split?9:12,Math.min(22,13.1*aspect))*(closeUp?.74:1),h=w/aspect
+  Object.assign(pane.cam,{left:-w/2,right:w/2,bottom:-h/2,top:h/2})
+  pane.cam.updateProjectionMatrix()
+ })
+ document.body.classList.toggle('split',split)
+ document.body.classList.toggle('stacked',stacked)
+}
 function resize(){
- const aspect=innerWidth/innerHeight,w=Math.max(12,Math.min(22,13.1*aspect))*(closeUp?.74:1),h=w/aspect
- Object.assign(cam,{left:-w/2,right:w/2,bottom:-h/2,top:h/2})
- cam.updateProjectionMatrix()
+ layoutViews()
  renderer.setPixelRatio(maxPixels()*quality);renderer.setSize(innerWidth,innerHeight)
 }
 onresize=resize;resize()
 $('zoom').onclick=()=>{closeUp=!closeUp;resize()}
+// Different distances for splitting and rejoining prevent flicker at the edge.
 function camera(dt){
- const pos=player.position,aim=selected<0?pos:pos.clone().lerp(pets[selected].root.position,.5)
+ const pos=player.position,buddy=duo?buddyPos():null
+ const apart=duo&&pos.distanceTo(buddy)>(split?5.5:8.5)
+ const changed=apart!==split
+ if(changed){split=apart;layoutViews();shadowAt=-Infinity}
  const near=selected>=0&&!destination
- const goal=near?new T.Vector3(aim.x,.93,aim.z+.66):new T.Vector3(aim.x,.97,aim.z-1.15)
+ const aim=near?pos.clone().lerp(pets[selected].root.position,.5):pos
+ const goal=new T.Vector3(aim.x,.97,aim.z+(near?.66:-1.15))
  if(transport())goal.y+=.51
  if(mountId>=0){goal.y+=.82+altitude*.82;goal.z+=.38}
  let framing=near?(closeUp?1.34:1.65):1
- if(duo){
-  const buddy=models[partnerId].root.position
+ if(duo&&!split){
   goal.x=(pos.x+buddy.x)*.5;goal.z=(pos.z+buddy.z)*.5-.72
+  goal.y=1+Math.max(model.seat.position.y,models[partnerId].seat.position.y)*.5
   framing=Math.min(1,cam.right*1.45/(Math.abs(pos.x-buddy.x)+4),cam.top*1.48/(Math.abs(pos.z-buddy.z)*.65+5))
  }
- if(area===12&&Math.abs(pos.x+64)<9){
+ if(!duo&&area===12&&Math.abs(pos.x+64)<9){
   goal.set(-64,2.1,1.42)
   framing=Math.min(framing,cam.right/7.7,cam.top/7.3)
  }
- if(area===13&&Math.abs(pos.x+64)<9){
+ if(!duo&&area===13&&Math.abs(pos.x+64)<9){
   goal.set(-64,1.19,17.94)
   framing=Math.min(framing,cam.right/7.55,cam.top/6.6)
  }
- if(area===10&&(!$('snowInvite').hidden||snowball.visible)&&Math.abs(pos.x-64)<8){
+ if(!duo&&area===10&&(!$('snowInvite').hidden||snowball.visible)&&Math.abs(pos.x-64)<8){
   goal.set(64,1.72,1.36)
   framing=Math.min(framing,cam.right/8.7,cam.top/7.3)
  }
- cam.zoom+=(framing-cam.zoom)*(1-Math.exp(-4*dt))
- cam.updateProjectionMatrix()
- focus.lerp(goal,1-Math.exp(-4*dt))
- sun.position.set(focus.x-8,16,focus.z+7)
- sun.target.position.set(focus.x,0,focus.z);sun.target.updateMatrixWorld()
+ function follow({cam,focus},center,zoom){
+  const ease=changed||focus.distanceTo(center)>12?1:1-Math.exp(-dt*(split?6:4))
+  cam.zoom+=(zoom-cam.zoom)*ease
+  cam.updateProjectionMatrix()
+  focus.lerp(center,ease)
+  cam.position.copy(focus).add(view);cam.lookAt(focus);cam.updateMatrixWorld()
+ }
+ follow(views[0],goal,framing)
+ if(split){
+  follow(views[1],new T.Vector3(buddy.x,1+models[partnerId].seat.position.y*.74,buddy.z-1.15),1)
+  const text='J2 • '+places[region(buddy.x,buddy.z)]
+  if($('secondPlace').textContent!==text)$('secondPlace').textContent=text
+ }
+ mapLabels(near)
+}
+// Update the frustum and the shadow caster for each view of the same world.
+function drawView({cam,focus,sun:light}){
+ sun.visible=light===sun;partnerSun.visible=light===partnerSun
+ light.color.copy(sun.color)
+ light.position.set(focus.x-8,16,focus.z+7)
+ light.target.position.set(focus.x,0,focus.z);light.target.updateMatrixWorld()
  // Keep distant scenery out of both the color and shadow passes.
  for(const [i,g] of sections.entries())g.visible=Math.abs(focus.x-(i-2)*17)<25
  land.visible=Math.abs(focus.x)<36
@@ -2237,28 +2312,53 @@ function camera(dt){
   const b=tile.geometry.boundingBox,x=focus.x-tile.parent.position.x,z=focus.z-tile.parent.position.z
   tile.visible=b.max.x>x-width-depth*.12-3&&b.min.x<x+width+depth*.12+3&&b.max.z>z-depth-3&&b.min.z<z+depth+Math.max(0,b.max.y)*1.6+3
  }
- cam.position.copy(focus).add(view);cam.lookAt(focus);cam.updateMatrixWorld()
- const sign=millinery.position.clone();sign.y=2.28;sign.project(cam)
- const sx=(1+sign.x)*innerWidth/2,sy=(1-sign.y)*innerHeight/2
- shopTag.hidden=near||sx<54||sx>innerWidth-54||sy<95||sy>innerHeight-97
- if(!shopTag.hidden){shopTag.style.left=sx+'px';shopTag.style.top=sy+'px'}
- const bp=bella.position.clone();bp.y=3.04;bp.project(cam)
- const bx=(bp.x+1)*innerWidth/2,by=(1-bp.y)*innerHeight/2
- bellaTag.hidden=near||bx<46||bx>innerWidth-46||by<100||by>innerHeight-103
- bellaTag.style.left=bx+'px';bellaTag.style.top=by+'px'
- const rects=bellaTag.hidden?[]:[{x:bx,y:by}]
- for(let p of pets){
-  const v=p.root.position.clone();v.y=2.86;v.project(cam)
-  let x=(1+v.x)*innerWidth/2,y=(1-v.y)*innerHeight/2
-  const visible=p.root.visible&&p.i!==mountId&&p.i!==p2Mount&&!near&&selected!==p.i&&x>40&&x<innerWidth-40&&y>100&&y<innerHeight-97
-  p.tag.hidden=!visible
-  if(visible){
-   if(y<405&&innerWidth<=740)x=Math.max(x,116)
-   while(rects.some(r=>Math.abs(x-r.x)<108&&Math.abs(y-r.y)<36))y-=37
-   rects.push({x,y})
-   p.tag.style.left=x+'px';p.tag.style.top=y+'px'
-  }
+ renderer.render(world,cam)
+}
+function renderRanch(){
+ if(!split)return drawView(views[0])
+ const update=renderer.shadowMap.needsUpdate
+ renderer.setScissorTest(true)
+ for(const pane of views){
+  const {x,bottom,width,height}=pane
+  renderer.setViewport(x,innerHeight-bottom,width,height)
+  renderer.setScissor(x,innerHeight-bottom,width,height)
+  renderer.shadowMap.needsUpdate=update
+  drawView(pane)
  }
+ renderer.setScissorTest(false)
+ renderer.setViewport(0,0,innerWidth,innerHeight)
+ sun.visible=true;partnerSun.visible=false
+}
+function paneFor(pos){
+ return split&&Math.hypot(pos.x-buddyPos().x,pos.z-buddyPos().z)<Math.hypot(pos.x-player.position.x,pos.z-player.position.z)?1:0
+}
+function screenPoint(v,j=paneFor(v)){
+ const pane=views[j]
+ v.project(pane.cam)
+ return {x:pane.x+(1+v.x)*pane.width/2,y:pane.y+(1-v.y)*pane.height/2,pane,j}
+}
+function mapLabels(near){
+ const rects=[]
+ function place(tag,obj,height,margin,hidden=false){
+  const v=obj.position.clone();v.y=height
+  let {x,y,pane,j}=screenPoint(v)
+  const top=pane.y+(pane.y?56:94)
+  tag.hidden=hidden||near&&!j||x<pane.x+margin||x>pane.right-margin||y<top||y>pane.bottom-(pane.bottom===innerHeight?91:12)
+  if(tag.hidden)return
+  tag.second=!!j
+  if(y<405&&innerWidth<=740&&!pane.x)x=Math.max(x,105)
+  if(split&&y<387&&!pane.y){
+   if(!pane.x)x=Math.max(x,innerWidth<=740?107:164)
+   if(pane.right===innerWidth)x=Math.min(x,pane.right-(innerWidth<=740?109:172))
+  }
+  while(rects.some(r=>Math.abs(x-r.x)<108&&Math.abs(y-r.y)<36))y-=37
+  if(y<top-24){tag.hidden=true;return}
+  rects.push({x,y})
+  tag.style.left=x+'px';tag.style.top=y+'px'
+ }
+ place(shopTag,millinery,2.28,54)
+ place(bellaTag,bella,3.04,46)
+ for(const p of pets)place(p.tag,p.root,2.86,42,!p.root.visible||p.i===mountId||p.i===p2Mount||selected===p.i)
 }
 function turn(o,angle,d){
  o.rotation.y+=Math.atan2(Math.sin(angle-o.rotation.y),Math.cos(angle-o.rotation.y))*(1-Math.exp(-11*d))
@@ -2270,17 +2370,21 @@ const dust=Array.from({length:20},(_,i)=>{
 })
 // Ground contacts use circles in the x-z plane. Keep pets planted and slide
 // a guided walker along the tangent instead of blocking her route.
-function avoidStill(pos,old,auto=false){
+function avoidStill(pos,old,auto=false,second=false){
  const dx=pos.x-old.x,dz=pos.z-old.z
  function circle(o,r){
   let x=pos.x-o.x,z=pos.z-o.z
   const d=Math.hypot(x,z)
   if(d>=r)return
   if(d<.001){x=1;z=0}else{x/=d;z/=d}
-  if(auto&&destination){
-   if(Math.hypot(destination.x-o.x,destination.z-o.z)<r){
-    destination=route.shift()||null
-    if(!destination){guided=false;guideText();if(selected>=0)openCare()}
+  const target=second?secondRoute[0]:destination
+  if(auto&&target){
+   if(Math.hypot(target.x-o.x,target.z-o.z)<r){
+    if(second)secondRoute.shift()
+    else{
+     destination=route.shift()||null
+     if(!destination){guided=false;guideText();if(selected>=0)openCare()}
+    }
    }else{
     const sign=x*dz-z*dx<0?-1:1
     const a=sign*Math.min(.32,Math.hypot(dx,dz)/r)
@@ -2294,6 +2398,12 @@ function avoidStill(pos,old,auto=false){
  circle(bella.position,1.2)
  if(snowPal.visible)circle(snowPal.position,1.44)
 
+ // A map trip should end beside a waiting player instead of pushing them.
+ if(duo&&auto){
+  const other=second?player.position:buddyPos()
+  const radius=transport()||mountId>=0||secondSkating||p2Mount>=0||secondBoat.visible?1.88:1.35
+  circle(other,radius)
+ }
  if(pos.x< -55&&pos.z>11)for(const a of zoo)circle(a.g.position,1.48)
 }
 const contacts=models.map(()=>({last:point(0,0),fall:-10,dance:0}))
@@ -2620,7 +2730,7 @@ function helpWild(i){
 }
 function heroFlight(v){return v.x< -50&&v.z<10.75}
 function westFrame(){
- const here=area===12
+ const here=area===12||secondArea()===12
  beacon.visible=data.rings.length===3
  beacon.rotation.y=.48*Math.sin(time*2)
  for(let j=0;j<2;j++){
@@ -2637,15 +2747,15 @@ function westFrame(){
  }
  hoops.forEach((g,i)=>{
   g.visible=!data.rings.includes(i)
-  if(!g.visible||!here||guided&&route.length)return
+  if(!g.visible||!here)return
   g.rotation.y=.22*Math.sin(time*2+i)
   const v=point(g.position.x,g.position.z)
-  if(v.distanceTo(player.position)>1.08&&!paired(v,1.08))return
+  if((guided&&route.length||v.distanceTo(player.position)>1.08)&&!paired(v,1.08))return
   data.rings.push(i);g.visible=false;save();guideText();chime(830);chime(1100,.17)
   if(data.rings.length===3)speak('heroWin')
  })
  for(const a of zoo){
-  if(area!==13){a.fx.visible=false;continue}
+  if(area!==13&&secondArea()!==13){a.fx.visible=false;continue}
   a.fx.visible=time<a.until
   a.head.rotation.z=.07*Math.sin(time*2+a.y)
   a.head.rotation.x=a.fx.visible?.25*Math.sin(time*9):.068*Math.sin(time*3)
@@ -2763,7 +2873,8 @@ let wakeAt=0,awake=snowPal.visible,snowScore=0,throwAt=0
 const targetSnow=point(0,0)
 function snowAsk(){
  if(!awake||action||studio)return
- leave();keys={};snowball.visible=false
+ if(area===10)leave()
+ keys={};snowball.visible=false
  $('snowInvite').hidden=false;speak('snowAsk')
 }
 function throwSnow(){
@@ -2782,10 +2893,10 @@ function snowFrame(){
  if(!snowPal.visible)return
  if(!awake&&performance.now()>=wakeAt){
   awake=true
-  if(area===10)snowAsk()
+  if(area===10||secondArea()===10)snowAsk()
  }
  if(!awake)return
- if(area!==10||Math.abs(player.position.x-64)>9){
+ if((area!==10||Math.abs(player.position.x-64)>9)&&(secondArea()!==10||Math.abs(buddyPos().x-64)>9)){
   if(!$('snowInvite').hidden||snowball.visible){$('snowInvite').hidden=true;snowball.visible=false;guideText()}
   return
  }
@@ -2821,10 +2932,11 @@ function searchEast(pos){
   guideText()
  }
 }
-function guideQuest(){
- if(area===10&&awake)return snowball.visible?go(targetSnow.x,targetSnow.z):snowAsk()
- const obj=questItems.find((g,j)=>g.visible&&(area===10?j<3:j>=3))
- if(obj)go(obj.position.x,obj.position.z)
+function guideQuest(j=0){
+ const here=j===1?secondArea():area
+ if(here===10&&awake)return snowball.visible?go(targetSnow.x,targetSnow.z,false,j):snowAsk()
+ const obj=questItems.find((g,j)=>g.visible&&(here===10?j<3:j>=3))
+ if(obj)go(obj.position.x,obj.position.z,false,j)
 }
 
 // Alice's cottage and the cutaway room.
@@ -3075,6 +3187,11 @@ function animateFriend(m,speed,dance=false){
 }
 const followBoat=boat.clone()
 world.add(followBoat)
+function secondArea(){return duo?region(buddyPos().x,buddyPos().z):-1}
+function nearView(pos){
+ const near=p=>Math.abs(pos.x-p.x)<=24&&Math.abs(pos.z-p.z)<=28
+ return near(player.position)||duo&&near(buddyPos())
+}
 function friendsFrame(dt){
  followBoat.visible=false
  if(companion===partnerId||companion===data.girl)companion=-1
@@ -3082,7 +3199,7 @@ function friendsFrame(dt){
   if(i===data.girl||i===partnerId)continue
   const state=walkers[i],m=models[i],v=state.pos
   let dance=time<state.dance,follow=i===companion
-  if(!follow&&!dance&&(Math.abs(v.x-player.position.x)>24||Math.abs(v.z-player.position.z)>28)){
+  if(!follow&&!dance&&!nearView(v)){
    m.root.visible=false;m.root.position.copy(v);continue
   }
   let target=follow?player.position:point(...paths[i][state.target])
@@ -3105,14 +3222,14 @@ function friendsFrame(dt){
   avoidStill(v,contacts[i].last)
   clearWalls(v,contacts[i].last)
   animateFriend(m,step,dance)
-  if(!step&&!dance&&(v.distanceTo(player.position)<5||talking===girlVoices[i]))m.arms[1].rotation.z=2.2+.45*Math.sin(time*7)
+  if(!step&&!dance&&(v.distanceTo(player.position)<5||paired(v,5)||talking===girlVoices[i]))m.arms[1].rotation.z=2.2+.45*Math.sin(time*7)
   m.root.position.copy(v)
   if(isSea(v.x,v.z)&&follow){
    followBoat.visible=true;followBoat.position.copy(v);followBoat.rotation.y=m.root.rotation.y
    m.seat.position.y=.77
   }
   if(!follow&&isSea(v.x,v.z)){v.copy(point(...paths[i][0]))}
-  if(Math.abs(v.x-player.position.x)>24||Math.abs(v.z-player.position.z)>28)m.root.visible=false
+  if(!nearView(v))m.root.visible=false
  }
 }
 function nearest(pos){
@@ -3127,17 +3244,18 @@ function nearest(pos){
 }
 function interact(j){
  if(action||studio||document.querySelector('dialog[open]'))return
+ const here=j?secondArea():area
  const site=gameSites.findIndex(({entry})=>entry.distanceTo(j?models[partnerId].root.position:player.position)<2)
  if(site>=0)return startSite(site)
- if(area===12){
+ if(here===12){
   const ring=hoops.find(g=>g.visible)
-  return ring?go(ring.position.x,ring.position.z):replayHeroes()
+  return ring?go(ring.position.x,ring.position.z,false,j):replayHeroes()
  }
- if(area===13){
+ if(here===13){
   const i=zoo.findIndex((_,j)=>!data.safari.includes(j))
   if(i>=0)return helpWild(i)
  }
- if(area===10&&snowball.visible)return guideQuest()
+ if(here===10&&snowball.visible)return guideQuest(j)
  if(!j&&mountId>=0)return toggleFlight()
  if(j&&p2Mount>=0){
   if(![2,4].includes(p2Mount)){secondFlying=!secondFlying;if(secondFlying)speak(p2Mount===1?'fly':petLine('fly',p2Mount))}
@@ -3146,13 +3264,15 @@ function interact(j){
  const pos=j?models[partnerId].root.position:player.position
  const near=nearest(pos)
  if(!near||near.d>4.8){
-  if(area===10||area===11)return guideQuest()
+  if(here===10||here===11)return guideQuest(j)
   return hub()
  }
  if(!j||near.i<0)return near.fn()
- if(near.i===selected)return
- const i=near.i
- if(wild(i))return invite(i)
+ return careAsPartner(near.i)
+}
+function careAsPartner(i){
+ if(i===selected||i===mountId||i===p2Mount)return
+ if(wild(i))return invite(i,1)
  if(time<helperUntil)return
  const k=[0,1,2].find(k=>!(data.care[i]&(1<<k)))
  if(k===undefined){speak('full');say(names[i]+' já recebeu todos os cuidados!');return}
@@ -3175,6 +3295,11 @@ function partnerOff(force=false){
  clearWalls(p.root.position)
  p2Mount=-1;secondFlying=false
 }
+function secondPet(id){
+ const v=pets[id].root.position
+ if(buddyPos().distanceTo(v)<3)careAsPartner(id)
+ else go(v.x,v.z,false,1)
+}
 function partnerRide(){
  if(!duo||action)return
  if(p2Mount>=0)return partnerOff()
@@ -3190,24 +3315,28 @@ function partnerRide(){
 function partnerFrame(dt){
  secondBoat.visible=secondBoard.visible=secondHeart.visible=secondHelmet.visible=false
  if(!duo)return
- const m=models[partnerId],v=m.root.position,lead=player.position
- const dir=inputDir(1),gap=lead.distanceTo(v)
- const reach=Math.min(9,cam.right*1.26,cam.top*2.05)
- const auto=gap>reach||!dir.lengthSq()&&gap>3.35
- if(auto)dir.copy(waypoint(v,lead,secondFlying?2.18:0)).sub(v)
+ const m=models[partnerId],v=m.root.position
+ const dir=inputDir(1),air=secondFlying?2.18:0
+ if(dir.lengthSq()){secondRoute=[];secondTrip=-1}
+ const auto=secondRoute.length>0
  if(seated(partnerId))dir.setScalar(0)
+ else if(auto){
+  const target=clearWalls(secondRoute[0],null,air)
+  const next=waypoint(v,target,air)
+  dir.subVectors(next,v)
+  if(next===target&&dir.length()<.1){secondRoute.shift();dir.setScalar(0)}
+ }
  const move=dir.lengthSq()>.001
  if(move){
-  const speed=gap>reach?18:gap>3.35&&dir.dot(lead.clone().sub(v))>0?11.8:p2Mount>=0||secondSkating?8.3:running?8.15:5.2
-  const old=v.clone()
+  const speed=p2Mount>=0||secondSkating?8.3:running?8.15:auto?6.3:5.2
   const step=auto?Math.min(dir.length(),dt*speed):dt*speed
   v.addScaledVector(dir.normalize(),step)
-  limit(v)
-  if(!auto&&v.distanceTo(lead)>reach&&v.distanceTo(lead)>gap)v.copy(old)
+  limit(v,secondFlying)
   turn(m.root,Math.atan2(dir.x,dir.z),dt)
  }
- if(!secondFlying)avoidStill(v,contacts[partnerId].last)
- clearWalls(v,contacts[partnerId].last,secondFlying?2.18:0)
+ if(!secondFlying)avoidStill(v,contacts[partnerId].last,auto,true)
+ clearWalls(v,contacts[partnerId].last,air)
+ if(move&&auto&&dt>.001&&v.distanceTo(contacts[partnerId].last)<.001)secondRoute.shift()
  const stride=move?Math.sin(time*(running?19:12))*(running?1.35:1):0,sea=isSea(v.x,v.z)
  if(sea&&p2Mount>=0&&[2,4].includes(p2Mount)){
   const p=pets[p2Mount]
@@ -3255,35 +3384,35 @@ function playerLabels(){
  }
  for(const [i,m] of models.entries()){
   const tag=childLabels[i],role=i===data.girl?1:i===partnerId?2:0
-  tag.hidden=!m.root.visible||!m.seat.visible||(!duo&&role===1)||selected>=0
+  tag.hidden=!m.root.visible||!m.seat.visible||(!duo&&role===1)||selected>=0&&!duo
   if(tag.hidden)continue
   const name=(role?'J'+role+' · ':'')+girls[i]
   if(tag.textContent!==name)tag.textContent=name
   if(tag.dataset.role!==String(role))tag.dataset.role=role
   const v=m.root.position.clone()
   v.y+=m.seat.position.y+m.seat.scale.y*(seated(i)?1.7:2.53)+Math.max(0,m.body.position.y)
-  v.project(cam)
-  let x=(1+v.x)*innerWidth/2,y=(1-v.y)*innerHeight/2
+  let {x,y,pane}=screenPoint(v)
   const w=11+name.length*(compact?3.1:3.7),h=compact?23:26
-  if(x<0||x>innerWidth||y<0||y>innerHeight-58){tag.hidden=true;continue}
-  visible.push({tag,x,y,w,h})
+  if(x<pane.x||x>pane.right||y<pane.y||y>pane.bottom-(pane.bottom===innerHeight?58:10)){tag.hidden=true;continue}
+  visible.push({tag,x,y,w,h,pane})
  }
  // Reserve the closest spots for children in the foreground.
  visible.sort((a,b)=>b.y-a.y)
- for(let {tag,x,y,w,h} of visible){
+ for(let {tag,x,y,w,h,pane} of visible){
   const side=compact?60:138
   if(y<400&&innerWidth>2*(w+side))x=T.MathUtils.clamp(x,w+side,innerWidth-w-side)
   else x=T.MathUtils.clamp(x,w,innerWidth-w)
-  const top=compact?80:96
+  x=T.MathUtils.clamp(x,pane.x+w,pane.right-w)
+  const top=pane.y+(pane.y?55:compact?80:96)
   y=Math.max(top,y)
   const anchor=x
   for(let n=0;n<=used.length;n++){
    const overlap=used.find(r=>Math.abs(x-r.x)<w+r.w&&y>r.y-r.h&&y-h<r.y)
    if(!overlap)break
    const edge=overlap.x+(x<overlap.x?-1:1)*(w+overlap.w+1)
-   if(Math.abs(edge-anchor)<20&&edge>w&&edge<innerWidth-w)x=edge
+   if(Math.abs(edge-anchor)<20&&edge>pane.x+w&&edge<pane.right-w)x=edge
    else if(overlap.y-overlap.h>=top)y=overlap.y-overlap.h
-   else x=T.MathUtils.clamp(edge,w,innerWidth-w)
+   else x=T.MathUtils.clamp(edge,pane.x+w,pane.right-w)
   }
   used.push({x,y,w,h})
   tag.style.left=Math.round(x)+'px';tag.style.top=Math.round(y)+'px'
@@ -3370,7 +3499,7 @@ function readPads(now){
    else if(edge(7))toot(j)
    else if(edge(0))interact(j)
    else if(edge(3)||edge(9))hub()
-   else if(edge(2))showMap()
+   else if(edge(2))showMap(j)
    else if(edge(4)||edge(1)){
     if(j){if(edge(1)){partnerOff();secondSkating=false}else partnerRide()}
     else if(mountId>=0||wheels)dismount()
@@ -3446,6 +3575,7 @@ function openVillage(){
  leave();keys={};touchDir.setScalar(0);village.menu()
 }
 function startSite(i){
+ secondRoute=[];secondTrip=-1
  if(i===6)openVillage()
  else games.start(i)
 }
@@ -3465,7 +3595,7 @@ const gameSites=[
  const tag=document.createElement('button')
  tag.className='tag gameTag';tag.hidden=true;tag.dataset.game=i
  tag.textContent=icon+' '+label;tag.ariaLabel='Brincar de '+name
- tag.onclick=()=>visitGame(i)
+ tag.onclick=()=>visitGame(i,tag.second?1:0)
  $('tags').append(tag)
  cyl(root,0x8e51bd,0,.065,2.1,1.16,.13)
  cyl(root,0xffcf52,0,.14,2.1,1,.04)
@@ -3528,36 +3658,40 @@ const gameSites=[
  if(i!==4)wall(x,z,3.3,1.18,2.8)
  return {root,entry,tag,icon,name,label,mx,my}
 })
-function visitGame(i){
+function visitGame(i,j=0){
  if(action||studio||games.active)return
  $('mapDialog').close()
  const {entry,name,icon}=gameSites[i]
- if(player.position.distanceTo(entry)<2)return startSite(i)
- go(entry.x,entry.z,false)
+ if((j?buddyPos():player.position).distanceTo(entry)<2)return startSite(i)
+ go(entry.x,entry.z,false,j)
+ if(j){secondTrip=i;return}
  gameTrip=i
  $('tip').textContent=icon+' '+name
 }
 function updateGameSites(){
  for(const [i,{tag,entry,root}] of gameSites.entries()){
-  const distance=player.position.distanceTo(entry),close=distance<2
+  const distance=player.position.distanceTo(entry),close=distance<2,secondClose=paired(entry,2)
   if(i===6){
    if(close)$('location').textContent=gameSites[i].name
    else if($('location').textContent===gameSites[i].name)$('location').textContent=places[area]
   }
-  if(i===gameTrip&&!route.length&&close&&(distance<.4||!destination)&&!action&&!document.querySelector('dialog[open]')){
+  const arrived=i===gameTrip&&!route.length&&close&&(distance<.4||!destination)
+  if((arrived||i===secondTrip&&secondClose&&!secondRoute.length)&&!action&&!document.querySelector('dialog[open]')){
+   secondTrip=gameTrip=-1
    startSite(i)
    return
   }
   const v=root.position.clone()
   v.y=i===4?3.7:3.1
-  v.project(cam)
-  let x=(1+v.x)*innerWidth/2,y=(1-v.y)*innerHeight/2
-  tag.hidden=action||selected>=0||(!close&&(x<58||x>innerWidth-58||y<112||y>innerHeight-112))
+  const {x,y,pane,j}=screenPoint(v)
+  const ready=j?secondClose:close
+  tag.second=!!j
+  tag.hidden=action||selected>=0&&!j||(!ready&&(x<pane.x+58||x>pane.right-58||y<pane.y+85||y>pane.bottom-75))
   if(tag.hidden)continue
-  tag.classList.toggle('ready',close)
-  const inset=Math.min(innerWidth/2,innerWidth<740?128:158)
-  tag.style.left=T.MathUtils.clamp(x,inset,innerWidth-inset)+'px'
-  tag.style.top=T.MathUtils.clamp(y,120,innerHeight-108)+'px'
+  tag.classList.toggle('ready',ready)
+  const inset=Math.min(pane.width/2,innerWidth<740?113:142)
+  tag.style.left=T.MathUtils.clamp(x,pane.x+inset,pane.right-inset)+'px'
+  tag.style.top=T.MathUtils.clamp(y,pane.y+(pane.y?58:108),pane.bottom-72)+'px'
  }
 }
 
@@ -3583,6 +3717,7 @@ function startPlaying(){
  sound();save()
 }
 function loadSlot(id,entry){
+ split=false;layoutViews();secondRoute=[];secondTrip=-1
  endSpell()
  storage=id
  for(const k of Object.keys(data))delete data[k]
@@ -3610,7 +3745,10 @@ function loadSlot(id,entry){
  if(girls[data.partner]&&data.partner!==data.girl){
   partnerId=data.partner;duo=true
   const mate=models[partnerId].root
-  mate.visible=true;mate.position.copy(pos).add(point(1.65,0));limit(mate.position);clearWalls(mate.position)
+  mate.visible=true
+  if(data.partnerPosition)mate.position.set(data.partnerPosition[0],0,data.partnerPosition[1])
+  else mate.position.copy(pos).add(point(1.65,0))
+  limit(mate.position);clearWalls(mate.position)
  }
  showTeam();leave();refresh()
 }
@@ -3618,7 +3756,7 @@ const picker=createPicker({$,girls,portrait,speak,voices:girlVoices,stopChat,
  finish:({mode,id,entry,ids})=>{
   const [girl,partner=-1]=ids
   if(mode==='new'||mode==='saved'||girl!==data.girl||partner!==partnerId){
-   loadSlot(id,{...entry,girl,partner})
+   loadSlot(id,{...entry,girl,partner,partnerPosition:partner===entry.partner?entry.partnerPosition:null})
   }
   startPlaying()
   if(mode==='mini')games.menu()
@@ -3651,7 +3789,7 @@ atMenu=true;showWelcome()
 function checkpoint(){if(!atMenu&&hasSave)save()}
 addEventListener('pagehide',checkpoint)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint()})
-setInterval(()=>{if(!atMenu&&hasSave&&(data.position?.[0]!==player.position.x||data.position?.[1]!==player.position.z||partnerId!==data.partner))save()},3500)
+setInterval(()=>{if(!atMenu&&hasSave&&(data.position?.[0]!==player.position.x||data.position?.[1]!==player.position.z||partnerId!==data.partner||duo&&(data.partnerPosition?.[0]!==buddyPos().x||data.partnerPosition?.[1]!==buddyPos().z)))save()},3500)
 
 let lastRoom=null,shadowAt=-Infinity,measureAt=0,frames=0
 function adjustRendering(now){
@@ -3684,5 +3822,5 @@ renderer.setAnimationLoop(now=>{
  animate(dt)
  magicFrame()
  updateGameSites()
- if(!games.active){playerLabels();renderer.render(world,cam)}
+ if(!games.active){playerLabels();renderRanch()}
 })

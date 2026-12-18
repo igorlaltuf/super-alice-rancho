@@ -23,6 +23,10 @@ Baixe [docs/index.html](docs/index.html) pelo botão **Download raw file** do Gi
 
 Use as setas ou toque no chão para andar. **Shift** alterna a corrida, **E** interage, **M** abre o mapa e **T** dança. Em dupla, a segunda criança usa **WASD**, **F** para interagir e **Y** para dançar.
 
+### Exploração em dupla
+
+J1 e J2 podem andar livremente. Quando se afastam, a tela se divide lado a lado ou, no celular em pé, em cima e embaixo. A câmera volta a ser compartilhada quando os dois se reencontram. No mapa, toque no nome de quem vai viajar antes de escolher o destino. Cada posição é salva separadamente. Os menus, as oficinas e os minijogos continuam compartilhados.
+
 ## Como atualizar
 
 Com Node.js e npm instalados, execute na raiz do projeto

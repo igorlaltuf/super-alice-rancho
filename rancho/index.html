@@ -57,13 +57,13 @@ header,#tools{top:10px;gap:5px}header{left:9px;font-size:16px;padding:6px 9px}he
 #mapDialog{width:min(620px,96vw);padding:18px;max-height:97dvh;touch-action:pan-y}
 #routes{position:relative;height:min(320px,55dvh);background:#a7df96;border-radius:26px;overflow:hidden}
 #routes>svg{width:100%;height:100%}
-#routes button,#marker{position:absolute;transform:translate(-50%,-50%)}
+#routes button,:is(#marker,.secondMarker){position:absolute;transform:translate(-50%,-50%)}
 #routes button{flex-direction:column;padding:6px;gap:1px;width:21%;font-size:clamp(13px,3vw,17px);border-width:2px;border-radius:18px}
 #routes button:hover{background:#ffeba5}
 #routes button svg{width:36px;height:36px}
 #routes button.token{border-radius:50%;width:42px;height:42px;font-size:26px;color:#fff;background:#ffc333;text-shadow:0 2px #de8820}
 #routes button:disabled{background:#51966d;text-shadow:none}
-#marker{pointer-events:none;background:#ff7191;border:2px solid white;border-radius:50%;width:33px;height:33px;display:grid;place-items:center}
+:is(#marker,.secondMarker){pointer-events:none;background:#ff7191;border:2px solid white;border-radius:50%;width:33px;height:33px;display:grid;place-items:center}
 #starCount{color:#b76a13;margin-left:7px}
 #home{position:absolute;top:108px;left:23px;padding:9px}
 #atlas svg{width:23px;height:23px}
@@ -184,8 +184,8 @@ body.inside> :is(header,#leftBar,#tools,#home,#care,#tip,#tags,#transport,#plush
 @media(max-width:540px){
 #routes button:not(.token){font-size:10px;width:18%;padding-inline:0}
 #routes button.token{font-size:16px;width:23px;height:23px}
-#marker{width:24px;height:24px}
-#marker svg{width:19px}
+:is(#marker,.secondMarker){width:24px;height:24px}
+:is(#marker,.secondMarker) svg{width:19px}
 }
 #duoTouch{display:none}
 @media(pointer:coarse){
@@ -203,7 +203,7 @@ body.inside> :is(header,#leftBar,#tools,#home,#care,#tip,#tags,#transport,#plush
 @media(max-width:540px){
  #routes button:not(.token){width:18.4%;font-size:10px}
  #routes button.token{width:22px;height:22px}
- #marker{width:21px;height:21px}
+ :is(#marker,.secondMarker){width:21px;height:21px}
 }
 #speech{z-index:10;display:flex;align-items:center;gap:10px;text-align:left;background:#fff9e9;border:3px solid white;border-radius:24px;box-shadow:0 4px #66344442,0 7px 17px #6d43232a;cursor:pointer;color:#503244;padding:8px 12px;font-size:17px;line-height:1.17}
 body>#speech{position:absolute;top:98px;left:50%;transform:translateX(-50%);width:min(456px,calc(100% - 345px))}
@@ -458,6 +458,31 @@ body.picking>#speech{display:none}
  #pickTabs svg{width:28px;height:28px}
  #pickTabs span{font-size:10px}#pickTabs strong{font-size:14px}
 }
+#divider,#secondPlace{display:none;pointer-events:none;position:absolute}
+body.split:not(.starting,.inside,.playing) :is(#divider,#secondPlace){display:block}
+#divider{top:0;bottom:0;left:calc(50% - 2px);width:4px;background:#fff9ec;box-shadow:0 0 8px #50294f80}
+.stacked #divider{left:0;right:0;top:calc(50% - 2px);height:4px;width:auto}
+#secondPlace{bottom:14px;left:calc(50% + 9px);background:#2358a4;color:white;padding:5px 10px;border:2px solid white;border-radius:20px;font-size:14px}
+.stacked #secondPlace{bottom:auto;left:12px;top:calc(50% + 8px);font-size:12px}
+#mapPlayers{margin:3px auto 10px}
+#mapPlayers button{padding:5px 12px;font-size:15px}
+#mapPlayers [aria-pressed=true]{background:#c3356a;color:white}
+#mapPlayers button:last-child[aria-pressed=true],#routes .secondMarker{background:#2065cf;color:white}
+body.split:not(.stacked) #tip{left:25%;max-width:44vw;white-space:normal}
+body.split:not(.starting,.playing,.inside).stacked>#speech{top:50%;left:50%;transform:translate(-50%,-100%);width:min(390px,92vw)}
+body.duo #routes{height:clamp(340px,52dvh,445px)}
+@media(max-width:1000px) and (orientation:landscape){
+ #secondPlace{top:auto;bottom:6px;left:calc(50% + 5px);font-size:11px}
+ .split #tip{display:none}
+}
+@media(orientation:portrait){
+ .split #tip{display:none}
+ .split #leftBar{top:76px}
+ .split #leftBar button{max-height:39px}
+ .split #home{top:calc(50% - 49px)}
+ .split #leftBar{gap:3px}
+ .split #leftBar button{height:clamp(28px,5.2dvh,39px);min-height:0}
+}
 </style>
 <div id="playHUD" hidden>
  <div class="panel" id="playHead"><b id="playName"></b><small id="playScore"></small></div>
@@ -484,7 +509,7 @@ body.picking>#speech{display:none}
  <div id="pickGrid"></div>
  <div class="pickRow"><button id="pickCancel">‹ Voltar</button><button id="pickPlay">▶ Jogar</button></div>
 </section>
-<div id="tags"></div>
+<div id="divider"></div><div id="secondPlace"></div><div id="tags"></div>
 <header class="panel"><button id="emblem" aria-label="Menu inicial" title="Salvar e voltar ao menu inicial">☰</button><div><span id="location">Rancho de Unicórnios</span><small><span id="day"></span><span id="starCount"></span></small></div></header>
 <div id="tools"><button id="atlas"><svg viewBox="0 0 24 24"><path fill="#fff7df" d="M1 5L8 2V19L1 22ZM9 2L15 5V22L9 19ZM16 5L23 2V19L16 22Z"/></svg>Mapa</button><button id="goal" aria-label="Diário do rancho"></button><button id="zoom" aria-label="Alterar zoom"></button><button id="music" aria-label="Música"></button><button id="help" aria-label="Como jogar">?</button></div>
 <button id="home" aria-label="Voltar ao rancho" hidden></button><div id="notice" class="panel" hidden></div>
@@ -493,7 +518,7 @@ body.picking>#speech{display:none}
 <div id="care" class="panel" hidden></div>
 <dialog id="journal" class="panel"><h2>Diário do rancho</h2><div id="entries"></div><p id="explain"></p><button id="back">Voltar</button> <button id="next" hidden>Novo dia</button></dialog>
 <div class="panel" id="riding" hidden><button id="fly">Voar</button><button id="off">Desmontar</button></div>
-<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="routes"></div><p id="mapTask"></p><button id="mapGames">🎪 Minijogos</button> <button id="cancel">Voltar</button></dialog>
+<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="mapPlayers" hidden><button></button> <button></button></div><div id="routes"></div><p id="mapTask"></p><button id="mapGames">🎪 Minijogos</button> <button id="cancel">Voltar</button></dialog>
 <button id="plush" aria-label="Pelúcias">🧸 <span>Pelúcias</span></button>
 <dialog class="panel" id="toyBox"><h2>Escolha uma pelúcia</h2><div id="shelf"></div><button id="putBack">Voltar</button></dialog>
 <div id="transport">

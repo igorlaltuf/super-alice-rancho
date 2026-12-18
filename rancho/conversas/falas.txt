@@ -9,7 +9,7 @@ menu|clara|O que a gente vai fazer hoje?
 choose|bella|Toque no desenho da aventura que você quiser!
 map|liz|Aonde a gente vai?
 mapGo|nuvem|Escolha um desenho no mapa que eu mostro o caminho!
-two|bella|Fiquem pertinho pra caber na tela!
+two|bella|Podem explorar juntos ou separados! Quando vocês se afastam, a tela se divide.
 one|bella|Pode deixar! Eu fico aqui com você.
 house|alice|Essa é a minha casa! Quer me ajudar a decorar?
 decorateHint|clara|Vamos tocar na cama pra trocar a colcha?
