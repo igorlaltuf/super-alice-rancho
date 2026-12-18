@@ -944,7 +944,7 @@ function hub(){
 }
 function options7(){
  beginBook('Mais opções','Use as setas ou o controle para escolher.','help')
- for(const [id,emoji,name] of [['bike','🚲','Bike'],['skate','🛹','Skate'],['plush','🐶','Pelúcias'],['dance','💃','Dançar'],['hunt','🔑','Tesouro'],['goal','📖','Diário'],['music','🎵','Música'],['zoom','🔎','Zoom'],['home','🏡','Rancho']]){
+ for(const [id,emoji,name] of [['bike','🚲','Bike'],['skate','🛹','Skate'],['plush','🧸','Pelúcias'],['dance','💃','Dançar'],['hunt','🔑','Tesouro'],['goal','📖','Diário'],['music','🎵','Música'],['zoom','🔎','Zoom'],['home','🏡','Rancho']]){
   card(emoji,name,launch(()=>$(id).click()))
  }
  card('👩','Tia Bella',launch(askBella))
@@ -977,9 +977,9 @@ function showTeam(){
 
 let model,player,selected=-1,destination=null,action=null,time=0,keys={},closeUp=false
 // The miniature and the toy in the character's hand share the same geometry.
-const toyNames=['Boneca','Cachorrinho','Macaquinho']
+const toyNames=['Boneca','Ursinho','Macaquinho']
 function plush(i){
- const toy=group(world), fur=[0xeac389,0xbd8352,0x883e20][i]
+ const toy=group(world), fur=[0xeac389,0xb87139,0x883e20][i]
  const hair=0x3a1c1b, thread=0x241820, linen=0xffebcb, dress=0xd2ab68
  const head=group(toy,0,.54,0)
  function stitch(p,f,coords,r=.012){
@@ -1021,34 +1021,19 @@ function plush(i){
   ball(toy,0xcf2529,.044,-.194,.343,.044)
   ball(toy,gold,.092,-.196,.35,.023)
  }else{
-  const dog=i===1,ape=i===2
-  ball(toy,fur,0,-.134,0,dog?.504:.374,.591,.327)
+  const ape=i===2
+  ball(toy,fur,0,-.134,0,.374,.591,.327)
   for(let s of sides){
    ball(toy,fur,s*.435,-.104,0,.131,.41,.151).rotation.z=s*(ape?.36:.56)
    ball(toy,ape?0xb67043:fur,s*(ape?.577:.619),-.43,.031,.111,.15,.124)
    const leg=group(toy,s*.186,-.43,0)
-   leg.rotation.x=dog?-1.02:-.17
-   leg.rotation.z=s*(dog?.66:.126)
+   leg.rotation.x=-.17
+   leg.rotation.z=s*.126
    ball(leg,fur,0,-.25,0,.161,.367,.165)
    ball(leg,fur,0,-.511,.068,.178,.171,.223)
    ball(leg,ape?0xc08651:0xca905e,0,-.527,.241,.123,.101,.058)
   }
-  if(dog){
-   ball(head,fur,0,-.016,0,.505,.476,.394)
-   for(let s of sides){
-    ball(head,0xa06a41,s*.43,.257,-.026,.199,.248,.129).rotation.z=s*.76
-    ball(head,0xd49b6a,s*.389,.283,.081,.221,.112,.169).rotation.z=-s*.49
-    eye(s,.256,.039,.334,.038)
-    for(let j=0;j<3;j++){
-     ball(head,0xd09a67,s*(.178+.105*j),-.094,.391-j*.059,.149,.284,.141).rotation.z=s*.33
-    }
-    ball(head,0xcf925e,s*.193,.148,.332,.257,.088,.097).rotation.z=-s*.29
-   }
-   ball(head,0xe0ab75,0,-.093,.493,.252,.199,.187)
-   ball(head,thread,0,.003,.637,.156,.128,.092)
-   ball(head,0x634d46,-.056,.059,.71,.036,.019,.014)
-   ball(head,0xd59c6c,0,.268,.277,.303,.077,.085)
-  }else if(ape){
+  if(ape){
    ball(head,fur,0,0,0,.373,.419,.304)
    for(let s of sides){
     ball(head,fur,.367*s,0,0,.125,.145,.083)
@@ -1061,6 +1046,20 @@ function plush(i){
    stitch(head,hair,[[-.212,-.174,.393],[0,-.157,.437],[.212,-.174,.393]])
    ball(toy,0xaac427,0,-.36,0,.425,.306,.373)
    cyl(toy,0xc1d838,0,-.218,0,.41,.067,.395)
+  }else{
+   ball(head,fur,0,0,0,.434,.402,.326)
+   for(let s of sides){
+    ball(head,fur,s*.336,.254,0,.145,.147,.096)
+    ball(head,0xe5ad79,s*.336,.254,.062,.091,.093,.057)
+    eye(s,.195,.05,.284,.037)
+    ball(toy,0x694027,.129*s,.189,.276,.145,.081,.054).rotation.z=s*.39
+    box(toy,0x704029,.066*s,.036,.307,.062,.254,.032).rotation.z=s*.29
+   }
+   ball(toy,0x512b20,0,.163,.326,.076)
+   ball(head,linen,0,-.071,.277,.226,.193,.109)
+   ball(head,hair,0,.034,.377,.083,.049,.041)
+   stitch(head,hair,[[0,.021,.389],[0,-.047,.39],[0,-.108,.386]])
+   stitch(head,hair,[[-.132,-.079,.367],[0,-.119,.387],[.132,-.079,.367]])
   }
  }
  bake(toy)
@@ -1074,6 +1073,8 @@ for(let a=-4;a<=4;a++)for(let b=-1;b<=1;b++){
 for(let s of sides)for(let j=-4;j<=4;j++)ball(rug,white,s*1.844,.075,j*.144,.099,.04,.052)
 bake(rug)
 function arrangeToys(){
+ // Older saves used slot 3 for the bear. It now occupies the former dog slot.
+ if(data.toy===3)data.toy=1
  if(!toys[data.toy])data.toy=0
  let slot=0
  for(const [i,toy] of toys.entries()){
@@ -1084,7 +1085,7 @@ function arrangeToys(){
   }else{
    world.add(toy)
    toy.scale.setScalar(.65)
-   toy.position.set(rug.position.x+(slot++-.5)*1.12,i===1?.614:.82,rug.position.z)
+   toy.position.set(rug.position.x+(slot++-.5)*1.12,.82,rug.position.z)
    toy.rotation.set(-.11,.12+.17*(2-slot),0)
   }
  }
@@ -3011,7 +3012,7 @@ function enterStudio(mode){
   $('edit').append(b)
  }
  if(mode==='house'){
-  ;['🌷 Parede','🛏 Cama','🌼 Tapete','🐶 Enfeite'].forEach((s,j)=>edit(s,()=>{
+  ;['🌷 Parede','🛏 Cama','🌼 Tapete','🧸 Enfeite'].forEach((s,j)=>edit(s,()=>{
    data.room[j]=(data.room[j]+1)%4;speak('decorate')
   }))
   edit('👗 Roupas',()=>enterStudio('outfit'))
