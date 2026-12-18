@@ -457,10 +457,10 @@ valleyTrain|alice|Piuí! Vamos dar uma volta no trenzinho do vale?
 trainTrip|clara|O trem dá a volta no mapa todo! Se quiser descer na próxima estação, toque no botão amarelo.
 superRun|estrela|Cinco estrelinhas! Você ganhou a supercorrida! Corra para fazer um arco-íris!
 starGuide|alice|Vamos atrás da estrela! Toque de novo na estrelinha para buscar a próxima.
-seaHello|helo|Eu sou a sereia Marina! Pode buscar três pérolas? Siga os golfinhos e nade até as conchinhas brilhantes.
-seaBack|helo|Você achou todas as pérolas! Volte até mim para ganhar seu presente!
-seaTail|helo|Obrigada! Você ganhou uma cauda de sereia. Experimente nadar com ela!
-seaBoard|helo|Obrigada! Aqui está sua prancha de surfe. Vamos pegar uma onda?
+seaHello|marina|Eu sou a sereia Marina! Pode buscar três pérolas? Siga os golfinhos e nade até as conchinhas brilhantes.
+seaBack|marina|Você achou todas as pérolas! Volte até mim para ganhar seu presente!
+seaTail|marina|Obrigada! Você ganhou uma cauda de sereia. Experimente nadar com ela!
+seaBoard|marina|Obrigada! Aqui está sua prancha de surfe. Vamos pegar uma onda?
 seaBoat|theo|Suba no barco pirata! Use as setas para navegar e toque em descer para nadar.
 seaPrize|maju|Um tapa-olho e um papagaio! Você pode usar os dois com o chapéu pirata.
 huntBush|mel|Vamos brincar de esconde-esconde? Procure os três amigos atrás dos arbustos!
@@ -477,3 +477,115 @@ carpetFound|nuvem|Você achou o tapete mágico! Vamos voar! Para usar de novo, t
 opening|alice|SUPEEEEEER AVENTURAS DO JARDIM 1!
 guitarFound|liz|Você achou a guitarra! Toque no botão de tocar para fazer música!
 pack|alice|Toque na mochila para trocar o que está na sua mão. Tem um ursinho, um brinquedo, uma vara de pesca e uma guitarra escondida na Vila da Música!
+hug_alice_a|alice|Obrigada pelo abraço, amiga!
+hug_alice_o|alice|Obrigada pelo abraço, amigo!
+tickle_alice|alice|Ai, que cócegas!
+silly_alice|alice|Que careta engraçada!
+hug_clara_a|clara|Obrigada pelo abraço, amiga!
+hug_clara_o|clara|Obrigada pelo abraço, amigo!
+tickle_clara|clara|Minha barriga! Que cosquinha!
+silly_clara|clara|Faz de novo!
+hug_liz_a|liz|Obrigada pelo abraço, amiga!
+hug_liz_o|liz|Obrigada pelo abraço, amigo!
+tickle_liz|liz|Assim eu morro de rir!
+silly_liz|liz|Como você fez isso?
+hug_helo_a|helo|Obrigada pelo abraço, amiga!
+hug_helo_o|helo|Obrigada pelo abraço, amigo!
+tickle_helo|helo|Ai, ai! Eu sou muito cosquenta!
+silly_helo|helo|Que cara de sapinho!
+hug_maju_a|maju|Obrigada pelo abraço, amiga!
+hug_maju_o|maju|Obrigada pelo abraço, amigo!
+tickle_maju|maju|Não consigo parar de rir!
+silly_maju|maju|Quero aprender essa!
+hug_carmen_a|carmen|Obrigada pelo abraço, amiga!
+hug_carmen_o|carmen|Obrigada pelo abraço, amigo!
+tickle_carmen|carmen|Até meu nariz faz cócegas!
+silly_carmen|carmen|Que susto! É você!
+hug_theo_a|theo|Obrigado pelo abraço, amiga!
+hug_theo_o|theo|Obrigado pelo abraço, amigo!
+tickle_theo|theo|Cócegas não! Vou rir demais!
+silly_theo|theo|Você parece um leão!
+hug_lukas_a|lukas|Obrigado pelo abraço, amiga!
+hug_lukas_o|lukas|Obrigado pelo abraço, amigo!
+tickle_lukas|lukas|Minha barriga está pulando!
+silly_lukas|lukas|Que bochechas enormes!
+hug_davi_a|davi|Obrigado pelo abraço, amiga!
+hug_davi_o|davi|Obrigado pelo abraço, amigo!
+tickle_davi|davi|Ai, eu sou muito cosquento!
+silly_davi|davi|Agora faz cara de peixe!
+hug_rafa_a|rafa|Obrigado pelo abraço, amiga!
+hug_rafa_o|rafa|Obrigado pelo abraço, amigo!
+tickle_rafa|rafa|Agora é minha vez!
+silly_rafa|rafa|Essa foi a melhor!
+hug_leo_a|leo|Obrigado pelo abraço, amiga!
+hug_leo_o|leo|Obrigado pelo abraço, amigo!
+tickle_leo|leo|Essa me pegou!
+silly_leo|leo|Que cara maluca!
+hug_henri_a|henri|Obrigado pelo abraço, amiga!
+hug_henri_o|henri|Obrigado pelo abraço, amigo!
+tickle_henri|henri|Socorro, que cosquinha!
+silly_henri|henri|Olha a língua!
+hug_dudu_a|dudu|Obrigado pelo abraço, amiga!
+hug_dudu_o|dudu|Obrigado pelo abraço, amigo!
+tickle_dudu|dudu|Estou rindo até chorar!
+silly_dudu|dudu|Que cara de macaquinho!
+hug_mel_a|mel|Obrigada pelo abraço, amiga!
+hug_mel_o|mel|Obrigada pelo abraço, amigo!
+tickle_mel|mel|Que cócegas gostosas!
+silly_mel|mel|Você me fez rir!
+hug_vicente_a|vicente|Obrigado pelo abraço, amiga!
+hug_vicente_o|vicente|Obrigado pelo abraço, amigo!
+tickle_vicente|vicente|Que cosquinha no braço!
+silly_vicente|vicente|Vamos fazer juntos?
+hug_estrela_a|estrela|Obrigada pelo abraço, amiga!
+hug_estrela_o|estrela|Obrigada pelo abraço, amigo!
+tickle_estrela|estrela|Ai, que cócegas!
+silly_estrela|estrela|Que cara de sapinho!
+hug_nuvem_a|nuvem|Obrigada pelo abraço, amiga!
+hug_nuvem_o|nuvem|Obrigada pelo abraço, amigo!
+tickle_nuvem|nuvem|Que cosquinha!
+silly_nuvem|nuvem|Quero aprender essa!
+hug_pipoca_a|pipoca|Obrigada pelo abraço, amiga!
+hug_pipoca_o|pipoca|Obrigada pelo abraço, amigo!
+tickle_pipoca|pipoca|Não consigo parar de rir!
+silly_pipoca|pipoca|Que susto! É você!
+hug_faisca_a|faisca|Obrigado pelo abraço, amiga!
+hug_faisca_o|faisca|Obrigado pelo abraço, amigo!
+tickle_faisca|faisca|Ai, que cócegas!
+silly_faisca|faisca|Que careta engraçada!
+hug_lua_a|lua|Obrigada pelo abraço, amiga!
+hug_lua_o|lua|Obrigada pelo abraço, amigo!
+tickle_lua|lua|Que cosquinha!
+silly_lua|lua|Faz de novo!
+hug_algodao_a|algodao|Obrigado pelo abraço, amiga!
+hug_algodao_o|algodao|Obrigado pelo abraço, amigo!
+tickle_algodao|algodao|Não consigo parar de rir!
+silly_algodao|algodao|Como você fez isso?
+hug_amora_a|amora|Obrigada pelo abraço, amiga!
+hug_amora_o|amora|Obrigada pelo abraço, amigo!
+tickle_amora|amora|Ai, que cócegas!
+silly_amora|amora|Que cara de sapinho!
+hug_trovao_a|trovao|Obrigado pelo abraço, amiga!
+hug_trovao_o|trovao|Obrigado pelo abraço, amigo!
+tickle_trovao|trovao|Que cosquinha!
+silly_trovao|trovao|Quero aprender essa!
+hug_bella_a|bella|Obrigada pelo abraço, amiga!
+hug_bella_o|bella|Obrigada pelo abraço, amigo!
+tickle_bella|bella|Não consigo parar de rir!
+silly_bella|bella|Que susto! É você!
+hug_floco_a|floco|Obrigado pelo abraço, amiga!
+hug_floco_o|floco|Obrigado pelo abraço, amigo!
+tickle_floco|floco|Ai, que cócegas!
+silly_floco|floco|Que careta engraçada!
+hug_lion_a|lion|Obrigado pelo abraço, amiga!
+hug_lion_o|lion|Obrigado pelo abraço, amigo!
+tickle_lion|lion|Que cosquinha!
+silly_lion|lion|Faz de novo!
+hug_giraffe_a|giraffe|Obrigada pelo abraço, amiga!
+hug_giraffe_o|giraffe|Obrigada pelo abraço, amigo!
+tickle_giraffe|giraffe|Não consigo parar de rir!
+silly_giraffe|giraffe|Como você fez isso?
+hug_elephant_a|elephant|Obrigado pelo abraço, amiga!
+hug_elephant_o|elephant|Obrigado pelo abraço, amigo!
+tickle_elephant|elephant|Ai, que cócegas!
+silly_elephant|elephant|Que cara de sapinho!

@@ -1,6 +1,6 @@
 
 export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,pet,models,girls,
- data,save,beginBook,card,launch,speak,toot,say,chime,party,now,ready,stop,goTo,seated}){
+ data,save,beginBook,card,launch,speak,toot,say,chime,party,now,ready,stop,goTo,seated,nearbyFriends,shorts}){
  const wood=0xa96538,cream=0xffebbd,rose=0xf05b8f,gold=0xffd54a,mint=0x2ebcae,ink=0x443356
  const pi=Math.PI,sides=[-1,1],colors=[rose,mint,0xa56fde,gold]
  const kid=j=>models[party()[j]],where=j=>kid(j).root.position
@@ -178,23 +178,26 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
  function motion(j,kind,other){
   if(motions[j]?.kind==='jump')return
   if(!ready(j)||seated(party()[j])||activeForms[j]>=0)return say('Volte a andar a pé para brincar!')
-  const me=kid(j),v=me.root.position
-  if(kind==='hug'||kind==='tickle'){
-   const first=models.map((m,i)=>({m,i,d:m.root.position.distanceTo(v)}))
-    .filter(a=>a.m!==me&&a.m.root.visible&&a.m.seat.visible&&a.d<4.8&&!seated(a.i)&&(other===undefined||a.i===other))
-    .sort((a,b)=>a.d-b.d)[0]
-   if(!first)return say('Chegue mais perto de outra criança!')
-   other=first.i
-  }
+  if(!other&&kind!=='silly')return say('Chegue perto de um amigo para brincar!')
   stop(j)
-  motions[j]={kind,other,at:now()}
-  speak(kind)
+  const suffix=kind==='hug'?(shorts(party()[j])?'_o':'_a'):''
+  const reply=other?kind+'_'+other.voice+suffix:null
+  motions[j]={kind,other,reply,at:now()}
  }
- function choices(j=0,other){
-  beginBook('Interações • '+girls[party()[j]],'Escolha uma brincadeira!','gestures')
+ function choices(j=0,selected){
+  const near=nearbyFriends(j)
+  const other=selected?near.find(a=>a.root===selected):near[0]
+  const hint=other?'Brincar com '+other.name:'Chegue perto de um amigo para brincar!'
+  beginBook('Interações • '+girls[party()[j]],hint)
   for(const [icon,label,kind] of [['🤗','Abraçar','hug'],['😂','Cócegas','tickle'],['😜','Careta','silly']])
    card(icon,label,launch(()=>motion(j,kind,other)))
-  card('💨','Soltar pum',launch(()=>toot(j)))
+  card('💨','Soltar pum',launch(()=>toot(j,other?.voice)))
+  if(near.length>(other?1:0)){
+   card('💞','Escolher amigo',()=>{
+    beginBook('Quem vai brincar?', 'Escolha alguém por perto.')
+    for(const a of near)card(a.child?'🙂':'⭐',a.name,()=>choices(j,a.root))
+   })
+  }
   card('⬆️','Pular',launch(()=>jump(j)))
   if(data.canMorph)card('🐲','Transformar',()=>choosePet(j,false))
   if(data.hasWand)card('🪄','Usar varinha',launch(()=>spell(j)))
@@ -218,17 +221,19 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
    m.body.rotation.x=.12*pulse
    return
   }
+  if(a.other&&(!a.other.root.visible||m.root.position.distanceTo(a.other.root.position)>5)){motions[j]=null;return}
+  if(a.reply&&t>=.38){speak(a.reply);a.reply=null}
   if(a.kind==='silly'){
    m.root.rotation.y=.13+.18*Math.sin(t*13)
    m.arms.forEach((arm,i)=>arm.rotation.z=sides[i]*(1.98+.4*Math.sin(t*14)))
    m.body.add(face);face.visible=true;return
   }
-  const b=models[a.other],v=m.root.position,w=b.root.position,d=v.distanceTo(w)
-  if(d>5||!b.root.visible)return
+  const b=a.other.child,v=m.root.position,w=a.other.root.position,d=v.distanceTo(w)
   const angle=Math.atan2(w.x-v.x,w.z-v.z)
-  m.root.rotation.y=angle;b.root.rotation.y=angle+pi
-  for(const child of [m,b]){
-   child.seat.position.z+=Math.max(0,d/2-.46)*Math.min(1,pulse*3)
+  m.root.rotation.y=angle
+  if(b)b.root.rotation.y=angle+pi
+  for(const child of b?[m,b]:[m]){
+   child.seat.position.z+=Math.max(0,b?d/2-.46:d-1.04)*Math.min(1,pulse*3)
    child.body.rotation.x=-.17*pulse
    child.arms.forEach((arm,i)=>{
     arm.rotation.x=-1.36+(a.kind==='tickle'?.35*Math.sin(24*t):0)
@@ -236,8 +241,8 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
    })
   }
   if(a.kind==='hug'){
-   heart.visible=true;heart.position.lerpVectors(v,w,.5);heart.position.y=2.5+t*.42;heart.scale.setScalar(pulse)
-  }else b.seat.position.y+=Math.abs(Math.sin(t*14))*.25
+   heart.visible=true;heart.position.lerpVectors(v,w,b?.5:.85);heart.position.y=2.5+t*.42;heart.scale.setScalar(pulse)
+  }else if(b)b.seat.position.y+=Math.abs(Math.sin(t*14))*.25
  }
  // The ball stays in the overworld, so the other player can join or leave freely.
  const football=group(world,64,.55,-30),velocity=new T.Vector3()

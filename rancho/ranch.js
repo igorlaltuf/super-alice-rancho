@@ -808,7 +808,7 @@ const narrator=new Audio()
 const cast={
  ...Object.fromEntries(girlVoices.map((voice,i)=>[voice,[girls[i],i]])),
  lion:['Juba','🦁'],giraffe:['Lili','🦒'],elephant:['Tico','🐘'],
- bella:['Tia Bella','👩🏻'],estrela:['Estrela','🦄'],nuvem:['Nuvem','🪽'],pipoca:['Pipoca','🦕'],
+ marina:['Marina','🧜‍♀️'],bella:['Tia Bella','👩🏻'],estrela:['Estrela','🦄'],nuvem:['Nuvem','🪽'],pipoca:['Pipoca','🦕'],
  faisca:['Faísca','🐲'],lua:['Lua','🦊'],algodao:['Algodão','🐰'],amora:['Amora','🦄'],
  trovao:['Trovão','🐉'],floco:['Floco','⛄']
 }
@@ -876,7 +876,7 @@ function conversation(...ids){
    return
   }
   const [who,text,audio]=clips[script[at++]]
-  const [name,avatar]=script[at-1].startsWith('sea')&&who==='helo'?['Marina','🧜‍♀️']:cast[who]
+  const [name,avatar]=cast[who]
   talking=who
   $('actor').innerHTML=typeof avatar==='number'?portrait(avatar):avatar
   $('speaker').textContent=name
@@ -923,7 +923,17 @@ const exchanges={
  house:['house','decorateHint'],closet:['closet','dressHint'],snow:['snow','flakes'],
  fairy:['fairy','wings'],'5':['5','shell']
 }
+// Explain controls once per visit. Conversations and mission dialogue stay repeatable.
+const hintsHeard=new Set()
+const controlHints=new Set([...girlVoices,...castPets.flatMap((_,i)=>['p'+i+'ride','p'+i+'fly']),'map','starGuide','star','journal','toysChest','house','closet','hats',
+ 'seaBoat','friends','savedGames','chooseKid','valleyTrain','trainTrip','treeHome','village',
+ 'playNotes','magicNotes','learnNotes','duetNotes','fly','shop'])
 function speak(id){
+ if(!id)return
+ if(controlHints.has(id)){
+  if(hintsHeard.has(id))return
+  hintsHeard.add(id)
+ }
  if(id==='snow'||id==='fairy'){
   if(lastRegion===id&&performance.now()-lastRegionAt<15000)return
   lastRegion=id;lastRegionAt=performance.now()
@@ -978,7 +988,7 @@ function launch(fn){return ()=>{book.close();fn()}}
 function hub(){
  if(action||studio)return
  if(selected>=0)leave()
- beginBook(document.title,'Escolha o que fazer agora.','menu')
+ beginBook(document.title,'Escolha o que fazer agora.')
  card('🎹','Vila da Música',launch(()=>visitGame(6)),'Instrumentos e oficinas')
  card('🏠','Casa da Alice',launch(()=>enterStudio('house')))
  card('👗','Guarda-roupa',launch(()=>enterStudio('outfit')))
@@ -996,7 +1006,7 @@ function hub(){
  card('🏡','Menu inicial',launch(showWelcome),'Salvar e voltar')
 }
 function options7(){
- beginBook('Mais opções','Use as setas ou o controle para escolher.','help')
+ beginBook('Mais opções','Use as setas ou o controle para escolher.')
  for(const [id,emoji,name] of [['bike',...rides[nextVehicle(wheels)]],['dance','💃','Dançar'],['hunt','🔑','Tesouro'],['goal','📖','Diário'],['music','🎵','Música'],['zoom','🔎','Zoom'],['home','🏡','Rancho']]){
   card(emoji,name,launch(()=>$(id).click()))
  }
@@ -1454,6 +1464,7 @@ function showMap(j=0){
   b.style.left=x+'%';b.style.top=y+'%';routes.append(b)
  }
  function draw(){
+  $('starAction').textContent=rainbow.visible?(runLocks[traveler]?'🚶 Andar':'🌈 Supercorrida'):'⭐ Buscar a próxima estrela'
   $('guitarTab').hidden=!!data.guitar
   $('guitarTab').setAttribute('aria-pressed',guides[traveler]?.key==='guitar')
   $('carpetTab').hidden=!!data.carpet
@@ -1495,7 +1506,6 @@ function showMap(j=0){
   b.disabled=data.stars.includes(i)
   b.onclick=()=>choose(x,z,'Estrela '+(i+1),'star'+i);stars.append(b)
  })
- $('starAction').textContent=rainbow.visible?'🌈 Supercorrida':'⭐ Buscar a próxima estrela'
  $('starAction').onclick=()=>starAction(traveler)
  $('mapTask').textContent=!data.chest?'🔑 '+data.keysFound.length+'/3 • '+places[nextClue()+6]:data.stars.length===5?'Arco-íris no campo de flores!':'Pegue as estrelas para criar um arco-íris!'
  $('mapDialog').showModal();speak('map')
@@ -1533,8 +1543,7 @@ function starAction(j=0){
  if(action)return
  $('mapDialog').close()
  if(rainbow.visible){
-  dash.boost(j,time);dash.audio(music)
-  say('🌈 Modo Nyan • 20 segundos!');speak('superRun')
+  setRunLock(j,!runLocks[j])
   return
  }
  const pos=j?buddyPos():player.position
@@ -1547,7 +1556,7 @@ function showStars(){
  rainbow.visible=data.stars.length===starSpots.length
  const b=$('starCount')
  b.textContent=rainbow.visible?'🌈 5/5':'⭐ '+data.stars.length+'/5'
- b.title=b.ariaLabel=rainbow.visible?'Ativar supercorrida':'Buscar a estrela mais próxima'
+ b.title=b.ariaLabel=rainbow.visible?'Alternar entre andar e correr':'Buscar a estrela mais próxima'
  $('run').classList.toggle('superRun',rainbow.visible)
  $('j2run').classList.toggle('superRun',rainbow.visible)
 }
@@ -1622,8 +1631,7 @@ function collectStars(pos){
   data.stars.push(i);showStars();save()
   chime(784);chime(988,.12);chime(1175,.24)
   if(rainbow.visible){
-   dash.boost(0,time);if(duo)dash.boost(1,time)
-   say('🌈 Modo Nyan liberado! • 5/5');speak('superRun')
+   say('🌈 Supercorrida para sempre! • 5/5');speak('superRun')
   }else say('★ '+data.stars.length+' de 5')
   guideText()
  }
@@ -2420,7 +2428,7 @@ function playPum(ctx,variant){
  burst(0,.58,125,46,13+variant,.45)
  burst(.67,.21,175+variant*28,82,3,.32)
 }
-function toot(j=0){
+function toot(j=0,preferred){
  if(time-puffStart<1.8||studio||action)return
  const i=j?partnerId:data.girl,m=models[i]
  if(!m)return
@@ -2447,8 +2455,8 @@ function toot(j=0){
  add(bella,'bella',3.2);add(snowPal,'floco',3.75)
  nearby.sort((a,b)=>a.d-b.d)
  if(nearby.length){
-  const id=nearby[puffCount++%Math.min(nearby.length,3)].voice
-  const variant=(puffCount-1)%3
+  const id=nearby.find(a=>a.voice===preferred)?.voice??nearby[0].voice
+  const variant=puffCount++%3
   const normal='pum'+id[0].toUpperCase()+id.slice(1)
   const react=()=>speak(variant===2&&clips[normal]?normal:'joke'+(variant%2)+id)
   if(audible)speechTimer=setTimeout(react,920)
@@ -2516,7 +2524,7 @@ renderer.domElement.onpointerdown=e=>{
  if(ray.intersectObject(millinery).length)return enterStudio('hats')
  if(ray.intersectObject(cottage).length)return enterStudio('house')
  for(let i=0;i<2;i++)if(nests[i].visible&&ray.intersectObject(nests[i]).length)return incubator(i+6)
- for(let i=0;i<models.length;i++)if(i!==data.girl&&i!==partnerId&&models[i].root.visible&&ray.intersectObject(models[i].root).length)return friendPage(i)
+ for(let i=0;i<models.length;i++)if(i!==data.girl&&i!==partnerId&&models[i].root.visible&&ray.intersectObject(models[i].root).length)return friendPage(i,j)
  if(ray.intersectObject(bella).length)return askBella()
  if(ray.intersectObject(chest).length)return hunt(j)
  for(const key of locks)if(key.visible&&ray.intersectObject(key).length)return walkTo(key.position.x,key.position.z)
@@ -2556,20 +2564,17 @@ function limit(v,airborne=flying){
 // Touch toggles stay latched. Keyboard and controller sprints last only while held.
 const runLocks=[false,false],padRun=[false,false]
 function powered(j){
- return rainbow.visible&&(dash.boosted(j,time)||isRunning(j))&&!action&&!seated(j?partnerId:data.girl)&&
+ return rainbow.visible&&isRunning(j)&&!action&&!seated(j?partnerId:data.girl)&&
   (j?p2Mount<0&&!secondVehicle&&!isSea(buddyPos().x,buddyPos().z):mountId<0&&!transport())
 }
 function dashFrame(){
  if(!rainbow.visible)return
- const left=dash.left(time),b=$('starCount')
- const label=left?'🌈 '+left+'s':'🌈 5/5'
- if(b.textContent!==label)b.textContent=label
  let play=false
  for(let j=0;j<(duo?2:1);j++){
   const id=j?partnerId:data.girl,m=models[id],active=powered(j)
   const moving=active&&m.root.position.distanceToSquared(contacts[id].last)>.00001
   dash.draw(j,m,moving,time)
-  if(active&&(moving||dash.boosted(j,time)))play=true
+  if(moving)play=true
  }
  dash.audio(music&&play)
 }
@@ -2586,7 +2591,6 @@ function setRunLock(j,on){
 }
 for(const j of [0,1])$(j?'j2run':'run').onclick=()=>{
  setRunLock(j,!runLocks[j])
- speak(runLocks[j]?'mgRun':'mgWalk')
 }
 onkeydown=e=>{
  if(train.active){
@@ -2947,7 +2951,7 @@ function animate(dt){
  const remaining=dir.length()
  const walk=remaining>0
  const previous=pos.clone()
- const fast=powered(0),running=fast||isRunning(0)
+ const fast=powered(0),running=isRunning(0)
  const pace=dt*(games.has(0,1)?7.2:flying?11:sailing?lagoon.aboard(0)?9:6.2:wheels==='bike'?8.9:wheels==='skate'?7.25:mountId>=0?7.8:fast?12.5:running?8.15:guided?6.3:4.65)
  altitude+=T.MathUtils.clamp((wheels==='carpet'?carpetHeight:flying?2.48:0)-altitude,-dt*3.7,dt*3.7)
  if(walk){
@@ -3571,15 +3575,15 @@ function enterStudio(mode){
  }
  if(mode==='house'){
   ;['🌷 Parede','🛏 Cama','🌼 Tapete','🧸 Enfeite'].forEach((s,j)=>edit(s,()=>{
-   data.room[j]=(data.room[j]+1)%4;speak('decorate')
+   data.room[j]=(data.room[j]+1)%4
   }))
   edit('👗 Roupas',()=>enterStudio('outfit'))
  }else{
-  edit('🙂 Criança',()=>{stylist=(stylist+1)%girls.length;speak(girlVoices[stylist])})
+  edit('🙂 Criança',()=>{stylist=(stylist+1)%girls.length})
   if(mode==='hats'){
    ;['🚫 Tirar','👒 Flores','🪄 Magia','❄️ Gorro',data.chest?'🏴‍☠️ Pirata':'🔒 Pirata'].forEach((name,i)=>edit(name,()=>changeHat(stylist,i)))
   }else{
-  edit('👕 Roupa',()=>{data.looks[stylist][0]=(data.looks[stylist][0]+1)%outfitColors.length;speak('outfit')})
+  edit('👕 Roupa',()=>{data.looks[stylist][0]=(data.looks[stylist][0]+1)%outfitColors.length})
   edit('👑 Acessório',()=>{const look=data.looks[stylist];look[1]=(look[1]+1)%4;if(shorts(stylist)&&look[1]===1)look[1]=2;if(look[1]!==3)look[2]=0})
   edit('↺ Original',()=>data.looks[stylist]=[0,0,0])
   edit('🏠 Casa',()=>enterStudio('house'))
@@ -3640,19 +3644,19 @@ function friendsMenu(){
   card(portrait(i),name,()=>friendPage(i),companion===i?'Com você':places[region(v.x,v.z)])
  })
 }
-function friendPage(i){
+function friendPage(i,j=0){
  if(i===data.girl||i===partnerId||action)return
  keys={}
- beginBook(girls[i],companion===i?'Adoro passear com você!':'Oi, '+girls[data.girl]+'! Vamos passear?',girlLine('talk',i))
+ beginBook(girls[i],companion===i?'Adoro passear com você!':'Oi, '+girls[j?partnerId:data.girl]+'! Vamos passear?',girlLine('talk',i))
  card(portrait(i),companion===i?'Até logo!':'Venha comigo!',launch(()=>{
   companion=companion===i?-1:i
   if(companion===i)walkers[i].pos.copy(player.position).add(point(-1.4,1))
-  if(companion===i)conversation(girlLine('yes'),girlLine('follow',i))
+  if(companion===i)speak(girlLine('follow',i))
   else speak(girlLine('bye',i))
  }),'',true)
- card('🤗','Interações',()=>trails.choices(0,i))
- card('📍','Encontrar',launch(()=>go(walkers[i].pos.x,walkers[i].pos.z)))
- card('💗','Dançar',launch(()=>{speak(girlLine('yes',i));walkers[i].dance=time+5;walkers[i].pos.copy(player.position).add(point(1.8,0));chime(660);chime(780,.22)}))
+ card('🤗','Interações',()=>trails.choices(j,models[i].root))
+ card('📍','Encontrar',launch(()=>go(walkers[i].pos.x,walkers[i].pos.z,true,j)))
+ card('💗','Dançar',launch(()=>{speak(girlLine('yes',i));walkers[i].dance=time+5;walkers[i].pos.copy(j?buddyPos():player.position).add(point(1.8,0));chime(660);chime(780,.22)}))
 }
 function animateFriend(m,speed,dance=false){
  m.root.visible=true;m.seat.position.set(0,0,0);m.seat.rotation.set(0,0,0)
@@ -3717,14 +3721,14 @@ function friendsFrame(dt){
   if(!nearView(v))m.root.visible=false
  }
 }
-function nearest(pos){
+function nearest(pos,j=0){
  const options=[]
  const add=(obj,fn,i=-1)=>options.push({d:pos.distanceTo(obj.position),fn,i})
  for(const p of pets)if(p.root.visible&&p.i!==mountId&&p.i!==p2Mount)add(p.root,()=>visit(p.i),p.i)
  add(millinery,()=>enterStudio('hats'))
  add(bella,askBella);add(cottage,()=>enterStudio('house'))
  for(let j=0;j<2;j++)if(nests[j].visible)add(nests[j],()=>incubator(j+6))
- for(const [i,m] of models.entries())if(i!==partnerId&&i!==data.girl&&m.root.visible)add(m.root,()=>friendPage(i))
+ for(const [i,m] of models.entries())if(i!==partnerId&&i!==data.girl&&m.root.visible)add(m.root,()=>friendPage(i,j))
  return options.sort((a,b)=>a.d-b.d)[0]
 }
 function interact(j){
@@ -3753,7 +3757,7 @@ function interact(j){
   return
  }
  const pos=j?models[partnerId].root.position:player.position
- const near=nearest(pos)
+ const near=nearest(pos,j)
  if(!near||near.d>4.8){
   if(here===10||here===11)return guideQuest(j)
   return hub()
@@ -3817,7 +3821,7 @@ function partnerFrame(dt){
   dir.subVectors(next,v)
   if(next===target&&dir.length()<.1){secondRoute.shift();dir.setScalar(0)}
  }
- const fast=powered(1),running=fast||isRunning(1)
+ const fast=powered(1),running=isRunning(1)
  const move=dir.lengthSq()>.001
  if(move){
   const speed=games.has(1,1)?7.2:flyingRide(secondVehicle)?11:p2Mount>=0||secondVehicle?8.3:fast?12.5:running?8.15:auto?6.3:5.2
@@ -4086,8 +4090,25 @@ function openVillage(){
  leave();keys={};touchDir.setScalar(0);village.menu()
 }
 landscape({T,world,group,box,cyl,ball,ring,bake,flower,wall})
+// Use the same recipient for the gesture, name, portrait and voice.
+function nearbyFriends(j){
+ const id=party()[j],pos=models[id].root.position,near=[]
+ function add(root,voice,child=null){
+  if(!root.visible)return
+  const d=pos.distanceTo(root.position)
+  if(d<4.8)near.push({root,child,voice,name:cast[voice][0],d})
+ }
+ models.forEach((m,i)=>{
+  if(i!==id&&m.seat.visible&&!seated(i)&&m.seat.position.y<1.7)add(m.root,girlVoices[i],m)
+ })
+ for(const p of pets)if(p.i!==mountId&&p.i!==p2Mount)add(p.root,castPets[p.i])
+ add(bella,'bella')
+ if(awake)add(snowPal,'floco')
+ for(const a of zoo)add(a.g,a.voice)
+ return near.sort((a,b)=>a.d-b.d)
+}
 const trails=trailGames({T,$,world,group,box,cyl,ball,ring,bake,flower,wall,pet,models,girls,
- data,save,beginBook,card,launch,speak,toot,say,chime,seated,goTo:go,now:()=>time,
+ data,save,beginBook,card,launch,speak,toot,say,chime,seated,nearbyFriends,shorts,goTo:go,now:()=>time,
  party:()=>duo?[data.girl,partnerId]:[data.girl],
  ready:j=>!action&&(j||!spell)&&(j?p2Mount<0&&!secondVehicle&&!buddyWet():mountId<0&&!transport()),
  stop:j=>{if(j){secondTrip=-1;secondRoute=[]}else leave()}

@@ -55,7 +55,7 @@ export function superRun({T,world,starGeo}){
   }
   return {draw,clear}
  }
- const ribbons=[ribbon(),ribbon()],until=[0,0]
+ const ribbons=[ribbon(),ribbon()]
  // Stream the track linked by the original page only during a powered run.
  const song=new Audio()
  song.preload='none';song.loop=true;song.volume=.28
@@ -72,10 +72,7 @@ export function superRun({T,world,starGeo}){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)audio(false)})
  return {
   audio,get playing(){return playing},
-  boost(j,time){until[j]=time+20},
-  boosted(j,time){return time<until[j]},
-  left(time){return Math.max(0,Math.ceil(Math.max(...until)-time))},
   draw(j,m,active,time){ribbons[j].draw(m,active,time)},
-  reset(){until.fill(0);ribbons.forEach(r=>r.clear());audio(false)}
+  reset(){ribbons.forEach(r=>r.clear());audio(false)}
  }
 }

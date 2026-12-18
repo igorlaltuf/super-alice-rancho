@@ -8,7 +8,9 @@ Jogo 3D em português para uma ou duas crianças explorarem o rancho, cuidarem d
 
 Toque no contador ⭐ ou em **Mapa → Buscar a próxima estrela** para ir até a estrela mais próxima. Repita até completar as cinco. Em dupla, as estrelas são compartilhadas.
 
-A quinta estrela ativa o modo Nyan por 20 segundos para os dois jogadores. Depois, corra a pé com **Shift**, **LT/L2** ou **🏃** para deixar um rastro de arco-íris e correr mais rápido pelo tempo que quiser. Toque em **🌈** para ganhar mais 20 segundos sem segurar o comando. A recompensa fica salva.
+A quinta estrela libera a supercorrida para sempre nessa partida, inclusive ao continuar o jogo. Sempre que uma das crianças corre a pé, ela ganha velocidade e deixa um rastro de arco-íris. A música do modo Nyan toca enquanto alguém estiver correndo. Ao parar ou caminhar, volta a música do rancho.
+
+Segure **Shift** ou **LT/L2** para correr. Na tela, toque em **🏃** para alternar entre andar e correr. Depois das cinco estrelas, **🌈** também alterna entre os dois modos.
 
 A música especial vem do [site Nyan Cat](https://www.nyan.cat/index.php?cat=original) durante a supercorrida e requer internet. A composição original é creditada a Daniwell-Aidn nos [créditos do site](https://www.nyan.cat/credits.php). Sem conexão, o poder continua funcionando com a música do rancho.
 
@@ -54,7 +56,7 @@ Para brincar, procure as placas no mundo e entre no círculo amarelo. Toque na p
 - Nas colinas, pule as barreiras de saco ou de unicórnio. A leste, escolha o aniversariante da festa ou corra contra a bola para chutar no campinho.
 - Perto do litoral, procure a varinha no Bosque das Fadas. Use-a em **Interações** junto dos cristais para descobrir 13 flores mágicas.
 
-**Interações** permite abraçar, fazer cócegas, fazer careta e soltar pum. Para abraçar e fazer cócegas, chegue perto de outra criança. J1 abre as interações com **I** e J2 com **U**.
+**Interações** permite abraçar, fazer cócegas, fazer careta e soltar pum. Chegue perto de outra criança, da Tia Bella, do Floco acordado ou de um animal. O menu mostra quem vai responder. Se houver mais de um por perto, toque em **Escolher amigo**. J1 abre as interações com **I** e J2 com **U**.
 
 Para pular a pé, use **Espaço** ou **C** (J1), **X** (J2), **RB/R1** no controle ou o botão **⬆️** na tela. Dá para pular correndo e passar por cima de cercas baixas. Em montarias voadoras, **Espaço** continua alternando entre voar e pousar.
 

@@ -44,6 +44,7 @@ profiles={
  'algodao':('jf_nezumi',.4,1.50,1.17),
  'amora':('af_sarah',.49,1.44,1.01),
  'trovao':('pm_santa',.76,1.58,1.05),
+ 'marina':('af_heart',.68,1.08,.94),
  'mare':('faber',0,1.19,.91)
 }
 for line in (root/'falas.txt').read_text().splitlines():
