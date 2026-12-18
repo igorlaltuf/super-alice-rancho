@@ -90,7 +90,7 @@ header,#tools{top:10px;gap:5px}header{left:9px;font-size:16px;padding:6px 9px}he
 #shelf button{flex-direction:column;gap:2px;font-size:clamp(14px,3vw,18px);padding:5px 0;background:#ffefd0;border:3px solid #fff}
 #shelf button.picked{border-color:#ed6481;color:#ab305a}
 #shelf canvas{width:min(23vw,23dvh,140px);height:auto;border-radius:20px}
-@media(max-height:550px){#shelf{grid-template-columns:repeat(5,1fr);gap:6px}#shelf canvas{width:min(15vw,29dvh,100px)}#shelf button{font-size:13px}#toyBox{width:min(650px,96vw)}}
+@media(max-height:550px){#shelf{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#shelf canvas{width:min(12vw,26dvh,88px)}#shelf button{font-size:clamp(10px,1.8vw,13px);min-width:0;overflow-wrap:anywhere}#toyBox{width:min(650px,96vw)}}
 
 #transport,#wheels{display:flex;flex-direction:column;align-items:flex-end;gap:9px}
 #transport{position:absolute;right:23px;top:90px}

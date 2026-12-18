@@ -1026,7 +1026,7 @@ function showTeam(){
 
 let model,player,selected=-1,destination=null,action=null,time=0,keys={},closeUp=false
 // The miniature and the toy in the character's hand share the same geometry.
-const toyNames=['Boneca','Ursinho','Macaquinho','Espada de balão','Carrinho']
+const itemNames=['Larinha','Urso de laço','Macaquinho','Espada de balão','Carrinho','Vara de pesca','Guitarra','Ursinho']
 function plush(i){
  const toy=group(world), fur=[0xeac389,0xb87139,0x883e20][i]
  const hair=0x3a1c1b, thread=0x241820, linen=0xffebcb, dress=0xd2ab68
@@ -1142,7 +1142,51 @@ function toyCar(){
  box(toy,0x87dcff,.46,.29,0,.07,.24,.58,.03)
  bake(toy);return toy
 }
+// The sitting bear has a broad rounded head, an embroidered muzzle and cream paws.
+function sittingBear(){
+ const toy=group(world),head=group(toy,0,.36,0)
+ const fur=0xb85822,cream=0xffdfb8,thread=0x221923
+ function seam(parent,coords){
+  const line=new T.CatmullRomCurve3(coords.map(p=>new T.Vector3(...p)))
+  mesh(parent,new T.TubeGeometry(line,14,.012,5,false),thread,0,0,0)
+ }
+ ball(toy,fur,0,-.5,0,.419,.532,.367)
+ ball(toy,cream,0,-.737,.268,.299,.264,.123)
+ ball(head,fur,0,0,0,.778,.654,.565)
+ for(const s of sides){
+  ball(head,fur,s*.58,.474,-.075,.21,.205,.131)
+  ball(head,cream,s*.58,.474,.019,.116,.115,.068)
+  ball(head,white,s*.42,.134,.453,.132,.128,.062)
+  ball(head,thread,s*.42,.133,.476,.112,.107,.061)
+  ball(head,white,s*.42+.034,.18,.529,.022)
+  ball(head,cream,s*.435,-.066,.469,.079,.046,.028)
+  const arm=group(toy,s*.351,-.502,.222)
+  arm.rotation.z=-s*.39;arm.rotation.x=-.33
+  ball(arm,fur,0,0,0,.137,.367,.151)
+  ball(arm,fur,0,-.259,0,.126,.15,.136)
+  const foot=group(toy,s*.442,-.841,.104)
+  foot.rotation.y=s*.5;foot.rotation.z=s*.32
+  ball(foot,fur,0,0,0,.212,.184,.258)
+  ball(foot,cream,0,0,.17,.186,.16,.116)
+  for(let k=-1;k<=1;k++){
+   const x=k*.064
+   seam(foot,[[x,.13,.21],[x,.093,.263-Math.abs(x)*.15],[x,.041,.283-Math.abs(x)*.13]])
+  }
+ }
+ ball(head,cream,0,-.132,.524,.305,.247,.118)
+ ball(head,thread,0,-.039,.624,.176,.094,.049)
+ ball(head,white,.092,-.014,.664,.017)
+ for(const s of sides){
+  seam(head,[[0,-.124,.643],[s*.035,-.197,.64],[s*.115,-.212,.635],[s*.158,-.156,.626]])
+  for(const [x,y] of [[.062,-.133],[.107,-.146],[.132,-.118]])ball(head,thread,x*s,y,.637-x*.04,.012)
+ }
+ bake(toy)
+ return toy
+}
+// Keep existing toy and equipment IDs stable in saved games.
+const newBear=7
 const toys=[plush(0),plush(1),plush(2),balloonSword(),toyCar()]
+toys[newBear]=sittingBear()
 const buddyToys=toys.map(t=>t.clone())
 const toyChest=group(world,-2.65,0,2.56)
 box(toyChest,0x16aeaa,0,.55,0,1.84,1.06,1.13,.13)
@@ -1154,8 +1198,13 @@ bake(toyChest);wall(-2.65,2.56,1.86,1.15,1.37)
 function arrangeToys(){
  // Keep the bear from saves made before the new toys were introduced.
  if(!data.toyVersion&&data.toy===3)data.toy=1
- data.toyVersion=2
- for(const t of toys)t.removeFromParent()
+ if(data.toyVersion!==3){
+  for(const field of ['toy','buddyToy']){
+   if(data[field]===0||data[field]==null)data[field]=newBear
+  }
+  data.toyVersion=3
+ }
+ toys.forEach(t=>t.removeFromParent())
  const toy=toys[data.toy]
  if(!toy)return
  model.body.add(toy)
@@ -1163,7 +1212,7 @@ function arrangeToys(){
  toy.rotation.set(-.2,.08,.16)
 }
 function arrangeBuddyToys(){
- for(const t of buddyToys)t.removeFromParent()
+ buddyToys.forEach(t=>t.removeFromParent())
  const toy=buddyToys[data.buddyToy]
  if(!duo||!toy)return
  const arm=models[partnerId].arms[0]
@@ -1187,14 +1236,13 @@ function holdToy(step,riding,dancing=false){
 }
 // The bear, rod and guitar have fixed slots. The chest fills the fourth slot.
 const fishingRod=5,guitar=6
-const itemNames=[...toyNames,'Vara de pesca','Guitarra']
-const itemIcons=['🪆','🧸','🐒','⚔️','🚗','🎣','🎸']
+const itemIcons=['🪆','🧸','🐒','⚔️','🚗','🎣','🎸','🧸']
 const hand=j=>j?'buddyToy':'toy'
 function equip(j,id){
  const field=hand(j)
  if(id!==fishingRod&&games.has(j,8))games.leave(j)
- const favorite=toys[id]&&id!==1?id:data[field]
- if(toys[favorite]&&favorite!==1)data[field+'Favorite']=favorite
+ const favorite=toys[id]&&id!==newBear?id:data[field]
+ if(toys[favorite]&&favorite!==newBear)data[field+'Favorite']=favorite
  data[field]=id
  if(j)arrangeBuddyToys();else arrangeToys()
  save()
@@ -1202,8 +1250,8 @@ function equip(j,id){
 function cycleItem(j){
  if(action||studio||atMenu||train.active||(j&&!duo))return
  const field=hand(j),id=data[field]
- const favorite=id>=0&&id<toys.length&&id!==1?id:data[field+'Favorite']??0
- const items=[1,fishingRod,favorite]
+ const favorite=toys[id]&&id!==newBear?id:data[field+'Favorite']??0
+ const items=[newBear,fishingRod,favorite]
  if(data.guitar)items.push(guitar)
  const next=items[(items.indexOf(id)+1)%items.length]
  equip(j,next);chime(587)
@@ -1325,8 +1373,8 @@ function openToys(j=0){
  renderer.setViewport(0,0,size,size)
  renderer.setScissor(0,0,size,size);renderer.setScissorTest(true)
  $('shelf').replaceChildren()
- for(const [i,toy] of toys.entries()){
-  const sample=toy.clone()
+ for(const i of [0,newBear,1,2,3,4]){
+  const sample=toys[i].clone()
   sample.scale.setScalar(.956);sample.rotation.set(.014,.09,0);sample.position.set(0,.03,0)
   studio.add(sample)
   renderer.render(studio,view)
@@ -1335,7 +1383,7 @@ function openToys(j=0){
   image.getContext('2d').drawImage(renderer.domElement,0,renderer.domElement.height-pixels,pixels,pixels,0,0,224,224)
   studio.remove(sample)
   const button=document.createElement('button')
-  button.append(image,toyNames[i])
+  button.append(image,itemNames[i])
   button.classList.toggle('picked',i===data[field])
   button.onclick=()=>take(i)
   $('shelf').append(button)
