@@ -20,21 +20,45 @@ Segure **Shift** ou **LT/L2** para correr. Na tela, toque em **🏃** para alter
 
 A música especial vem do [site Nyan Cat](https://www.nyan.cat/index.php?cat=original) durante a supercorrida e requer internet. A composição original é creditada a Daniwell-Aidn nos [créditos do site](https://www.nyan.cat/credits.php). Sem conexão, o poder continua funcionando com a música do rancho.
 
-## Brinquedos e transporte
+## Rancho e animais
 
-Toque no baú rosa e verde do rancho ou chegue perto dele e use **E** (J1), **F** (J2) ou **A** no controle. Cada criança começa com o novo ursinho na mão. O baú guarda a boneca Larinha, o novo ursinho, o urso de laço, o macaquinho, a espada de balão e o carrinho. **Guardar brinquedo** libera as mãos.
+Em uma partida nova, a criança começa a pé, de mãos vazias. Só o cavalo Canela mora no rancho. Alimente, escove e brinque com ele para montar. A montaria continua disponível nos dias seguintes.
 
-A **🎒 Mochila** troca o item na mão de cada criança. Use **Q** para J1, **Z** para J2 ou **R3** no controle. Os quatro itens são o ursinho, a vara de pesca, outro brinquedo do baú e a guitarra. A Larinha ocupa o espaço do brinquedo até você escolher outro.
+Em **Aventuras → Animais e ovos**, escolha um amigo e siga a seta. Convide os animais ou dê três carinhos a cada ovo no local da descoberta. Eles vão para o rancho. Amora e Trovão precisam de dois ciclos de cuidados para crescer.
+
+| Amigo | Onde encontrar |
+| --- | --- |
+| Estrela | Campo de Flores |
+| Nuvem | Colinas do Vento |
+| Pipoca | Savana Selvagem |
+| Lua | Floresta de Cristal |
+| Algodão | Cidade das Flores |
+| Ovo de Faísca | Mata das Copas |
+| Ovo de Amora | Bosque das Fadas |
+| Ovo de Trovão | Lago das Lanternas |
+
+## Itens de interação
+
+Toque no baú rosa e verde do rancho ou chegue perto dele e use **E** (J1), **F** (J2) ou **A** no controle. O baú guarda a boneca Larinha, o novo ursinho, o urso de laço, o macaquinho, a espada de balão e o carrinho. **Guardar brinquedo** libera as mãos.
+
+O botão **🎒 Itens** abre a categoria de interação. Para alternar os itens de mão, use **Q** para J1, **Z** para J2 ou **R3** no controle. Os quatro itens são o ursinho, a vara de pesca, outro brinquedo do baú e a guitarra. A Larinha ocupa o espaço do brinquedo até você escolher outro.
 
 Em **Mapa → 🎸 Guitarra**, siga a seta até a estrela perto da Vila da Música. Pegue a guitarra para liberar o instrumento para os dois jogadores. Cada toque em **🎸 Tocar** toca a próxima nota de “Brilha, Brilha”. No lago, a pescaria equipa a vara automaticamente. Lance a linha e puxe quando a boia brilhar.
 
-O botão 🚲 alterna entre bicicleta, skate, vassoura voadora e caminhada. O ícone mostra a próxima opção. Use **B** no teclado ou **LB/L1** no controle. J2 tem seu próprio botão de transporte e pode usar **G**. Perto de um animal disponível, **G** e **LB/L1** dão preferência à montaria.
+## Transportes
+
+Abra **🚲 Transportes** para escolher o que usar. Toque em um transporte bloqueado para marcar o caminho da conquista. A dupla compartilha as descobertas e cada criança escolhe como viajar. **B** (J1), **G** (J2) e **LB/L1** alternam as opções liberadas. Perto de um animal disponível, **G** e **LB/L1** dão preferência à montaria.
+
+- **Bicicleta** — procure a estrela ao lado do Campinho. Use **Mapa → Bike** e toque em **Pegar bicicleta** ao chegar.
+- **Skate** — brinque nas quatro atrações do Parque do Sol.
+- **Vassoura** — encontre as três borboletas do Bosque das Fadas.
+- **Capa de herói** — entre no Resgate de super-heróis e salve os três bichinhos. A capa é emprestada na missão. Ao vencer, você pode usá-la para voar por todo o mapa.
 
 ### Tapete mágico
 
 Escolha **✨ Tapete** no mapa e siga a seta até o Vale da Lua. Chegue perto da estrela flutuante e toque em **Pegar tapete**, ou use **E** (J1), **F** (J2) ou **A** no controle. O tapete levanta voo sozinho. Use os controles de movimento para voar e troque de transporte para pousar.
 
-A descoberta fica salva para a dupla. Depois, o tapete aparece logo após a vassoura no botão de transporte. Cada criança pode voar no seu próprio tapete.
+A descoberta fica salva para a dupla. Cada criança pode voar no seu próprio tapete.
 
 ## Roupas e mar
 
@@ -52,7 +76,7 @@ Os trilhos ficam no chão e contornam o rancho. O trem para na Praia, na Savana,
 
 ## Trilhas e brincadeiras
 
-Escolha um destino no mapa e siga a seta. Ela desaparece ao chegar ou quando você toca de novo no mesmo destino. Em dupla, selecione J1 ou J2 antes de marcar o lugar.
+O nome de cada região aparece por alguns segundos na chegada. Escolha um destino no mapa e siga a seta. Ela desaparece ao chegar ou quando você toca de novo no mesmo destino. Em dupla, selecione J1 ou J2 antes de marcar o lugar.
 
 Para brincar, procure as placas no mundo e entre no círculo amarelo. Toque na placa ou use **E**, **F** ou **A**. Os dois jogadores podem brincar juntos ou fazer atividades diferentes. Para sair, toque em **×** ou se afaste.
 

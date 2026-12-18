@@ -111,7 +111,7 @@ for(let i=-6;i<=6;i++){
  tree(i*3+(i===0?5:Math.abs(i)===5?-Math.sign(i)*2:0),-11-rnd()*3,1+rnd()*.7)
  ball(land,0x7fcb96,i*4,0,-91,7,4+rnd()*4,6)
 }
-for(let [x,z,s] of [[-9,-5.8,1.2],[3.2,-7,1.15],[10,-6,1.1],[-10,9,.77],[10.9,9,.77],[-5,9,.85]])tree(x,z,s)
+for(let [x,z,s] of [[-9,-5.8,1.2],[3.2,-7,1.15],[10,-6,1.1],[-13.7,11.8,.77],[13.7,11.8,.77],[-7,12.8,.85]])tree(x,z,s)
 // Collision footprints in world coordinates, expanded by the child's radius.
 // Register these before baking scenery, which merges the individual meshes.
 function wall(x,z,w,d,height=6,object=null){
@@ -211,8 +211,9 @@ function fence(x,z,n,angle=0){
  }
  for(let y of [.39,.88])box(a,0xffcb87,n*.8,y,.03,n*1.6,.19,.14)
 }
-fence(2,-5.4,5);fence(-10,-5,1,-pi/2);fence(10,-5,1,-pi/2)
-fence(-10,7.4,5);fence(2,7.4,5)
+fence(2,-5.4,7);fence(-13.2,-5,2,-pi/2);fence(13.2,-5,1,-pi/2)
+fence(-13.2,11,7);fence(2,11,7)
+for(const side of [-1,1])fence(side*13.2,7.8,2,-pi/2)
 function barn(){
  wall(-5.75,-6.29,5.1,4.22)
  const a=group(land,-5.75,0,-6.45)
@@ -278,13 +279,13 @@ for(let i=0;i<19;i++){
 }
 flower(pond,-1.18,.25,-1.1,pink,.27)
 for(let i=0;i<400;i++){
- let x=rnd()*22-11,z=rnd()*15-6
+ let x=rnd()*26-13,z=rnd()*17-6
  if(Math.abs(x-Math.min(0,-5.75+(z+5)*.64))<1.6||Math.hypot(x-8,z-1.3)<2.86)continue
  if(i%4===0)flower(land,x,.091,z,[white,gold,pink,0xc58afc][Math.floor(rnd()*4)],.11+rnd()*.1)
  else for(let k=-1;k<2;k++)ball(land,i%3?0x77c359:0xbde75d,x+k*.09,.066,z,.045,.12,.045).rotation.z=-k*.51
 }
 for(let i=0;i<30;i++){
- let x=rnd()*19-9.5,z=i<18?-5.5:7.45
+ let x=rnd()*26-13,z=i<18?-5.5:11
  if(Math.abs(x)<2||x<-3&&z<0)continue
  ball(land,i%2?0x51b777:0x73c653,x,.29,z,.69,.62,.72)
 }
@@ -634,11 +635,12 @@ function girl(i){
  return {root,body,legs,arms,seat,baseDress,shorts:shorts(i)}
 }
 const models=girls.map((_,i)=>girl(i))
-const species=['Unicórnio','Pégaso','Dinossauro','Dragão','Raposa lunar','Coelho alado','Unicórnio alado','Dragão do mar'],names=['Estrela','Nuvem','Pipoca','Faísca','Lua','Algodão','Amora','Trovão']
+const horse=8
+const species=['Unicórnio','Pégaso','Dinossauro','Dragão','Raposa lunar','Coelho alado','Unicórnio alado','Dragão do mar','Cavalo'],names=['Estrela','Nuvem','Pipoca','Faísca','Lua','Algodão','Amora','Trovão','Canela']
 function pet(id,x,z){
- const i=id===6?0:id===7?3:id
+ const i=id===6||id===horse?0:id===7?3:id
  const root=group(world,x,0,z),body=group(root),head=group(body,0,1.48,.56),wings=[],feet=[]
- const f=id===6?0xffbadd:id===7?0x6ee4d2:[0xffeefb,0xaadfff,0x75db92,0xc299ff,0xff984b,0xffc7e6][i],m=[0xfc76b2,0x568bea,0x218f78,0x8050c9,0xffdea8,0x9587fa][i]
+ const f=id===horse?0xce8450:id===6?0xffbadd:id===7?0x6ee4d2:[0xffeefb,0xaadfff,0x75db92,0xc299ff,0xff984b,0xffc7e6][i],m=id===horse?0x633630:[0xfc76b2,0x568bea,0x218f78,0x8050c9,0xffdea8,0x9587fa][i]
  ball(body,f,0,.86,0,.61,.59,.86)
  ball(body,white,0,.79,.43,.49,.46,.45)
  ball(head,f,0,0,0,.69,.658,.645)
@@ -653,12 +655,12 @@ function pet(id,x,z){
  }
  if(i<2){
   for(let j=0;j<5;j++){
-   let color=i===0?[pink,0xffae67,0xffdf60,0x50d7bb,0xa085ea][j]:j%2?m:white
+   let color=id===horse?(j===2?0xffead0:m):i===0?[pink,0xffae67,0xffdf60,0x50d7bb,0xa085ea][j]:j%2?m:white
    ball(head,color,(j-2)*.143,.471,.3-Math.abs(j-2)*.05,.192,.19,.234)
    ball(body,color,(j-2)*.105,.75+.084*Math.cos(j),-.959,.145,.442,.377).rotation.x=.57
    ball(body,color,0,1.71-j*.12,.05-j*.116,.185,.214,.236)
   }
-  if(!i)cyl(head,gold,0,.825,.235,.158,.762,.01).rotation.x=.27
+  if(!i&&id!==horse)cyl(head,gold,0,.825,.235,.158,.762,.01).rotation.x=.27
  }else if(i>=4){
   for(let s of sides){
    ball(head,white,s*.104,-.17,.59,.165,.129,.118)
@@ -709,8 +711,11 @@ function pet(id,x,z){
  root.rotation.y=x<0?.68:-.5
  return {root,head,feet,wings,body,tag,crown,i:id,x,z}
 }
-const pets=[pet(0,-4.65,.8),pet(1,.1,-3.3),pet(2,4.14,.43),pet(3,2.25,3.94),pet(4,-3,.3),pet(5,3,.3),pet(6,4,6),pet(7,-7,2)]
-const egg=group(world,2.25,0,3.94)
+const home=[[-9,1],[.3,-3.2],[10,7.8],[-10,7.8],[-5,7.6],[5,7.6],[11.5,-.9],[-.1,8.8],[3.3,.3]]
+// Locations of free animals and eggs before the children bring them home.
+const discovery=[[-5,18],[5,-26],[-59,14],[-27,-61],[-34,-29.7],[34,-29.7],[70,12],[-59,-27]]
+const pets=home.map(([x,z],i)=>pet(i,x,z))
+const egg=group(world,discovery[3][0],0,discovery[3][1])
 ball(egg,wood,0,.16,0,.62,.18,.55)
 for(let i=0;i<11;i++)ball(egg,gold,.48*Math.cos(i*.571),.23,.43*Math.sin(i*.571),.17,.128,.15)
 ball(egg,0xe3c2ff,0,.638,0,.405,.555,.405)
@@ -769,9 +774,18 @@ function portrait(i){
 $('emblem').textContent='☰'
 $('zoom').innerHTML=icon('zoom')
 $('music').innerHTML=icon('music')
-let data={medals:{},rings:[],safari:[],voice:true,room:[0,0,0,0],looks:girls.map(()=>[0,0,0]),growth:[0,0],finds:[],toy:0,keysFound:[],chest:false,shells:[],stars:[],friends:[],day:1,care:[0,0,0,0],girl:0,dragon:false}
+let data={pasture:1,medals:{},rings:[],safari:[],voice:true,room:[0,0,0,0],looks:girls.map(()=>[0,0,0]),growth:[0,0],finds:[],toy:-1,buddyToy:-1,keysFound:[],chest:false,shells:[],stars:[],friends:[],day:1,care:[0,0,0,0],girl:0,dragon:false}
 const originalSlot='rancho-encantado-v1'
 const blank=structuredClone(data)
+function preparePasture(entry){
+ // Legacy saves tracked care for the three starter animals, but not invitations.
+ if(entry?.care&&!entry.pasture){
+  const known=[0,1,2].filter(i=>data.care[i]||data.dragon||data.day>1)
+  data.friends=[...new Set([...data.friends,...known])]
+ }
+ while(data.care.length<pets.length)data.care.push(0)
+ data.pasture=1
+}
 let storage=originalSlot,atMenu=false,hasSave=false,canStore=true
 const slots=new Map()
 try{
@@ -788,6 +802,7 @@ try{
   hasSave=true;Object.assign(data,structuredClone(slots.get(storage)))
  }
 }catch{canStore=false}
+preparePasture(slots.get(storage))
 data.looks=girls.map((_,i)=>data.looks[i]||[0,0,0])
 function save(){
  if(atMenu)return
@@ -811,9 +826,17 @@ const cast={
  lion:['Juba','🦁'],giraffe:['Lili','🦒'],elephant:['Tico','🐘'],
  marina:['Marina','🧜‍♀️'],bella:['Tia Bella','👩🏻'],estrela:['Estrela','🦄'],nuvem:['Nuvem','🪽'],pipoca:['Pipoca','🦕'],
  faisca:['Faísca','🐲'],lua:['Lua','🦊'],algodao:['Algodão','🐰'],amora:['Amora','🦄'],
- trovao:['Trovão','🐉'],floco:['Floco','⛄']
+ canela:['Canela','🐴'],trovao:['Trovão','🐉'],floco:['Floco','⛄']
 }
-const castPets=['estrela','nuvem','pipoca','faisca','lua','algodao','amora','trovao']
+const castPets=['estrela','nuvem','pipoca','faisca','lua','algodao','amora','trovao','canela']
+function reuseLine(key,source,actor){
+ if(clips[source])clips[key]=[actor,...clips[source].slice(1)]
+}
+for(const task of ['food','comb','ball','feed','brush','play','ride'])
+ reuseLine('p8'+task,task==='play'?'p6play':'p0'+task,'canela')
+for(const i of [0,1,2])for(const line of ['wild','friend'])reuseLine('p'+i+line,'p4'+line,castPets[i])
+for(const key of Object.keys(clips))if(key.includes('faisca'))reuseLine(key.replace('faisca','canela'),key,'canela')
+reuseLine('meetHorse','welcome','canela')
 const balloon=$('speech')
 let greeted=false,dialogueToken=0,speechTimer,lastChat=[],talking='',chatOwner=null,lastRegion='',lastRegionAt=0
 // The title can play silently before the browser allows sound.
@@ -990,10 +1013,12 @@ function hub(){
  if(action||studio)return
  if(selected>=0)leave()
  beginBook(document.title,'Escolha o que fazer agora.')
+ card('🚲','Transportes',()=>travelMenu(0))
+ card('🎒','Itens de interação',()=>itemsMenu(0))
  card('🎹','Vila da Música',launch(()=>visitGame(6)),'Instrumentos e oficinas')
  card('🏠','Casa da Alice',launch(()=>enterStudio('house')))
  card('👗','Guarda-roupa',launch(()=>enterStudio('outfit')))
- card('🥚','Berçário',nursery)
+ card('🐴','Animais e ovos',()=>nursery(0),'Encontrar e cuidar')
  card('🎮','Como jogar',controlsHelp)
  card('❄️','Montanha',launch(()=>go(64,-62)),'Boneco de neve')
  card('🦋','Bosque das Fadas',launch(()=>go(64,19)),'Flores mágicas')
@@ -1008,7 +1033,7 @@ function hub(){
 }
 function options7(){
  beginBook('Mais opções','Use as setas ou o controle para escolher.')
- for(const [id,emoji,name] of [['bike',...rides[nextVehicle(wheels)]],['dance','💃','Dançar'],['hunt','🔑','Tesouro'],['goal','📖','Diário'],['music','🎵','Música'],['zoom','🔎','Zoom'],['home','🏡','Rancho']]){
+ for(const [id,emoji,name] of [['dance','💃','Dançar'],['hunt','🔑','Tesouro'],['goal','📖','Diário'],['music','🎵','Música'],['zoom','🔎','Zoom'],['home','🏡','Rancho']]){
   card(emoji,name,launch(()=>$(id).click()))
  }
  card('🧸','Baú de brinquedos',launch(()=>openToys()))
@@ -1018,7 +1043,7 @@ $('hub').onclick=hub
 $('exit7').onclick=()=>book.close()
 function controlsHelp(){
  beginBook('Controles','Joguem perto um do outro. Os prêmios são da dupla!','help')
- const rows=['Mochila • Q (J1), Z (J2) ou R3 no controle. Procure a guitarra no mapa.','A tela se divide quando vocês se afastam. No mapa, escolham J1 ou J2 antes do destino.','Analógico esquerdo ou direcional para andar','A para interagir, B para voltar ou descer','Y abre Aventuras, X abre o mapa','LB monta ou troca o veículo. RB pula.','Pular • Espaço (J1) ou X (J2). Interações • I ou U.','J1 usa setas, E e R. J2 usa WASD, F e G','B troca o veículo. V abre Aventuras.','Segure Shift ou LT/L2 para correr. Em dupla, Shift direito para J1 e esquerdo para J2.']
+ const rows=['Itens de interação • Q (J1), Z (J2) ou R3. Use Transportes para descobrir onde encontrar cada veículo.','A tela se divide quando vocês se afastam. No mapa, escolham J1 ou J2 antes do destino.','Analógico esquerdo ou direcional para andar','A para interagir, B para voltar ou descer','Y abre Aventuras, X abre o mapa','LB monta ou troca o veículo. RB pula.','Pular • Espaço (J1) ou X (J2). Interações • I ou U.','J1 usa setas, E e R. J2 usa WASD, F e G','B troca o veículo. V abre Aventuras.','Segure Shift ou LT/L2 para correr. Em dupla, Shift direito para J1 e esquerdo para J2.']
  for(const text of rows){const r=document.createElement('p');r.className='wide';r.textContent=text;r.style.cssText='grid-column:1/-1;margin:0';$('cards').append(r)}
 }
 function showTeam(){
@@ -1259,8 +1284,33 @@ function cycleItem(j){
  say(itemIcons[next]+' '+itemNames[next])
  if(!data.packHint){data.packHint=true;speak('pack');save()}
 }
-$('pack').onclick=()=>cycleItem(0)
-$('pack2').onclick=()=>cycleItem(1)
+function itemsMenu(j){
+ if(action||studio||j&&!duo)return
+ beginBook('Itens de interação • '+girls[party()[j]],'Escolha um item para brincar.')
+ const favorite=data[hand(j)+'Favorite']??0
+ for(const id of [newBear,favorite,fishingRod,guitar]){
+  const locked=id===guitar&&!data.guitar
+  card(itemIcons[id],itemNames[id],launch(()=>{
+   if(locked)return guide(j,guitarSpot.x,guitarSpot.z,'Guitarra','guitar')
+   equip(j,id)
+  }),locked?'🔒 Vila da Música':data[hand(j)]===id?'Na mão':'')
+ }
+ card('🧸','Baú de brinquedos',launch(()=>openToys(j)))
+ card('👐','Guardar',launch(()=>equip(j,-1)))
+ card('🪄','Varinha',launch(()=>{
+  if(data.hasWand)return trails.play(12,j)
+  const p=gameSites[12].entry
+  guide(j,p.x,p.z,'Varinha','wand')
+ }),data.hasWand?'Usar':'🔒 Bosque das Fadas')
+ card('❄️','Gelo',launch(()=>{
+  if(data.icePower)return ice.cast(j)
+  guide(j,64,-62,'Desafio do Floco','snow')
+ }),data.icePower?'Lançar':'🔒 Desafio do Floco')
+ card('🤗','Interações',()=>trails.choices(j))
+ card('🚲','Transportes',()=>travelMenu(j))
+}
+$('pack').onclick=()=>itemsMenu(0)
+$('pack2').onclick=()=>itemsMenu(1)
 function makeGuitar(){
  const g=group(world),red=0xdf325d
  ball(g,red,.04,0,0,.36,.37,.108)
@@ -1406,12 +1456,19 @@ switchGirl(data.girl)
 const tasks=['Alimentar','Escovar','Brincar'],items=['apple','brush','ball']
 const progress=v=>Number(!!(v&1))+Number(!!(v&2))+Number(!!(v&4))
 let area=0,mountId=-1,flying=false,altitude=0
-const home=[[-4.65,.8],[.1,-3.3],[4.14,.43],[2.25,3.94],[-4.4,4.12],[5.7,-3.1],[6.8,5.4],[-7.7,1.9]]
-function resident(i){return i>=6?data.growth[i-6]>=3:i<3||i===3&&data.dragon||data.friends.includes(i)}
-function wild(i){return (i===4||i===5)&&!resident(i)}
+const nestIds=[3,6,7]
+const walksOnly=i=>i===2||i===4||i===horse
+const hatchling=i=>i===6||i===7
+const eggStage=i=>i===3?(data.dragon?3:data.dragonPats||0):data.growth[i-6]
+function resident(i){
+ if(i===horse)return true
+ return nestIds.includes(i)?eggStage(i)>=3:data.friends.includes(i)
+}
+function wild(i){return !nestIds.includes(i)&&!resident(i)}
+function canRide(i){return resident(i)&&!young(i)&&(i!==horse||!!data.horseReady)}
 function layout(){
  for(const p of pets){
-  const [x,z]=wild(p.i)?[p.i===4?-34:34,-29.7]:home[p.i]
+  const [x,z]=wild(p.i)?discovery[p.i]:home[p.i]
   p.x=x;p.z=z;p.root.position.set(x,0,z)
  }
 }
@@ -1516,6 +1573,8 @@ function showMap(j=0){
   $('starAction').textContent=rainbow.visible?(runLocks[traveler]?'🚶 Andar':'🌈 Supercorrida'):'⭐ Buscar a próxima estrela'
   $('guitarTab').hidden=!!data.guitar
   $('guitarTab').setAttribute('aria-pressed',guides[traveler]?.key==='guitar')
+  $('bikeTab').hidden=!!data.bike
+  $('bikeTab').setAttribute('aria-pressed',guides[traveler]?.key==='bike')
   $('carpetTab').hidden=!!data.carpet
   $('carpetTab').setAttribute('aria-pressed',guides[traveler]?.key==='carpet')
   $('funTab').setAttribute('aria-pressed',guides[traveler]?.key==='marina')
@@ -1545,6 +1604,7 @@ function showMap(j=0){
   else guide(traveler,x,z,name,key)
  }
  $('guitarTab').onclick=()=>choose(guitarSpot.x,guitarSpot.z,'Guitarra • Vila da Música','guitar')
+ $('bikeTab').onclick=()=>choose(bikeSpot.x,bikeSpot.z,'Bicicleta • Campinho','bike')
  $('carpetTab').onclick=()=>choose(carpetSpot.x,carpetSpot.z,'Tapete • Vale da Lua','carpet')
  $('funTab').onclick=()=>choose(32,29,'Marina','marina')
  draw()
@@ -1576,8 +1636,8 @@ function region(x,z){
 }
 function guideText(){
  const nearPet=(area===1||area===2)&&wild(area+3)
- $('tip').textContent=guided?'Toque no chão para escolher outro caminho':area===9?'Nade até Marina ou embarque na ilha pirata!':area>=6?(data.chest?(area===8?'Toque no baú para trocar de chapéu!':'Tesouro encontrado!'):'Toque no baú para seguir as pistas!'):area===5?(data.shells.length<3?'Toque nas conchas para fazer um castelo!':'Seu castelo de areia está pronto!'):wheels?'Use as setas ou toque no chão para passear':nearPet?'Toque em '+names[area+3]+' para fazer um convite':area===0&&mountId<0?'Toque em um bichinho para cuidar ou montar':data.stars.length<5?'Procure as estrelas nos caminhos!':'Visite o arco-íris no campo de flores!'
- if(area===12)$('tip').textContent=data.rings.length===3?'⭐ Toque na estrela para repetir!':'⚡ '+data.rings.length+' / 3 • Toque nos aros para voar!'
+ $('tip').textContent=guided?'Toque no chão para escolher outro caminho':area===9?'Nade até Marina ou embarque na ilha pirata!':area>=6?(data.chest?(area===8?'Toque no baú para trocar de chapéu!':'Tesouro encontrado!'):'Toque no baú para seguir as pistas!'):area===5?(data.shells.length<3?'Toque nas conchas para fazer um castelo!':'Seu castelo de areia está pronto!'):wheels?'Use as setas ou toque no chão para passear':nearPet?'Toque em '+names[area+3]+' para fazer um convite':area===0&&mountId<0?(data.horseReady?'Aventuras → Animais e ovos para explorar':'Cuide de Canela para montar!'):data.stars.length<5?'Procure as estrelas nos caminhos!':'Visite o arco-íris no campo de flores!'
+ if(area===12)$('tip').textContent=!unlocked('cape')?'🦸 Resgate três bichinhos para ganhar a capa!':data.rings.length===3?'⭐ Toque na estrela para repetir!':'⚡ '+data.rings.length+' / 3 • Toque nos aros para voar!'
  if(area===13)$('tip').textContent='🐾 '+data.safari.length+' / 3 • Toque nos animais!'
  if(area===10||area===11){
   const done=area===10?snowPal.visible:fairyBloom.visible
@@ -1664,7 +1724,7 @@ function collectShell(pos){
 function explore(pos){
  const here=region(pos.x,pos.z)
  if(here!==area){area=here;guideText();if(here===2)speak('shop')
-  if(here===12&&data.rings.length<3)conversation('heroes','heroHelp')
+  if(here===12&&unlocked('cape')&&data.rings.length<3)conversation('heroes','heroHelp')
   if(here===13)conversation('wilds','wildHelp')
   if(here===10||here===11)speak(here===10?'snow':'fairy')}
  $('home').hidden=pos.length()<6
@@ -1686,7 +1746,7 @@ function collectStars(pos){
  }
 }
 function ride(i){
- if(young(i)||i===p2Mount||action)return
+ if(!canRide(i)||i===p2Mount||action)return
  if(flyingRide(wheels)){flying=false;altitude=0}
  wheels=''
  mountId=i
@@ -1697,7 +1757,7 @@ function ride(i){
  leave();refresh();chime(740)
 }
 function toggleFlight(){
- if(mountId<0||[2,4].includes(mountId))return
+ if(mountId<0||walksOnly(mountId))return
  if(flying&&isSea(player.position.x,player.position.z))return say('Pouse na areia da ilha!')
  flying=!flying;if(flying)speak(mountId===1?'fly':petLine('fly',mountId))
  if(!flying){limit(player.position);if(destination)limit(destination)}
@@ -1735,9 +1795,11 @@ function dismount(){
 $('fly').onclick=toggleFlight
 $('off').onclick=dismount
 function invite(i,j=0){
+ if(!wild(i))return
+ if((j?buddyPos():player.position).distanceTo(pets[i].root.position)>4.5)return trackPet(i,j)
  data.friends.push(i)
  conversation(petLine('friend',i),girlLine('yes',j?partnerId:data.girl))
- if(!j)leave()
+ if(!j||selected===i)leave()
  save()
  const p=pets[i];[p.x,p.z]=home[i];p.root.position.set(p.x,0,p.z);refresh()
  say(names[i]+' aceitou! Toque na casinha para voltar.')
@@ -1897,7 +1959,30 @@ carpet.visible=secondCarpet.visible=false
 giftCarpet.position.copy(carpetSpot)
 const carpetStar=group(giftCarpet,0,1.34,0)
 badge(carpetStar,.43);bake(carpetStar)
+const bikeSpot=point(69,-22)
+const giftBike=bike.clone()
+world.add(giftBike)
+giftBike.position.copy(bikeSpot)
+giftBike.rotation.y=-1.13
+const bikeStar=group(giftBike,0,2,0)
+badge(bikeStar,.38);bake(bikeStar)
+function bikePrompt(j){
+ if(data.bike||(j?buddyPos():player.position).distanceTo(bikeSpot)>3)return
+ return ['🚲 Pegar bicicleta',()=>{
+  if(data.bike)return
+  data.bike=true;giftBike.visible=false
+  stopRoute(j)
+  guides.forEach((g,k)=>{if(g?.key==='bike')guides[k]=null})
+  useVehicle(j,'bike')
+  save();say('🚲 Bicicleta liberada!');chime(784);chime(1047,.15)
+ }]
+}
 function carpetFrame(){
+ giftBike.visible=!data.bike
+ if(giftBike.visible){
+  bikeStar.rotation.y=time*2
+  bikeStar.position.y=2+.16*Math.sin(time*3)
+ }
  giftCarpet.visible=!data.carpet
  if(!giftCarpet.visible)return
  giftCarpet.position.y=.62+.15*Math.sin(time*2)
@@ -1928,16 +2013,65 @@ function carpetPrompt(j){
   for(let i=0;i<4;i++)chime(523*2**(i/4),i*.12)
  }]
 }
-const flyingRide=id=>id==='broom'||id==='carpet'
+const flyingRide=id=>id==='broom'||id==='carpet'||id==='cape'
 const buddyAltitude=()=>secondVehicle==='carpet'?carpetHeight:secondFlying?2.18:0
-const vehicles=['','bike','skate','broom','carpet']
-const rides={'':['🚶','A pé'],bike:['🚲','Bike'],skate:['🛹','Skate'],broom:['🧹','Vassoura'],carpet:['✨','Tapete']}
-const nextVehicle=id=>id==='broom'&&!data.carpet?'':vehicles[(vehicles.indexOf(id)+1)%vehicles.length]
+const vehicles=['bike','skate','broom','carpet','cape']
+const rides={'':['🚶','A pé'],cape:['🦸','Capa de herói'],bike:['🚲','Bicicleta'],skate:['🛹','Skate'],broom:['🧹','Vassoura'],carpet:['✨','Tapete']}
+function unlocked(id){
+ if(!id)return true
+ if(id==='cape')return !!data.medals[2]
+ if(id==='skate')return !!data.medals[4]
+ if(id==='broom')return [3,4,5].every(k=>data.finds.includes(k))
+ return vehicles.includes(id)&&!!data[id]
+}
+function nextVehicle(id){
+ const options=['',...vehicles.filter(unlocked)]
+ return options[(options.indexOf(id)+1)%options.length]
+}
+function useVehicle(j,id){
+ if(!unlocked(id))return
+ if((j?buddyWet():sailing)&&id)return say('Volte para a areia para usar esse transporte.')
+ if(j){
+  if(p2Mount>=0)partnerOff()
+  if(p2Mount<0)setBuddyVehicle(id)
+ }else setWheels(id)
+}
+function travelMenu(j){
+ if(action||studio||j&&!duo)return
+ beginBook('Transportes • '+girls[party()[j]],'Toque no cadeado para seguir a seta até a missão.')
+ const clues={
+  bike:['Campinho',bikeSpot],carpet:['Vale da Lua',carpetSpot],
+  skate:['Brinque no parque',gameSites[4].entry],
+  broom:['Ache 3 borboletas',questItems.slice(3).find(g=>g.visible)?.position],
+  cape:['Resgate 3 bichinhos',gameSites[2].entry]
+ }
+ const active=j?secondVehicle:wheels
+ card('🚶','A pé',launch(()=>useVehicle(j,'')))
+ for(const id of vehicles){
+  const [icon,label]=rides[id],[clue,spot]=clues[id],ready=unlocked(id)
+  card(icon,label,launch(()=>{
+   if(ready)return useVehicle(j,active===id?'':id)
+   stopRoute(j);guide(j,spot.x,spot.z,label+' • '+clue,id)
+  }),ready?(active===id?'Descer':'Usar'):'🔒 '+clue)
+ }
+ card('🐴','Montarias',()=>nursery(j),'Animais e ovos')
+ card('🚂','Trenzinho',()=>train.ticket(j),'Estações')
+ card('🏴‍☠️','Barco pirata',launch(()=>guide(j,boat.position.x,boat.position.z,'Barco pirata','boat')),'Embarque no píer')
+ const child=party()[j],surf=shorts(child)
+ card(surf?'🏄':'🧜‍♀️',surf?'Prancha':'Cauda',launch(()=>{
+  if(!data.marinaDone)return guide(j,32,29,'Marina','marina')
+  data.plainSwim??={}
+  data.plainSwim[child]=!data.plainSwim[child];save()
+  say(data.plainSwim[child]?'Natação':'Entre no mar para usar!')
+ }),data.marinaDone?(data.plainSwim?.[child]?'Usar no mar':'Trocar por natação'):'🔒 Ajude Marina')
+ card('🎒','Itens de interação',()=>itemsMenu(j))
+ if(duo)card('🎮','Mudar para J'+(2-j),()=>travelMenu(1-j))
+}
 function transport(){
  return sailing?lagoon.aboard(0)?'boat':'swim':wheels
 }
 function setWheels(id){
- if(action||sailing)return
+ if(action||sailing||!unlocked(id))return
  if(games.has(0))games.leave(0)
  if(isSea(player.position.x,player.position.z)&&!flyingRide(id)){
   if(flyingRide(wheels))dismount()
@@ -1949,16 +2083,19 @@ function setWheels(id){
  leave();refresh();chime(flying?990:660)
 }
 function vehicleControls(){
- const [icon,label]=rides[nextVehicle(wheels)],button=$('bike')
- button.innerHTML=icon+' <span>'+label+'</span>'
- button.ariaLabel=label;button.title=label+' (B)'
+ const button=$('bike')
+ button.innerHTML=(wheels?rides[wheels][0]:'🚲')+' <span>Transportes</span>'
+ button.ariaLabel='Transportes';button.title='Transportes (B)'
  $('wheels').hidden=sailing
  $('riding').hidden=sailing||(!wheels&&mountId<0)
- $('fly').hidden=mountId<0||[2,4].includes(mountId)
+ $('fly').hidden=mountId<0||walksOnly(mountId)
  $('off').textContent=mountId<0?'A pé':'Desmontar'
 }
-function cycleVehicle(){setWheels(nextVehicle(wheels))}
-$('bike').onclick=cycleVehicle
+function cycleVehicle(){
+ if(!wheels&&!nextVehicle(''))return travelMenu(0)
+ setWheels(nextVehicle(wheels))
+}
+$('bike').onclick=()=>travelMenu(0)
 function isSea(x,z){
  return z>23.5&&!islands.some(([cx,cz])=>((x-cx)/10)**2+((z-cz)/7.7)**2<1)
 }
@@ -1966,7 +2103,7 @@ function crossShore(pos,previous){
  const wet=isSea(pos.x,pos.z)
  $('wheels').hidden=sailing||flying&&mountId>=0
  if(wet&&mountId>=0&&!flying){
-  if([2,4].includes(mountId)){
+  if(walksOnly(mountId)){
    const pet=pets[mountId]
    pet.root.position.copy(previous);pet.root.position.y=previous.z>32?.17:0;pet.x=previous.x;pet.z=previous.z
    pet.root.scale.setScalar(1);pet.head.position.z=.56
@@ -1992,7 +2129,7 @@ function drive(pos,moved){
  helmet.position.y=1.56*(1-helmet.scale.y)
  const toy=toys[data.toy]
  if(toy&&!cycling&&toy.parent!==model.body){arrangeToys();holdToy(0,false)}
- if(!id||sailing)return
+ if(!id||sailing||id==='cape')return
  if(carpet.visible)return glide(carpet,model,altitude)
  if(broom.visible)return flyBroom(broom,model,altitude)
  const vehicle=cycling?bike:board
@@ -2274,38 +2411,56 @@ $('bye').onclick=()=>$('bella').close()
 
 // The two optional hatchlings grow independently of the original dragon quest.
 const nests=[6,7].map(i=>{
- const g=group(world,home[i][0],0,home[i][1])
+ const g=group(world,discovery[i][0],0,discovery[i][1])
  ball(g,wood,0,.202,0,.63,.19,.53)
  for(let j=0;j<12;j++)ball(g,gold,.51*Math.cos(j*.524),.295,.42*Math.sin(j*.524),.141,.126,.146)
  ball(g,i===6?0xffa8d1:0x70d8dc,0,.755,0,.434,.59,.446)
  for(let j=0;j<8;j++)ball(g,white,.389*Math.sin(j*2.41),.704+.21*Math.sin(j*4),.39*Math.cos(j*2.41),.083)
  bake(g);return g
 })
-function nursery(){
- if(action)return
- beginBook('Berçário mágico','Escolha um ovo e dê carinho.','nursery')
- for(let i of [6,7]){
-  const stage=data.growth[i-6]
-  card(stage<3?'🥚':i===6?'🦄':'🐉',names[i],()=>incubator(i),stage<3?'Ovo • '+stage+'/3':stage<6?'Filhote':stage<9?'Jovem':'Adulto')
- }
- card('🐉','Faísca',launch(()=>go(2,3)),data.dragon?'Já nasceu!':'Cuide de Estrela, Nuvem e Pipoca',true)
+const petIcons=['🦄','🪽','🦕','🐲','🦊','🐰','🦄','🐉','🐴']
+function nearMount(i,j){
+ const p=pets[i]
+ return canRide(i)&&i!==mountId&&i!==p2Mount&&i!==selected&&
+  (j?buddyPos():player.position).distanceTo(p.root.position)<3.3
 }
-function incubator(i){
- const stage=data.growth[i-6]
- if(stage>=3){
-  beginBook(names[i],stage>=9?'Já pode montar!':'Dê comida, escove e brinque para crescer.','care')
-  card(i===6?'🦄':'🐉','Visitar '+names[i],launch(()=>go(pets[i].root.position.x+(i===6?-1.72:1.72),pets[i].root.position.z+.48)),'',true)
-  return
+function trackPet(i,j){
+ const [x,z]=resident(i)?[pets[i].root.position.x,pets[i].root.position.z]:discovery[i]
+ stopRoute(j);guide(j,x,z,names[i],'pet'+i)
+}
+function nursery(j=0){
+ if(action)return
+ beginBook('Animais e ovos','Escolha quem procurar. Siga a seta até o seu amigo!')
+ for(const i of [horse,0,1,2,4,5,...nestIds]){
+  const found=resident(i),inEgg=!found&&!wild(i)
+  const where=found?(canRide(i)?'Encontrar':'Cuidar'):places[region(...discovery[i])]
+  const mount=nearMount(i,j)
+  card(inEgg?'🥚':petIcons[i],names[i],launch(()=>{
+   if(!mount)return trackPet(i,j)
+   if(j)return mountPartner(pets[i])
+   if(mountId>=0)dismount()
+   if(mountId<0&&!sailing)ride(i)
+  }),mount?'Montar agora':where)
  }
- beginBook('Ovo de '+names[i],'💗'.repeat(stage)+'🤍'.repeat(3-stage),stage?petLine(stage===1?'crack':'last',i):'egg')
+ if(duo)card('🎮','Mudar para J'+(2-j),()=>nursery(1-j))
+}
+function incubator(i,j=0){
+ if(resident(i))return
+ if((j?buddyPos():player.position).distanceTo(point(...discovery[i]))>3.5)return trackPet(i,j)
+ const stage=eggStage(i)
+ beginBook('Ovo de '+names[i],'💗'.repeat(stage)+'🤍'.repeat(3-stage),stage&&i!==3?petLine(stage===1?'crack':'last',i):'egg')
  card('💗','Dar carinho',()=>{
-  data.growth[i-6]++;save();refresh();chime(466+90*stage)
-  if(data.growth[i-6]===3){
-   book.close();go(home[i][0]+(i===6?-1.72:1.72),home[i][1]+.48);say(names[i]+' nasceu!');conversation('baby',petLine('born',i))
-  }else incubator(i)
+  if(i===3){
+   data.dragonPats=stage+1
+   data.dragon=data.dragonPats===3
+  }else data.growth[i-6]++
+  save();refresh();chime(466+90*stage)
+  if(resident(i)){
+   book.close();say(names[i]+' nasceu e foi para o rancho!');conversation('baby',petLine('born',i))
+  }else incubator(i,j)
  },'Faltam '+(3-stage),true)
 }
-function young(i){return i>=6&&data.growth[i-6]<9}
+function young(i){return hatchling(i)&&data.growth[i-6]<9}
 function grow(i){
  if(!young(i)||data.care[i]!==7)return false
  data.growth[i-6]+=3
@@ -2315,7 +2470,6 @@ function grow(i){
  return true
 }
 
-while(data.care.length<pets.length)data.care.push(0)
 layout()
 function refresh(){
  guideText()
@@ -2325,11 +2479,11 @@ function refresh(){
  $('goal').innerHTML=icon('heart')+total+' / '+(pets.filter(p=>resident(p.i)).length*3)
  $('day').textContent='Dia '+data.day+'  •  '+(total<5?'Manhã':total<9?'Tarde':'Entardecer')
  egg.visible=!data.dragon
- $('next').hidden=!data.care.slice(0,4).every(v=>v===7)
+ $('next').hidden=!dailyCareDone()
  sun.color.set(total<5?0xffefce:total<9?0xffdfaa:0xffc08e)
  for(let p of pets){
-  p.root.visible=p.i>=6?resident(p.i):p.i!==3||data.dragon
-  if(p.i>=6){
+  p.root.visible=wild(p.i)||resident(p.i)
+  if(hatchling(p.i)){
    nests[p.i-6].visible=!p.root.visible
    if(p.i!==mountId&&p.i!==p2Mount)p.root.scale.setScalar([0, .49, .73, 1][Math.floor(data.growth[p.i-6]/3)])
   }
@@ -2347,7 +2501,7 @@ function say(s){
 function journal(){
  keys={}
  $('entries').innerHTML=pets.filter(p=>resident(p.i)).map(p=>'<p>'+species[p.i]+' '+names[p.i]+' '+icon('heart')+' '+progress(data.care[p.i])+'/3</p>').join('')
- $('explain').textContent='Toque no chão ou use as setas. B troca o transporte. Procure o tapete mágico no Vale da Lua! R para descer. Entre no mar para nadar. Embarque perto da ilha pirata. No mapa, toque em um destino para mostrar ou apagar a seta. Escolha um animal para montar. Espaço pula a pé ou alterna o voo na montaria, R desmonta e M abre o mapa. Convide Lua na floresta e Algodão na cidade. '+(!data.dragon?'Complete os cuidados de Estrela, Nuvem e Pipoca para chocar o ovo.':'Cuide dos quatro primeiros amigos para liberar o próximo dia.')
+ $('explain').textContent='Alimente, escove e brinque com Canela para montar. Procure os outros animais e ovos em Aventuras → Animais e ovos. Use Transportes para encontrar veículos e Itens para escolher o que levar na mão.'
  $('journal').showModal();speak('journal')
 }
 $('goal').onclick=$('help').onclick=journal
@@ -2387,7 +2541,8 @@ function openCare(first=true){
   $('care').lastChild.append(extra)
   return
  }
- extra.id='mount';extra.textContent=young(i)?(data.growth[i-6]<6?'Filhote':'Jovem'):'Montar';extra.disabled=young(i)
+ extra.id='mount';extra.textContent=young(i)?(data.growth[i-6]<6?'Filhote':'Jovem'):'Montar';extra.disabled=!canRide(i)
+ if(i===horse&&!data.horseReady)extra.textContent='🔒 Cuide de mim'
  extra.onclick=()=>ride(i)
  tasks.forEach((task,k)=>{
   let b=document.createElement('button'),done=data.care[i]&(1<<k)
@@ -2412,18 +2567,23 @@ for(let j=0;j<4;j++){
  for(let s of sides)ball(a,pink,s*.066,0,0,.099,.162,.087).rotation.z=-s*.61
  hearts.push(a)
 }
-function checkDragon(){
- if(data.dragon||!data.care.slice(0,3).every(v=>v===7))return false
- data.dragon=true;say('O ovo abriu! Faísca chegou ao rancho!');conversation('baby','p3born');return true
+function dailyCareDone(){return pets.every(p=>!resident(p.i)||data.care[p.i]===7)}
+function befriendHorse(i){
+ if(i!==horse||data.horseReady||data.care[i]!==7)return false
+ data.horseReady=true
+ say('🐴 Você já pode montar no Canela!')
+ return true
 }
 function finish(){
  const {i,k}=action
  action=null
  data.care[i]|=1<<k
  chime(660);chime(880,.14)
- if(grow(i)||checkDragon()){
+ if(befriendHorse(i)){
+  openCare(false)
+ }else if(grow(i)){
   leave()
- }else if(data.care.slice(0,4).every(v=>v===7)&&i<4){
+ }else if(dailyCareDone()){
   say('Que dia feliz! Abra o diário para começar outro dia.');leave()
  }else if(data.care[i]===7){say(names[i]+' ganhou uma coroa de flores!');leave()}
  else openCare(false)
@@ -2543,6 +2703,10 @@ renderer.domElement.onpointerdown=e=>{
   if(guitarPrompt(j))return interact(j)
   return walkTo(guitarSpot.x,guitarSpot.z)
  }
+ if(giftBike.visible&&ray.intersectObject(giftBike).length){
+  if(bikePrompt(j))return interact(j)
+  return walkTo(bikeSpot.x,bikeSpot.z)
+ }
  if(giftCarpet.visible&&ray.intersectObject(giftCarpet).length){
   if(carpetPrompt(j))return interact(j)
   return walkTo(carpetSpot.x,carpetSpot.z)
@@ -2572,7 +2736,7 @@ renderer.domElement.onpointerdown=e=>{
  if(awake&&ray.intersectObject(snowPal).length)return snowAsk()
  if(ray.intersectObject(millinery).length)return enterStudio('hats')
  if(ray.intersectObject(cottage).length)return enterStudio('house')
- for(let i=0;i<2;i++)if(nests[i].visible&&ray.intersectObject(nests[i]).length)return incubator(i+6)
+ for(let i=0;i<2;i++)if(nests[i].visible&&ray.intersectObject(nests[i]).length)return incubator(i+6,j)
  for(let i=0;i<models.length;i++)if(i!==data.girl&&i!==partnerId&&models[i].root.visible&&ray.intersectObject(models[i].root).length)return friendPage(i,j)
  if(ray.intersectObject(bella).length)return askBella()
  if(ray.intersectObject(chest).length)return hunt(j)
@@ -2584,7 +2748,7 @@ renderer.domElement.onpointerdown=e=>{
   const dx=(v.x+1)*pane.width/2-px,dy=(1-v.y)*pane.height/2-py
   if(Math.hypot(dx,dy)<29||ray.intersectObject(star).length)return walkTo(star.position.x,star.position.z)
  }
- if(egg.visible&&ray.intersectObject(egg).length)return conversation('dragonEgg','dragonHint')
+ if(egg.visible&&ray.intersectObject(egg).length)return incubator(3,j)
  const hit=ray.intersectObjects(pets.filter(p=>p.root.visible).map(p=>p.root))[0]
  if(hit){
   let o=hit.object
@@ -2700,7 +2864,7 @@ onkeydown=e=>{
  if(e.code==='KeyG'&&duo)partnerRide()
  if(e.code==='KeyM')showMap()
  if(e.code==='KeyB')cycleVehicle()
- if(e.code==='KeyK')setWheels('skate')
+ if(e.code==='KeyK')unlocked('skate')?setWheels('skate'):travelMenu(0)
  if(e.code==='KeyR')mountId<0&&!wheels?(selected>=0&&!destination&&!wild(selected)&&ride(selected)):dismount()
  if(e.code==='Escape')selected>=0||destination?leave():showWelcome()
  if(e.code==='KeyE')interact(0)
@@ -2713,6 +2877,34 @@ const partnerCam=cam.clone(),partnerSun=sun.clone()
 world.add(partnerSun);partnerSun.visible=false
 const views=[{cam,focus,sun},{cam:partnerCam,focus:new T.Vector3(),sun:partnerSun}]
 const buddyPos=()=>models[partnerId].root.position
+// Each player tracks crossings independently, even before the camera splits.
+const arrivals=views.map(()=>{
+ const label=document.createElement('div')
+ label.className='areaName'
+ document.body.append(label)
+ return {label,region:-1,animation:null}
+})
+function showArrivals(){
+ for(const [j,state] of arrivals.entries()){
+  const id=j?secondArea():area
+  const pane=views[split?j:0],label=state.label
+  if(id!==state.region){
+   state.region=id
+   state.animation?.cancel()
+   if(id<0||j&&!split&&id===area)continue
+   label.textContent=(duo&&!split&&area!==secondArea()?'J'+(j+1)+' • ':'')+places[id]
+   state.animation=label.animate([
+    {opacity:0},{opacity:1,offset:.18},{opacity:1,offset:.71},{opacity:0}
+   ],{duration:2700,easing:'ease-in-out'})
+  }
+  if(state.animation?.playState!=='running')continue
+  const shared=duo&&!split&&area!==secondArea()
+  label.style.left=(pane.x+pane.width/2)+'px'
+  label.style.top=(pane.y+pane.height*.3+(shared&&j?40:0))+'px'
+  label.style.maxWidth=pane.width*.76+'px'
+  label.style.fontSize=Math.max(16,Math.min(32,pane.width/19,pane.height/16))+'px'
+ }
+}
 function layoutViews(){
  stacked=innerHeight>innerWidth
  const halfW=split&&!stacked?Math.floor(innerWidth/2):innerWidth
@@ -2922,7 +3114,7 @@ function dancePose(m,i,riding){
 }
 function resolveBumps(dt){
  const main=data.girl
- const airborne=i=>heroFlight(models[i].root.position)&&(i===main||i===partnerId)||(i===main?flying:i===partnerId&&(secondFlying||p2Mount>=0&&buddyWet()))
+ const airborne=i=>(i===main||i===partnerId)&&heroFlight(models[i].root.position)||(i===main?flying:i===partnerId&&(secondFlying||p2Mount>=0&&buddyWet()))
  const running=i=>i===main?!!transport()||mountId>=0||!!action:i===partnerId?secondVehicle||p2Mount>=0||buddyWet():i===companion&&isSea(models[i].root.position.x,models[i].root.position.z)
  for(let pass=0;pass<3;pass++)for(let a=0;a<models.length;a++)for(let b=a+1;b<models.length;b++){
   if(!models[a].root.visible||!models[b].root.visible||airborne(a)!==airborne(b))continue
@@ -3087,7 +3279,7 @@ function animate(dt){
  for(let k=0;k<3;k++){
   let o=props[k];o.visible=action?.k===k
   if(!o.visible)continue
-  const target=pets[selected].root.position
+  const target=pets[action.i].root.position
   o.position.copy(pos).lerp(target,k===2?.43+.24*Math.cos(u*6*pi):k===1?.68:.35)
   o.position.y=k===2?.33+1.18*Math.abs(Math.sin(u*6*pi)):k===1?2.17:1.27+.12*Math.sin(19*u)
   if(k===1)o.position.x+=.32*Math.sin(18*u)
@@ -3097,7 +3289,7 @@ function animate(dt){
   const q=u*2-.26*j
   h.visible=q>0&&q<1
   if(!h.visible)return
-  h.position.copy(pets[selected].root.position)
+  h.position.copy(pets[action.i].root.position)
   h.position.x+=.68*Math.sin(j*2);h.position.y=2.43+q*1.6
   h.scale.setScalar(1.42*Math.sin(q*pi))
  })
@@ -3217,7 +3409,10 @@ function helpWild(i){
   conversation(a.voice+'Yes',won?'wildWin':girlLine('yes'))
  }),'',true)
 }
-function heroFlight(v){return v.x< -50&&v.z< -53.25}
+function heroFlight(v){
+ const j=v===player.position?0:1
+ return (j?secondVehicle:wheels)==='cape'||games.has(j,2)
+}
 function westFrame(){
  const here=area===12||secondArea()===12
  beacon.visible=data.rings.length===3
@@ -3228,14 +3423,14 @@ function westFrame(){
   if(!cape.visible)continue
   if(cape.parent!==m.body)m.body.add(cape)
   cape.position.set(0,.96,0);cape.rotation.x=.13*Math.sin(time*7);cape.rotation.y=.34*Math.cos(time*3)
-  if(j?p2Mount>=0||secondVehicle:mountId>=0||wheels)continue
-  m.seat.position.y=1.28+.096*Math.sin(time*4)
+  const height=games.has(j,2)?1.28:j?buddyAltitude():altitude
+  m.seat.position.y=height+.096*Math.sin(time*4)
   m.seat.rotation.x=.23
   m.arms[1].rotation.x=-2.68
   for(const l of m.legs)l.rotation.x=.56
  }
  hoops.forEach((g,i)=>{
-  g.visible=!data.rings.includes(i)
+  g.visible=unlocked('cape')&&!games.has(0,2)&&!games.has(1,2)&&!data.rings.includes(i)
   if(!g.visible||!here)return
   g.rotation.y=.22*Math.sin(time*2+i)
   const v=point(g.position.x,g.position.z)
@@ -3429,7 +3624,7 @@ function searchEast(pos){
   data.finds.push(i);questStatus();save();chime(760);chime(993,.18)
   if(i<3&&snowPal.visible){awake=false;wakeAt=performance.now()+3000}
   const complete=i<3?snowPal.visible:fairyBloom.visible
-  say(complete?(i<3?'O boneco de neve ficou pronto!':'As flores do bosque acenderam!'):'Achou! '+data.finds.filter(k=>(k<3)===(i<3)).length+' de 3')
+  say(complete?(i<3?'O boneco de neve ficou pronto!':'🧹 Você ganhou a vassoura voadora!'):'Achou! '+data.finds.filter(k=>(k<3)===(i<3)).length+' de 3')
   speak(complete?(i<3?'snowEnd':'fairyEnd'):'found')
   guideText()
  }
@@ -3701,14 +3896,15 @@ const secondHeart=hearts[0].clone()
 world.add(secondHeart)
 let helperUntil=0,secondVehicle='',secondFlying=false
 function setBuddyVehicle(id){
+ if(!unlocked(id))return
  if(id&&games.has(1))games.leave(1)
  secondVehicle=id
  if(p2Mount<0)secondFlying=flyingRide(id)
  buddyVehicleControls()
 }
 function buddyVehicleControls(){
- const [icon,label]=rides[nextVehicle(secondVehicle)]
- $('j2ride').textContent='J2 '+icon;$('j2ride').ariaLabel='J2 '+label
+ $('j2ride').textContent='J2 '+(secondVehicle?rides[secondVehicle][0]:'🚲')
+ $('j2ride').ariaLabel='J2 Transportes'
 }
 
 function friendsMenu(){
@@ -3810,7 +4006,7 @@ function nearest(pos,j=0){
  for(const p of pets)if(p.root.visible&&p.i!==mountId&&p.i!==p2Mount)add(p.root,()=>visit(p.i),p.i)
  add(millinery,()=>enterStudio('hats'))
  add(bella,askBella);add(cottage,()=>enterStudio('house'))
- for(let j=0;j<2;j++)if(nests[j].visible)add(nests[j],()=>incubator(j+6))
+ for(const [k,nest] of [egg,...nests].entries())if(nest.visible)add(nest,()=>incubator(nestIds[k],j))
  for(const [i,m] of models.entries())if(i!==partnerId&&i!==data.girl&&m.root.visible)add(m.root,()=>friendPage(i,j))
  return options.sort((a,b)=>a.d-b.d)[0]
 }
@@ -3825,7 +4021,8 @@ function interact(j){
  const here=j?secondArea():area
  const site=gameSites.findIndex(({entry})=>entry.distanceTo(j?models[partnerId].root.position:player.position)<2)
  if(site>=0)return startSite(site,j)
- if(here===12){
+ if(here===12&&!games.has(j,2)&&!unlocked('cape'))return visitGame(2,j)
+ if(here===12&&unlocked('cape')){
   const ring=hoops.find(g=>g.visible)
   return ring?go(ring.position.x,ring.position.z,false,j):replayHeroes()
  }
@@ -3834,9 +4031,10 @@ function interact(j){
   if(i>=0)return helpWild(i)
  }
  if(here===10&&snowball.visible)return guideQuest(j)
- if(!j&&mountId>=0)return toggleFlight()
+ if(!j&&mountId>=0)return walksOnly(mountId)?dismount():toggleFlight()
  if(j&&p2Mount>=0){
-  if(![2,4].includes(p2Mount)){secondFlying=!secondFlying;if(secondFlying)speak(p2Mount===1?'fly':petLine('fly',p2Mount))}
+  if(walksOnly(p2Mount))return partnerOff()
+  secondFlying=!secondFlying;if(secondFlying)speak(p2Mount===1?'fly':petLine('fly',p2Mount))
   return
  }
  const pos=j?models[partnerId].root.position:player.position
@@ -3859,7 +4057,7 @@ function careAsPartner(i){
  secondHeart.position.copy(pets[i].root.position)
  say('J2 • '+tasks[k]+' • '+names[i])
  speak(petLine(replies[k],i));chime(750)
- if(!grow(i))checkDragon()
+ if(!grow(i))befriendHorse(i)
  save();refresh()
 }
 function partnerOff(force=false){
@@ -3878,17 +4076,24 @@ function secondPet(id){
  if(buddyPos().distanceTo(v)<3)careAsPartner(id)
  else go(v.x,v.z,false,1)
 }
+function mountPartner(p){
+ if(!nearMount(p.i,1))return
+ if(p2Mount>=0)partnerOff()
+ if(p2Mount>=0)return
+ setBuddyVehicle('')
+ p2Mount=p.i;buddyPos().copy(p.root.position);buddyPos().y=0
+ p.root.scale.setScalar(1.24);p.head.position.z=.86
+ speak(petLine('ride',p.i))
+}
 function partnerRide(){
  if(!duo||action)return
  if(p2Mount>=0)return partnerOff()
  const m=models[partnerId]
- const p=pets.filter(p=>p.root.visible&&p.i!==mountId&&resident(p.i)&&!young(p.i))
+ const p=pets.filter(p=>p.root.visible&&p.i!==mountId&&canRide(p.i))
   .sort((a,b)=>a.root.position.distanceTo(m.root.position)-b.root.position.distanceTo(m.root.position))[0]
- if(p&&p.i!==selected&&p.root.position.distanceTo(m.root.position)<3&&!secondVehicle){
-  p2Mount=p.i;m.root.position.copy(p.root.position);m.root.position.y=0
-  p.root.scale.setScalar(1.24);p.head.position.z=.86
-  speak(petLine('ride',p.i))
- }else setBuddyVehicle(nextVehicle(secondVehicle))
+ if(p&&nearMount(p.i,1)&&!secondVehicle)mountPartner(p)
+ else if(!secondVehicle&&!nextVehicle(''))travelMenu(1)
+ else setBuddyVehicle(nextVehicle(secondVehicle))
 }
 function partnerFrame(dt){
  secondCarpet.visible=secondBroom.visible=secondBike.visible=secondBoard.visible=secondHeart.visible=secondHelmet.visible=false
@@ -3917,7 +4122,7 @@ function partnerFrame(dt){
  clearWalls(v,contacts[partnerId].last,air+trails.jumpHeight(1))
  if(move&&auto&&dt>.001&&v.distanceTo(contacts[partnerId].last)<.001)secondRoute.shift()
  const stride=move?Math.sin(time*(running?19:12))*(running?1.35:1):0,sea=isSea(v.x,v.z)
- if(sea&&p2Mount>=0&&[2,4].includes(p2Mount)){
+ if(sea&&p2Mount>=0&&walksOnly(p2Mount)){
   const p=pets[p2Mount]
   p.root.position.set(home[p.i][0],0,home[p.i][1])
   partnerOff()
@@ -3935,7 +4140,7 @@ function partnerFrame(dt){
   glide(secondCarpet,m,air)
  }else if(secondVehicle==='broom'){
   flyBroom(secondBroom,m,2.18)
- }else if(!sea&&secondVehicle){
+ }else if(!sea&&secondVehicle&&secondVehicle!=='cape'){
   const cycle=!sea&&secondVehicle==='bike'
   const o=cycle?secondBike:secondBoard
   secondHelmet.visible=!sea
@@ -4027,7 +4232,7 @@ stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);touchMove(e)}
 stick.onpointermove=touchMove
 stick.onlostpointercapture=()=>{touchDir.setScalar(0);stick.firstChild.style.transform=''}
 $('j2care').onclick=()=>interact(1)
-$('j2ride').onclick=()=>{if(!action&&duo){if(p2Mount>=0)partnerOff();else setBuddyVehicle(nextVehicle(secondVehicle))}}
+$('j2ride').onclick=()=>travelMenu(1)
 $('j2jump').onclick=()=>trails.jump(1)
 
 // Poll both standard gamepads even while a panel is open.
@@ -4106,8 +4311,8 @@ function readPads(now){
     else if(mountId>=0||wheels)dismount()
     else if(edge(4)){
      const near=nearest(player.position)
-     if(near&&near.d<4&&near.i>=0&&!wild(near.i)&&!young(near.i)&&!action&&!sailing)ride(near.i)
-     else setWheels('bike')
+     if(near&&near.d<4&&near.i>=0&&canRide(near.i)&&!action&&!sailing)ride(near.i)
+     else cycleVehicle()
     }
    }
   }
@@ -4321,8 +4526,25 @@ const localUI=[0,1].map(j=>{
  arrow.hidden=bar.hidden=true
  return {arrow,bar,act,next,exit}
 })
+function animalPrompt(j){
+ if(selected>=0&&!j)return
+ const pos=j?buddyPos():player.position
+ for(const i of nestIds){
+  if(!resident(i)&&pos.distanceTo(i===3?egg.position:nests[i-6].position)<3.5)
+   return ['🥚 '+names[i],()=>incubator(i,j)]
+ }
+ for(const p of pets){
+  const i=p.i
+  if(!wild(i)||pos.distanceTo(p.root.position)>3.5)continue
+  return ['💗 Convidar '+names[i],()=>invite(i,j)]
+ }
+ if(j&&p2Mount<0&&!secondVehicle){
+  const near=pets.find(p=>nearMount(p.i,j)&&data.care[p.i]===7)
+  if(near)return ['🐴 Montar '+names[near.i],()=>mountPartner(near)]
+ }
+}
 function localPrompt(j){
- const prompt=carpetPrompt(j)||guitarPrompt(j)||lagoon.prompt(j)||games.prompt(j)
+ const prompt=bikePrompt(j)||carpetPrompt(j)||guitarPrompt(j)||lagoon.prompt(j)||games.prompt(j)||animalPrompt(j)
  if(prompt)return prompt
  const pos=j?buddyPos():player.position,id=data[hand(j)]
  if(id===fishingRod&&pos.distanceTo(gameSites[8].entry)<3.5)return ['🎣 Pescar',()=>startSite(8,j)]
@@ -4464,6 +4686,7 @@ function showWelcome(){
  $('autoLabel').textContent=canStore?'O jogo salva sozinho neste navegador.':'O progresso fica só nesta aba.'
 }
 function startPlaying(){
+ for(const state of arrivals)state.region=-1
  book.close();stopChat();keys={};atMenu=false;greeted=true
  $('welcome').hidden=true;document.body.classList.remove('starting')
  shadowAt=-Infinity;measureAt=frames=0
@@ -4477,6 +4700,7 @@ function loadSlot(id,entry){
  storage=id
  for(const k of Object.keys(data))delete data[k]
  Object.assign(data,structuredClone(blank),structuredClone(entry))
+ preparePasture(entry)
  hang();ice.reset();trails.reset();dash.reset();games.reset();lagoon.reset();guides.fill(null)
  data.looks=girls.map((_,i)=>data.looks[i]||[0,0,0])
  data.looks.forEach((look,i)=>{if(look.length<3)look[2]=data.chest&&!data.hideHat&&i===data.girl?4:0})
@@ -4514,7 +4738,7 @@ const picker=createPicker({$,girls,portrait,speak,voices:girlVoices,stopChat,
    loadSlot(id,{...entry,girl,partner,partnerPosition:partner===entry.partner?entry.partnerPosition:null})
   }
   startPlaying()
-  if(mode==='new')conversation(girlVoices[girl],duo?'two':'welcome')
+  if(mode==='new')conversation(girlVoices[girl],duo?'two':'meetHorse')
   else speak('backRanch')
  }
 })
@@ -4581,5 +4805,5 @@ renderer.setAnimationLoop(now=>{
  games.frame(dt,time);lagoon.frame(time);carpetFrame();gearFrame(dt)
  dashFrame()
  updateGameSites()
- playerLabels();updateLocalUI();renderRanch()
+ showArrivals();playerLabels();updateLocalUI();renderRanch()
 })
