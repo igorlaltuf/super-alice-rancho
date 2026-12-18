@@ -4,9 +4,15 @@ Jogo 3D em português para uma ou duas crianças explorarem o rancho, cuidarem d
 
 [Jogar no navegador](https://igorlaltuf.github.io/super-alice-rancho/)
 
+## Trenzinho das Nuvens
+
+Toque em **Mapa → Trem**, aperte **J** ou escolha uma estação no cenário. Em dupla, escolha se os dois vão embarcar ou se só a criança selecionada vai passear. A câmera do passeio é compartilhada.
+
+O trem passa pelo Rancho, Savana, Lago, Base dos Heróis, Vale da Lua, Neve, Cidade, Praia e Ilha Coral. Para completar a volta, basta esperar. O botão amarelo, **E** ou **A** no controle pede a próxima parada. Com o trem parado, o mesmo botão desembarca. **Voltar** ou **Esc** deixa a criança na última estação.
+
 ## Trilhas e brincadeiras
 
-O mapa tem duas abas. **Lugares** leva a 19 destinos e **Brincadeiras** mostra os 16 pontos de atividade. Toque em um ícone para seguir até lá.
+No mapa, **Lugares** leva a 19 destinos e **Brincadeiras** mostra os 16 pontos de atividade. Toque em um ícone para seguir até lá.
 
 - No rancho, adote um filhote para acompanhar sua criança.
 - A oeste, decore a casa na árvore, brinque de pega-pega e pesque no Lago das Lanternas. Puxe a linha quando a boia brilhar.

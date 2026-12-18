@@ -508,7 +508,19 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
  #home{top:354px}
 }
 @media(max-height:500px){#home{top:204px}#atlasTabs{margin:4px}}
+#trainHUD{position:fixed;inset:0;z-index:9;text-align:center;pointer-events:none}
+#trainHUD button{pointer-events:auto;font-size:clamp(14px,3vw,19px);padding:9px 15px}
+#trainHUD .panel{margin:10px auto;display:inline-flex;align-items:center;gap:10px;padding:8px 15px}
+#trainCount{color:#773870;font-weight:bold}
+#trainHUD nav{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));width:100%;display:flex;justify-content:center;gap:8px}
+#trainStop{background:#ffdb50}
+#trainTab{background:#b9f2e9}
+@media(max-width:460px){#atlasTabs{gap:3px}#atlasTabs button{padding:6px 5px;font-size:13px}}
 </style>
+<div id="trainHUD" hidden>
+ <div class="panel"><b id="trainName"></b><span id="trainCount"></span></div>
+ <nav><button id="trainStop"></button><button id="trainExit">↩ Voltar</button></nav>
+</div>
 <div id="playHUD" hidden>
  <div class="panel" id="playHead"><b id="playName"></b><small id="playScore"></small></div>
  <button id="quitGame">✕ Sair</button><button id="playPad" aria-label="Repetir instruções">🔊 Dica</button>
@@ -543,7 +555,7 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
 <div id="care" class="panel" hidden></div>
 <dialog id="journal" class="panel"><h2>Diário do rancho</h2><div id="entries"></div><p id="explain"></p><button id="back">Voltar</button> <button id="next" hidden>Novo dia</button></dialog>
 <div class="panel" id="riding" hidden><button id="fly">Voar</button><button id="off">Desmontar</button></div>
-<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="mapPlayers" hidden><button></button> <button></button></div><div id="atlasTabs"><button id="placesTab">🧭 Lugares</button> <button id="funTab">🎪 Brincadeiras</button></div><div id="routes"></div><div id="atlasStars"></div><p id="mapTask"></p><button id="mapGames">🎪 Minijogos</button> <button id="cancel">Voltar</button></dialog>
+<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="mapPlayers" hidden><button></button> <button></button></div><div id="atlasTabs"><button id="placesTab">🧭 Lugares</button> <button id="funTab">🎪 Brincadeiras</button> <button id="trainTab">🚂 Trem</button></div><div id="routes"></div><div id="atlasStars"></div><p id="mapTask"></p><button id="mapGames">🎪 Minijogos</button> <button id="cancel">Voltar</button></dialog>
 <button id="plush" aria-label="Pelúcias">🧸 <span>Pelúcias</span></button>
 <dialog class="panel" id="toyBox"><h2>Escolha uma pelúcia</h2><div id="shelf"></div><button id="putBack">Voltar</button></dialog>
 <div id="transport">

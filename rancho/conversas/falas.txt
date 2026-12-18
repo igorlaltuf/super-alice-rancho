@@ -454,3 +454,5 @@ tagRun|davi|Vamos brincar de pega-pega! Corra até encostar no amigo que tem a e
 sack|theo|Toque no botão para pular! Chegue até a bandeirinha!
 kick|leo|Corra até a bola pra chutar! Faça gol entre as traves!
 trails|bella|Siga as placas ou toque num lugar no mapa. Tem surpresas pelo caminho!
+trainTicket|alice|Piuí! Vamos dar uma volta no trenzinho das nuvens?
+trainTrip|clara|O trem dá a volta no mapa todo! Se quiser descer na próxima estação, toque no botão amarelo.

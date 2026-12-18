@@ -1,3 +1,4 @@
+import {railway} from './trem.js'
 import {landscape,outings} from './mundo.js'
 import {trailGames} from './trilhas.js'
 import {createVillage} from './vila.js'
@@ -944,6 +945,7 @@ function hub(){
   data.voice=!data.voice;save();stopChat();hub()
  })
  card('⭐','Mais opções',options7)
+ card('🚂','Trenzinho',()=>train.ticket(),'Volta pelo mapa')
  card('🎪','Minijogos',games.menu,'Dez brincadeiras')
  card('🏡','Menu inicial',launch(showWelcome),'Salvar e voltar')
 }
@@ -1278,6 +1280,7 @@ function showMap(j=0){
    pin(marker,T.MathUtils.clamp(50+pos.x*(pos.z>32?.9:.625)+(k?5:-5),4,96),T.MathUtils.clamp(y-7,4,96))
   }
  }
+ $('trainTab').onclick=()=>{$('mapDialog').close();train.ticket(traveler)}
  $('placesTab').onclick=()=>draw(false);$('funTab').onclick=()=>draw(true)
  draw(false)
  const stars=$('atlasStars');stars.replaceChildren()
@@ -2137,12 +2140,13 @@ function puffFrame(){
 }
 const ray=new T.Raycaster(),ground=new T.Plane(new T.Vector3(0,1,0),0)
 renderer.domElement.onpointerdown=e=>{
- if(atMenu||games.active)return
+ if(atMenu||games.active||train.active)return
  const j=split&&(stacked?e.clientY>=views[0].bottom:e.clientX>=views[0].right)?1:0
  if(action)return
  const pane=views[j],cam=pane.cam,px=e.clientX-pane.x,py=e.clientY-pane.y
  const here=j?secondArea():area
  ray.setFromCamera({x:px/pane.width*2-1,y:1-py/pane.height*2},cam)
+ for(const s of train.stations)if(ray.intersectObject(s.root).length)return train.ticket(j,s)
  const walkTo=(x,z)=>go(x,z,false,j)
  for(const [i,{root}] of gameSites.entries()){
   if(ray.intersectObject(root).length||i===4&&ray.intersectObject(games.park).length)return visitGame(i,j)
@@ -2210,6 +2214,14 @@ function runToggle(){
 }
 $('run').onclick=runToggle
 onkeydown=e=>{
+ if(train.active){
+  e.preventDefault()
+  if(!e.repeat){
+   if(e.code==='Escape')train.end()
+   else if(['Enter','Space','KeyE','KeyF'].includes(e.code))train.request()
+  }
+  return
+ }
  if($('village').open&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
   if(e.repeat){e.preventDefault();return}
   if(village.key(e)){e.preventDefault();return}
@@ -2240,6 +2252,7 @@ onkeydown=e=>{
   e.preventDefault();$(e.code==='Escape'?'noSnow':'yesSnow').click();return
  }
  if(e.code==='KeyN')return games.menu()
+ if(e.code==='KeyJ')return train.ticket()
  if(e.code.startsWith('Shift'))runToggle()
  if(e.code==='KeyC')trails.roll(0)
  if(e.code==='KeyX'&&duo)trails.roll(1)
@@ -2395,6 +2408,7 @@ function mapLabels(near){
   rects.push({x,y})
   tag.style.left=x+'px';tag.style.top=y+'px'
  }
+ for(const {tag,root} of train.stations)place(tag,root,2.75,46,!!action)
  place(shopTag,millinery,2.28,54)
  place(bellaTag,bella,3.04,46)
  for(const p of pets)place(p.tag,p.root,2.86,42,!p.root.visible||p.i===mountId||p.i===p2Mount||selected===p.i)
@@ -3284,6 +3298,9 @@ function nearest(pos){
 }
 function interact(j){
  if(action||studio||document.querySelector('dialog[open]'))return
+ const visitor=j?buddyPos():player.position
+ const station=train.nearest(visitor)
+ if(station.root.position.distanceTo(visitor)<3)return train.ticket(j,station)
  const here=j?secondArea():area
  const site=gameSites.findIndex(({entry})=>entry.distanceTo(j?models[partnerId].root.position:player.position)<2)
  if(site>=0)return startSite(site,j)
@@ -3419,7 +3436,7 @@ function playerLabels(){
  const compact=innerWidth<=740,used=[],visible=[]
  // Tags use their bottom centre as the anchor. Reuse projected positions
  // instead of measuring DOM boxes every frame.
- for(const tag of [bellaTag,shopTag,...pets.map(p=>p.tag),...gameSites.map(g=>g.tag)]){
+ for(const tag of [bellaTag,shopTag,...pets.map(p=>p.tag),...gameSites.map(g=>g.tag),...train.stations.map(s=>s.tag)]){
   if(!tag.hidden)used.push({x:parseFloat(tag.style.left),y:parseFloat(tag.style.top),w:72,h:36})
  }
  for(const [i,m] of models.entries()){
@@ -3523,7 +3540,10 @@ function readPads(now){
   const dx=b[14]?-1:b[15]?1:Math.abs(x)>.22?x:0
   const dz=b[12]?-1:b[13]?1:Math.abs(z)>.22?z:0
   if(b.some(Boolean)){sound();greeting()}
-  if(games.active){
+  if(train.active){
+   if(edge(1)||edge(9))train.end()
+   else if(edge(0))train.request()
+  }else if(games.active){
    if(!j||duo)games.pad(j,edge,dx,dz)
   }else if(activePanel()){
    const dir=dx>.52||dz>.52?1:dx<-.52||dz<-.52?-1:0
@@ -3753,6 +3773,57 @@ function updateGameSites(){
 
 $('play').onclick=games.menu
 $('mapGames').onclick=()=>{$('mapDialog').close();games.menu()}
+const train=railway({T,$,world,group,box,cyl,ball,ring,bake,badge,wall,girl,addOutfits,wear,
+ whistle(){
+  if(!ac||!music)return
+  for(const hz of [523,659,784])for(const [delay,duration] of [[0,.22],[.31,.56]]){
+   const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay
+   o.connect(g);g.connect(ac.destination)
+   o.frequency.setValueAtTime(hz*.89,t)
+   o.frequency.linearRampToValueAtTime(hz,t+.08)
+   o.frequency.linearRampToValueAtTime(hz*.96,t+duration)
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.022,t+.06)
+   g.gain.setValueAtTime(.022,t+duration-.08);g.gain.linearRampToValueAtTime(0,t+duration)
+   o.start(t);o.stop(t+duration)
+  }
+ },
+ beginBook,card,launch,chime,speak,drawView,party:()=>duo?[data.girl,partnerId]:[data.girl],
+ who:j=>j?models[partnerId]:model,
+ board(ids){
+  keys={};touchDir.setScalar(0);stopChat()
+  if(ids.includes(0)){
+   leave();endSpell()
+   if(mountId>=0&&isSea(player.position.x,player.position.z)){
+    const p=pets[mountId]
+    p.root.position.set(home[p.i][0],0,home[p.i][1])
+    p.root.scale.setScalar(1);p.head.position.z=.56
+    mountId=-1;flying=false;altitude=0
+   }
+   dismount();sailing=false
+   bike.visible=board.visible=boat.visible=helmet.visible=false
+  }
+  if(ids.includes(1)){
+   secondRoute=[];secondTrip=-1;partnerOff(true);secondSkating=false
+   secondBoat.visible=secondBoard.visible=secondHelmet.visible=false
+  }
+ },
+ arrive(ids,station){
+  stopChat()
+  ids.forEach((j,i)=>{
+   const v=j?buddyPos():player.position
+   v.copy(station.root.position);v.y=0;v.z+=1.9
+   if(ids.length===2)v.x+=i?1:-1
+   else if(duo){
+    const waiting=j?player.position:buddyPos()
+    if(v.distanceTo(waiting)<1.85)v.x+=v.x<waiting.x?-2:2
+   }
+   clearWalls(v)
+  })
+  if(ids.includes(0))sailing=isSea(player.position.x,player.position.z)
+  measureAt=frames=0;shadowAt=-Infinity
+  refresh();save();chime(784);say('🚂 '+station.name)
+ }
+})
 const clock=new T.Clock()
 const drawWelcome=titleScene({T,renderer,group,ball,box,cyl,flower,girl,pet,bake,addOutfits,wear})
 function showWelcome(){
@@ -3872,8 +3943,10 @@ renderer.setAnimationLoop(now=>{
  }
  adjustRendering(now)
  if(atMenu)return drawWelcome(now,picker.current)
+ if(train.active)return train.frame(dt,sun)
  if(games.active)return games.frame(dt)
  if(studio)return insideFrame(now)
+ train.idle(dt)
  games.spin(time)
  animate(dt)
  magicFrame()
