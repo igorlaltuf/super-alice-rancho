@@ -972,7 +972,6 @@ $('join').onclick=playersMenu
 function showTeam(){
  $('join').innerHTML=duo?'🎮 Dupla':'🎮 2P'
  $('join').classList.toggle('on',duo)
- $('labels').hidden=!duo
  document.body.classList.toggle('duo',duo)
  Array.from($('choices').children).forEach((b,j)=>b.classList.toggle('second',j===partnerId))
 }
@@ -2539,7 +2538,7 @@ function animate(dt){
  if(duo)collectStars(models[partnerId].root.position)
  friendsFrame(dt);resolveBumps(dt);explore(pos);snowFrame();westFrame()
  for(const [i,m] of models.entries())m.hat.visible=!(i===data.girl&&helmet.visible||i===partnerId&&secondHelmet.visible)
- camera(dt);playerLabels();puffFrame()
+ camera(dt);puffFrame()
 }
 // Two playgrounds across the trails west of the forest and picnic.
 const west=group(world)
@@ -3286,13 +3285,53 @@ function partnerFrame(dt){
 function paired(pos,r){
  return duo&&models[partnerId].root.position.distanceTo(pos)<r
 }
+const childLabels=girls.map(name=>{
+ const tag=document.createElement('span')
+ tag.hidden=true;tag.textContent=name
+ $('labels').append(tag)
+ return tag
+})
 function playerLabels(){
- if(!duo)return
- for(let j=0;j<2;j++){
-  const m=j?models[partnerId]:model
-  const v=m.root.position.clone();v.y=m.seat.position.y+2.46;v.project(cam)
-  const b=$(j?'pTwo':'pOne')
-  b.style.left=(v.x+1)*innerWidth/2+'px';b.style.top=(1-v.y)*innerHeight/2+'px'
+ const compact=innerWidth<=740,used=[],visible=[]
+ // Tags use their bottom centre as the anchor. Reuse projected positions
+ // instead of measuring DOM boxes every frame.
+ for(const tag of [bellaTag,shopTag,...pets.map(p=>p.tag),...gameSites.map(g=>g.tag)]){
+  if(!tag.hidden)used.push({x:parseFloat(tag.style.left),y:parseFloat(tag.style.top),w:72,h:36})
+ }
+ for(const [i,m] of models.entries()){
+  const tag=childLabels[i],role=i===data.girl?1:i===partnerId?2:0
+  tag.hidden=!m.root.visible||!m.seat.visible||(!duo&&role===1)||selected>=0
+  if(tag.hidden)continue
+  const name=(role?'J'+role+' · ':'')+girls[i]
+  if(tag.textContent!==name)tag.textContent=name
+  if(tag.dataset.role!==String(role))tag.dataset.role=role
+  const v=m.root.position.clone()
+  v.y+=m.seat.position.y+m.seat.scale.y*(seated(i)?1.7:2.53)+Math.max(0,m.body.position.y)
+  v.project(cam)
+  let x=(1+v.x)*innerWidth/2,y=(1-v.y)*innerHeight/2
+  const w=11+name.length*(compact?3.1:3.7),h=compact?23:26
+  if(x<0||x>innerWidth||y<0||y>innerHeight-58){tag.hidden=true;continue}
+  visible.push({tag,x,y,w,h})
+ }
+ // Reserve the closest spots for children in the foreground.
+ visible.sort((a,b)=>b.y-a.y)
+ for(let {tag,x,y,w,h} of visible){
+  const side=compact?60:138
+  if(y<400&&innerWidth>2*(w+side))x=T.MathUtils.clamp(x,w+side,innerWidth-w-side)
+  else x=T.MathUtils.clamp(x,w,innerWidth-w)
+  const top=compact?80:96
+  y=Math.max(top,y)
+  const anchor=x
+  for(let n=0;n<=used.length;n++){
+   const overlap=used.find(r=>Math.abs(x-r.x)<w+r.w&&y>r.y-r.h&&y-h<r.y)
+   if(!overlap)break
+   const edge=overlap.x+(x<overlap.x?-1:1)*(w+overlap.w+1)
+   if(Math.abs(edge-anchor)<20&&edge>w&&edge<innerWidth-w)x=edge
+   else if(overlap.y-overlap.h>=top)y=overlap.y-overlap.h
+   else x=T.MathUtils.clamp(edge,w,innerWidth-w)
+  }
+  used.push({x,y,w,h})
+  tag.style.left=Math.round(x)+'px';tag.style.top=Math.round(y)+'px'
  }
 }
 showTeam()
@@ -3685,5 +3724,5 @@ renderer.setAnimationLoop(now=>{
  animate(dt)
  magicFrame()
  updateGameSites()
- if(!games.active)renderer.render(world,cam)
+ if(!games.active){playerLabels();renderer.render(world,cam)}
 })
