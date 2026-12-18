@@ -385,12 +385,9 @@ body.picking>#speech{display:none}
 #pickTabs span{font-size:13px;text-align:left}
 #pickTabs strong{display:block;font-size:18px}
 #pickTabs svg{width:43px;height:43px}
-#pickGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:8px 0 12px;background:linear-gradient(90deg,transparent calc(50% - 1px),#ebd7c4 0 calc(50% + 1px),transparent 0)}
-#pickGrid>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-#pickGrid strong{grid-column:span 2;color:#734667;font-size:clamp(13px,1.6vw,18px)}
-#pickGirls button:last-child{grid-column:span 2;justify-self:center;width:calc(50% - 3px)}
+#pickGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0}
 #pickGrid button{position:relative;flex-direction:column;gap:2px;background:white;border-width:2px;font-size:clamp(11px,1.32vw,16px);border-radius:17px}
-#pickGrid svg{width:100%;height:clamp(28px,6.1dvh,62px)}
+#pickGrid svg{width:100%;height:clamp(32px,7.3dvh,66px)}
 #pickGrid [data-player="1"],#pickOne[aria-pressed=true]{background:#cf316a!important;color:white}
 #pickGrid [data-player="2"],#pickTwo[aria-pressed=true]{background:#216ac8!important;color:white}
 #pickGrid button[data-player]:not([data-player="0"]):before{content:attr(data-player);position:absolute;right:1px;top:1px;border-radius:50%;color:#422448;background:#fff3a1;padding:2px 5px;font-size:12px}
@@ -398,9 +395,8 @@ body.picking>#speech{display:none}
 #picker button:focus-visible,#picker .padSelected{outline:4px solid #ffad23}
 @media(max-aspect-ratio:1/1){
  #picker{left:50%;top:auto;bottom:1.3dvh;transform:translateX(-50%);width:min(96vw,580px);max-height:61dvh;padding:9px}
- #pickGrid{gap:12px;margin:4px 0 7px}
- #pickGrid>div{gap:4px}
- #pickGrid svg{height:clamp(22px,4.25dvh,52px)}
+ #pickGrid{gap:5px;margin:8px 0}
+ #pickGrid svg{height:clamp(29px,5.6dvh,56px)}
  #pickGrid button{padding:3px 0;font-size:clamp(10px,3vw,14px)}
  #pickTabs svg{width:36px;height:36px}
  #picker h2{margin:5px 0}
@@ -409,12 +405,9 @@ body.picking>#speech{display:none}
  #picker{width:52vw;left:27%;padding:5px 9px;border-radius:18px}
  #picker button{padding:2px;min-height:27px;border-width:1px;font-size:12px}
  #picker h2{font-size:14px;margin:3px}
- #pickGrid{gap:10px;margin:3px 0 6px}
- #pickGrid>div{gap:4px}
- #pickGrid strong{font-size:12px}
- #pickGrid button{font-size:10px;border-radius:10px;flex-direction:row}
- #pickGrid svg{width:min(4vw,8dvh);height:min(4vw,8dvh)}
- #pickGrid button[data-player]:not([data-player="0"]):before{display:none}
+ #pickGrid{gap:4px;margin:6px 0}
+ #pickGrid button{font-size:10px;border-radius:10px}
+ #pickGrid svg{height:clamp(20px,8dvh,36px)}
  #pickTabs svg{width:28px;height:28px}
  #pickTabs span{font-size:10px}#pickTabs strong{font-size:14px}
 }
@@ -424,7 +417,7 @@ body.picking>#speech{display:none}
  #pickTabs svg{width:28px;height:28px}
  #picker .pickRow button{min-height:32px;padding:3px}
  #pickGrid button{padding:2px 0}
- #pickGrid svg{height:4dvh}
+ #pickGrid svg{height:5.5dvh}
 }
 #divider,#secondPlace{display:none;pointer-events:none;position:absolute}
 body.split:not(.starting,.inside,.playing) :is(#divider,#secondPlace){display:block}
@@ -506,10 +499,7 @@ body:is(.starting,.inside,.playing) .localUI,body:has(.localAction:not([hidden])
  <div class="pickRow" id="pickModes"><button id="solo">1 jogador</button><button id="pair">2 jogadores</button></div>
  <h2 id="pickTitle"></h2>
  <div class="pickRow" id="pickTabs"><button id="pickOne"></button><button id="pickTwo"></button></div>
- <div id="pickGrid">
-  <div id="pickGirls" role="group" aria-label="Meninas"><strong>Meninas</strong></div>
-  <div id="pickBoys" role="group" aria-label="Meninos"><strong>Meninos</strong></div>
- </div>
+ <div id="pickGrid"></div>
  <div class="pickRow"><button id="pickCancel">‹ Voltar</button><button id="pickPlay">▶ Jogar</button></div>
 </section>
 <div id="divider"></div><div id="secondPlace"></div><div id="tags"></div>
@@ -521,7 +511,7 @@ body:is(.starting,.inside,.playing) .localUI,body:has(.localAction:not([hidden])
 <div id="care" class="panel" hidden></div>
 <dialog id="journal" class="panel"><h2>Diário do rancho</h2><div id="entries"></div><p id="explain"></p><button id="back">Voltar</button> <button id="next" hidden>Novo dia</button></dialog>
 <div class="panel" id="riding" hidden><button id="fly">Voar</button><button id="off">Desmontar</button></div>
-<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="mapPlayers" hidden><button></button> <button></button></div><div id="atlasTabs"><button id="placesTab">🧭 Lugares</button> <button id="funTab">🧜‍♀️ Marina</button> <button id="trainTab">🚂 Trem</button></div><div id="routes"></div><button id="starAction"></button><div id="atlasStars"></div><p id="mapTask"></p><button id="cancel">Voltar</button></dialog>
+<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="mapPlayers" hidden><button></button> <button></button></div><div id="atlasTabs"><button id="carpetTab">✨ Tapete</button> <button id="funTab">🧜‍♀️ Marina</button> <button id="trainTab">🚂 Trem</button></div><div id="routes"></div><button id="starAction"></button><div id="atlasStars"></div><p id="mapTask"></p><button id="cancel">Voltar</button></dialog>
 <dialog class="panel" id="toyBox"><h2 id="toyTitle">Baú de brinquedos</h2><div id="shelf"></div><button id="storeToy">Guardar brinquedo</button> <button id="putBack">Voltar</button></dialog>
 <div id="transport">
  <div id="wheels">

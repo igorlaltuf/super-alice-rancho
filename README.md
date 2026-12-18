@@ -18,6 +18,12 @@ Toque no baú rosa e verde do rancho ou chegue perto dele e use **E** (J1), **F*
 
 O botão 🚲 alterna entre bicicleta, skate, vassoura voadora e caminhada. O ícone mostra a próxima opção. Use **B** no teclado ou **LB/L1** no controle. J2 tem seu próprio botão de transporte e pode usar **G**. Perto de um animal disponível, **G** e **LB/L1** dão preferência à montaria.
 
+### Tapete mágico
+
+Escolha **✨ Tapete** no mapa e siga a seta até o Vale da Lua. Chegue perto da estrela flutuante e toque em **Pegar tapete**, ou use **E** (J1), **F** (J2) ou **A** no controle. O tapete levanta voo sozinho. Use os controles de movimento para voar e troque de transporte para pousar.
+
+A descoberta fica salva para a dupla. Depois, o tapete aparece logo após a vassoura no botão de transporte. Cada criança pode voar no seu próprio tapete.
+
 ## Roupas e mar
 
 Em **Aventuras → Guarda-roupa**, toque em **Roupa** para alternar entre 12 opções. Ao entrar no mar a pé, a criança veste uma roupa de natação azul-marinho. A roupa escolhida volta ao sair.

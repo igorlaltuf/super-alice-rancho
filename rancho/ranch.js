@@ -502,8 +502,8 @@ const shorts=i=>i>=6&&i!==13
 const duduCut=i=>[9,10,12].includes(i)
 const hairFlower=i=>[1,2,4].includes(i)
 const longHair=i=>!shorts(i)&&i!==2&&i!==3
-const hair=[0xffda61,0x18141d,0xff8837,0x43213e,0xffda61],skin=[0xffc398,0xf3b68b,0xffdbad,0xca875e,0xffdbad],dress=[0xe51d40,0x24c7a0,0xffaa22,0xb675f5,0x45afff]
-hair.push(0x18141d,0xcd713b,0xffda61,0x241f30,0xb67b4e,0x18141d,0x703927,0x24202b,0x864530,0x493134)
+const hair=[0xffda61,0x18141d,0x18141d,0x43213e,0xffda61],skin=[0xffc398,0xf3b68b,0xffdbad,0xca875e,0xffdbad],dress=[0xe51d40,0x24c7a0,0xffaa22,0xb675f5,0x45afff]
+hair.push(0x18141d,0x18141d,0xffda61,0x241f30,0xb67b4e,0x18141d,0x703927,0x24202b,0x18141d,0x493134)
 skin.push(skin[0],skin[3],0xffd5ae,0xf6bc95,0xffca99,0xffd4a1,0xfbc8a4,0xffc8a2,0xffae80,0xf7be99)
 dress.push(0xe43f82,0x2a9cc5,0xff8935,0x42b370,0xef4944,0x4558d8,0x00a9a4,0xe4a429,0xa263ed,0x6b64cb)
 function face(p,y,z,w,i){
@@ -559,7 +559,7 @@ function hairstyle(head,i,h){
    ball(head,h,s*.54,-.166,-.046,.161,.604,.266)
   }
  }else if(i===2||i===3){
-  const accent=i===2?0xe36728:0x633451
+  const accent=i===2?0x302837:0x633451
   for(let j=0;j<14;j++){
    let a=j*pi/7
    ball(head,j%3?h:accent,.53*Math.sin(a),.35+.044*Math.sin(3*a),.421*Math.cos(a),.203)
@@ -1303,6 +1303,8 @@ function showMap(j=0){
   b.style.left=x+'%';b.style.top=y+'%';routes.append(b)
  }
  function draw(){
+  $('carpetTab').hidden=!!data.carpet
+  $('carpetTab').setAttribute('aria-pressed',guides[traveler]?.key==='carpet')
   $('funTab').setAttribute('aria-pressed',guides[traveler]?.key==='marina')
   routes.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M10 11H90V69H10ZM10 32H90M30 11V69M50 11V72M70 11V69" fill="none" stroke="#ffe9ac" stroke-width="3" stroke-linejoin="round"/><path d="M21 90Q50 60 79 90M21 90H79" fill="none" stroke="#d1ffff" stroke-width=".7" stroke-dasharray="2 2"/></svg>'
   stops.forEach(([x,z],i)=>{
@@ -1329,7 +1331,8 @@ function showMap(j=0){
   if(guides[traveler]?.key===key)guides[traveler]=null
   else guide(traveler,x,z,name,key)
  }
- $('placesTab').onclick=()=>draw();$('funTab').onclick=()=>choose(32,29,'Marina','marina')
+ $('carpetTab').onclick=()=>choose(carpetSpot.x,carpetSpot.z,'Tapete • Vale da Lua','carpet')
+ $('funTab').onclick=()=>choose(32,29,'Marina','marina')
  draw()
  const stars=$('atlasStars');stars.replaceChildren()
  starSpots.forEach(([x,z],i)=>{
@@ -1473,7 +1476,7 @@ function collectStars(pos){
 }
 function ride(i){
  if(young(i)||i===p2Mount||action)return
- if(wheels==='broom'){flying=false;altitude=0}
+ if(flyingRide(wheels)){flying=false;altitude=0}
  wheels=''
  mountId=i
  const p=pets[i]
@@ -1492,7 +1495,7 @@ function toggleFlight(){
 }
 function dismount(){
  if(wheels){
-  if(wheels==='broom'){
+  if(flyingRide(wheels)){
    flying=false;altitude=0;limit(player.position);clearWalls(player.position)
    sailing=isSea(player.position.x,player.position.z)
   }
@@ -1653,22 +1656,85 @@ function flyBroom(o,m,height){
  }
  m.arms[1].rotation.set(-.74,0,-.48)
 }
-const vehicles=['','bike','skate','broom']
-const rides={'':['🚶','A pé'],bike:['🚲','Bike'],skate:['🛹','Skate'],broom:['🧹','Vassoura']}
-const nextVehicle=id=>vehicles[(vehicles.indexOf(id)+1)%vehicles.length]
+// Shared discovery, independent rides. The folded trim and tassels move with the cloth.
+const carpetSpot=point(5,-58),carpetHeight=3.35
+const carpet=group(world)
+box(carpet,0x522483,0,0,0,2.28,.105,3.28,.05)
+box(carpet,0xffbe44,0,.055,0,2.19,.025,3.18)
+box(carpet,0x9c378d,0,.075,0,2.06,.025,3.05)
+box(carpet,0x392871,0,.09,0,1.72,.022,2.69)
+for(const side of sides){
+ for(let k=-4;k<=4;k++){
+  box(carpet,cream,side*.94,.096,k*.33,.112,.021,.112).rotation.y=pi/4
+  rod(carpet,gold,[k*.236,0,side*1.6],[k*.246,-.07,side*1.84],.034)
+ }
+ for(const s of sides){
+  ball(carpet,gold,s*1.1,-.01,side*1.69,.092)
+  cyl(carpet,0xff719d,s*1.1,-.173,side*1.71,.125,.235,.05)
+  box(carpet,0x42dacb,s*.61,.112,side*1.09,.24,.025,.24).rotation.y=pi/4
+ }
+}
+for(const [size,y,color] of [[1,.12,gold],[.85,.14,0x24c5cb],[.67,.16,0x552995]]){
+ box(carpet,color,0,y,0,size,.026,size).rotation.y=pi/4
+}
+const medallion=group(carpet,0,.18,0)
+medallion.rotation.x=-pi/2;badge(medallion,.38)
+bake(carpet)
+const secondCarpet=carpet.clone(),giftCarpet=carpet.clone()
+world.add(secondCarpet,giftCarpet)
+carpet.visible=secondCarpet.visible=false
+giftCarpet.position.copy(carpetSpot)
+const carpetStar=group(giftCarpet,0,1.34,0)
+badge(carpetStar,.43);bake(carpetStar)
+function carpetFrame(){
+ giftCarpet.visible=!data.carpet
+ if(!giftCarpet.visible)return
+ giftCarpet.position.y=.62+.15*Math.sin(time*2)
+ giftCarpet.rotation.set(.19,-.42,.055*Math.sin(time*3))
+ carpetStar.rotation.y=time*1.9
+}
+function glide(o,m,height){
+ const wave=Math.sin(time*3)
+ o.visible=true
+ o.position.copy(m.root.position);o.position.y=height+.26+.095*wave
+ o.rotation.set(.045*wave,m.root.rotation.y,.05*Math.sin(time*2),'YXZ')
+ m.seat.position.set(0,o.position.y+.19,0)
+ m.seat.rotation.set(.045*wave,0,0)
+ for(const k of [0,1]){
+  m.legs[k].position.x=sides[k]*.23
+  m.arms[k].rotation.set(-.3,0,sides[k]*(1.08+.12*wave))
+ }
+}
+function carpetPrompt(j){
+ if(data.carpet||(j?buddyPos():player.position).distanceTo(carpetSpot)>3)return
+ return ['✨ Pegar tapete',()=>{
+  data.carpet=true
+  stopRoute(j)
+  for(const [k,g] of guides.entries())if(g?.key==='carpet')guides[k]=null
+  if(j){partnerOff();setBuddyVehicle('carpet');vehicleControls()}
+  else{setWheels('carpet');buddyVehicleControls()}
+  save();speak('carpetFound');say('✨ Tapete mágico!')
+  for(let i=0;i<4;i++)chime(523*2**(i/4),i*.12)
+ }]
+}
+const flyingRide=id=>id==='broom'||id==='carpet'
+const buddyAltitude=()=>secondVehicle==='carpet'?carpetHeight:secondFlying?2.18:0
+const vehicles=['','bike','skate','broom','carpet']
+const rides={'':['🚶','A pé'],bike:['🚲','Bike'],skate:['🛹','Skate'],broom:['🧹','Vassoura'],carpet:['✨','Tapete']}
+const nextVehicle=id=>id==='broom'&&!data.carpet?'':vehicles[(vehicles.indexOf(id)+1)%vehicles.length]
 function transport(){
  return sailing?lagoon.aboard(0)?'boat':'swim':wheels
 }
 function setWheels(id){
  if(action||sailing)return
  if(games.has(0))games.leave(0)
- if(isSea(player.position.x,player.position.z)){
-  if(wheels==='broom')dismount()
+ if(isSea(player.position.x,player.position.z)&&!flyingRide(id)){
+  if(flyingRide(wheels))dismount()
   return
  }
  if(mountId>=0)dismount()
- if(wheels==='broom')dismount()
- wheels=wheels===id?'':id;flying=wheels==='broom'
+ if(flyingRide(wheels)&&!flyingRide(id))dismount()
+ wheels=wheels===id?'':id;flying=flyingRide(wheels)
  leave();refresh();chime(flying?990:660)
 }
 function vehicleControls(){
@@ -1705,7 +1771,7 @@ function crossShore(pos,previous){
 }
 function drive(pos,moved){
  const id=transport(),cycling=id==='bike',skating=id==='skate'
- broom.visible=id==='broom';bike.visible=cycling;board.visible=skating
+ carpet.visible=id==='carpet';broom.visible=id==='broom';bike.visible=cycling;board.visible=skating
  distance+=moved
  const seat=model.seat
  seat.rotation.y=skating?1.04:0
@@ -1716,6 +1782,7 @@ function drive(pos,moved){
  const toy=toys[data.toy]
  if(toy&&!cycling&&toy.parent!==model.body){arrangeToys();holdToy(0,false)}
  if(!id||sailing)return
+ if(carpet.visible)return glide(carpet,model,altitude)
  if(broom.visible)return flyBroom(broom,model,altitude)
  const vehicle=cycling?bike:board
  vehicle.position.copy(pos);vehicle.rotation.y=player.rotation.y
@@ -2069,7 +2136,7 @@ function say(s){
 function journal(){
  keys={}
  $('entries').innerHTML=pets.filter(p=>resident(p.i)).map(p=>'<p>'+species[p.i]+' '+names[p.i]+' '+icon('heart')+' '+progress(data.care[p.i])+'/3</p>').join('')
- $('explain').textContent='Toque no chão ou use as setas. B alterna entre bike, skate, vassoura e a pé. R para descer. Entre no mar para nadar. Embarque perto da ilha pirata. No mapa, toque em um destino para mostrar ou apagar a seta. Escolha um animal para montar. Espaço pula a pé ou alterna o voo na montaria, R desmonta e M abre o mapa. Convide Lua na floresta e Algodão na cidade. '+(!data.dragon?'Complete os cuidados de Estrela, Nuvem e Pipoca para chocar o ovo.':'Cuide dos quatro primeiros amigos para liberar o próximo dia.')
+ $('explain').textContent='Toque no chão ou use as setas. B troca o transporte. Procure o tapete mágico no Vale da Lua! R para descer. Entre no mar para nadar. Embarque perto da ilha pirata. No mapa, toque em um destino para mostrar ou apagar a seta. Escolha um animal para montar. Espaço pula a pé ou alterna o voo na montaria, R desmonta e M abre o mapa. Convide Lua na floresta e Algodão na cidade. '+(!data.dragon?'Complete os cuidados de Estrela, Nuvem e Pipoca para chocar o ovo.':'Cuide dos quatro primeiros amigos para liberar o próximo dia.')
  $('journal').showModal();speak('journal')
 }
 $('goal').onclick=$('help').onclick=journal
@@ -2261,6 +2328,10 @@ renderer.domElement.onpointerdown=e=>{
  ray.setFromCamera({x:px/pane.width*2-1,y:1-py/pane.height*2},cam)
  for(const s of train.stations)if(ray.intersectObject(s.root).length)return train.ticket(j,s)
  const walkTo=(x,z)=>go(x,z,false,j)
+ if(giftCarpet.visible&&ray.intersectObject(giftCarpet).length){
+  if(carpetPrompt(j))return interact(j)
+  return walkTo(carpetSpot.x,carpetSpot.z)
+ }
  for(const o of [lagoon.marina,boat]){
   if(!ray.intersectObject(o).length)continue
   const p=j?buddyPos():player.position
@@ -2457,7 +2528,7 @@ function camera(dt){
  const near=selected>=0&&!destination
  const aim=near?pos.clone().lerp(pets[selected].root.position,.5):pos
  const goal=new T.Vector3(aim.x,.97,aim.z+(near?.66:-1.15))
- if(transport())goal.y+=wheels==='broom'?altitude+.46:.51
+ if(transport())goal.y+=flyingRide(wheels)?altitude+.46:.51
  if(mountId>=0){goal.y+=.82+altitude*.82;goal.z+=.38}
  let framing=near?(closeUp?1.34:1.65):1
  if(duo&&!split){
@@ -2665,7 +2736,7 @@ function resolveBumps(dt){
  for(const [i,m] of models.entries()){
   const v=m.root.position
   if(m.root.visible){
-   const height=i===main?altitude+trails.jumpHeight(0):i===partnerId?(secondFlying?2.18:trails.jumpHeight(1)):0
+   const height=i===main?altitude+trails.jumpHeight(0):i===partnerId?(buddyAltitude()||trails.jumpHeight(1)):0
    clearWalls(v,contacts[i].last,height)
   }
   if(i!==main&&i!==partnerId)walkers[i].pos.copy(v)
@@ -2717,7 +2788,7 @@ function animate(dt){
  const previous=pos.clone()
  const fast=powered(0),running=fast||isRunning(0)
  const pace=dt*(games.has(0,1)?7.2:flying?11:sailing?lagoon.aboard(0)?9:6.2:wheels==='bike'?8.9:wheels==='skate'?7.25:mountId>=0?7.8:fast?12.5:running?8.15:guided?6.3:4.65)
- altitude+=T.MathUtils.clamp((flying?2.48:0)-altitude,-dt*3.7,dt*3.7)
+ altitude+=T.MathUtils.clamp((wheels==='carpet'?carpetHeight:flying?2.48:0)-altitude,-dt*3.7,dt*3.7)
  if(walk){
   const before=pos.clone()
   pos.addScaledVector(dir.normalize(),destination?Math.min(remaining,pace):pace);limit(pos)
@@ -2753,7 +2824,7 @@ function animate(dt){
  drive(pos,moved)
  player.position.y=0
  const onIsland=pos.z>32&&!isSea(pos.x,pos.z)
- if(onIsland){
+ if(onIsland&&wheels!=='carpet'){
   model.seat.position.y+=.17
   if(wheels==='bike')bike.position.y=.17
   if(wheels==='skate')board.position.y=.17
@@ -3392,8 +3463,11 @@ let helperUntil=0,secondVehicle='',secondFlying=false
 function setBuddyVehicle(id){
  if(id&&games.has(1))games.leave(1)
  secondVehicle=id
- if(p2Mount<0)secondFlying=id==='broom'
- const [icon,label]=rides[nextVehicle(id)]
+ if(p2Mount<0)secondFlying=flyingRide(id)
+ buddyVehicleControls()
+}
+function buddyVehicleControls(){
+ const [icon,label]=rides[nextVehicle(secondVehicle)]
  $('j2ride').textContent='J2 '+icon;$('j2ride').ariaLabel='J2 '+label
 }
 
@@ -3569,10 +3643,10 @@ function partnerRide(){
  }else setBuddyVehicle(nextVehicle(secondVehicle))
 }
 function partnerFrame(dt){
- secondBroom.visible=secondBike.visible=secondBoard.visible=secondHeart.visible=secondHelmet.visible=false
+ secondCarpet.visible=secondBroom.visible=secondBike.visible=secondBoard.visible=secondHeart.visible=secondHelmet.visible=false
  if(!duo)return
  const m=models[partnerId],v=m.root.position
- const dir=inputDir(1),air=secondFlying?2.18:0
+ const dir=inputDir(1),air=buddyAltitude()
  if(dir.lengthSq()){secondRoute=[];secondTrip=-1}
  const auto=secondRoute.length>0
  if(seated(partnerId))dir.setScalar(0)
@@ -3585,7 +3659,7 @@ function partnerFrame(dt){
  const fast=powered(1),running=fast||isRunning(1)
  const move=dir.lengthSq()>.001
  if(move){
-  const speed=games.has(1,1)?7.2:secondVehicle==='broom'?11:p2Mount>=0||secondVehicle?8.3:fast?12.5:running?8.15:auto?6.3:5.2
+  const speed=games.has(1,1)?7.2:flyingRide(secondVehicle)?11:p2Mount>=0||secondVehicle?8.3:fast?12.5:running?8.15:auto?6.3:5.2
   const step=auto?Math.min(dir.length(),dt*speed):dt*speed
   v.addScaledVector(dir.normalize(),step)
   limit(v,secondFlying)
@@ -3609,6 +3683,8 @@ function partnerFrame(dt){
   p.wings.forEach((wing,k)=>wing.rotation.z=(k?1:-1)*Math.sin(time*7)*.68)
   m.seat.position.set(0,1.28+p.root.position.y,-.33)
   m.legs.forEach((l,k)=>l.position.x=k?.54:-.54)
+ }else if(secondVehicle==='carpet'){
+  glide(secondCarpet,m,air)
  }else if(secondVehicle==='broom'){
   flyBroom(secondBroom,m,2.18)
  }else if(!sea&&secondVehicle){
@@ -3976,7 +4052,7 @@ const localUI=[0,1].map(j=>{
  arrow.hidden=bar.hidden=true
  return {arrow,bar,act,next,exit}
 })
-function localPrompt(j){return lagoon.prompt(j)||games.prompt(j)}
+function localPrompt(j){return carpetPrompt(j)||lagoon.prompt(j)||games.prompt(j)}
 function updateLocalUI(){
  localUI.forEach(({arrow,bar,act,next,exit},j)=>{
   if(j&&!duo){bar.hidden=arrow.hidden=true;return}
@@ -3994,7 +4070,7 @@ function updateLocalUI(){
   if(guides[j]&&pos.distanceTo(guides[j].goal)<(guides[j].key==='pearl'?1.8:2.15))guides[j]=null
   const route=guides[j]
   if(route&&(time>=route.next||!route.via||pos.distanceTo(route.via)<.55)){
-   const h=j?(secondFlying?2.18:0):altitude
+   const h=j?buddyAltitude():altitude
    route.via=waypoint(pos,route.goal,h);route.next=time+.4
   }
   const goal=route?.via||games.target(j)
@@ -4074,11 +4150,11 @@ const train=railway({T,$,world,group,box,cyl,ball,ring,bake,badge,wall,girl,addO
     mountId=-1;flying=false;altitude=0
    }
    dismount();sailing=false
-   broom.visible=bike.visible=board.visible=helmet.visible=false
+   carpet.visible=broom.visible=bike.visible=board.visible=helmet.visible=false
   }
   if(ids.includes(1)){
    secondRoute=[];secondTrip=-1;partnerOff(true);setBuddyVehicle('')
-   secondBroom.visible=secondBike.visible=secondBoard.visible=secondHelmet.visible=false
+   secondCarpet.visible=secondBroom.visible=secondBike.visible=secondBoard.visible=secondHelmet.visible=false
   }
  },
  arrive(ids,station){
@@ -4153,7 +4229,7 @@ function loadSlot(id,entry){
  }
  arrangeBuddyToys();showTeam();leave();refresh()
 }
-const picker=createPicker({$,girls,shorts,portrait,speak,voices:girlVoices,stopChat,
+const picker=createPicker({$,girls,portrait,speak,voices:girlVoices,stopChat,
  finish:({mode,id,entry,ids})=>{
   const [girl,partner=-1]=ids
   if(mode==='new'||mode==='saved'||girl!==data.girl||partner!==partnerId){
@@ -4223,7 +4299,7 @@ renderer.setAnimationLoop(now=>{
  animate(dt)
  magicFrame()
  trails.frame(dt,time)
- games.frame(dt,time);lagoon.frame(time)
+ games.frame(dt,time);lagoon.frame(time);carpetFrame()
  dashFrame()
  updateGameSites()
  playerLabels();updateLocalUI();renderRanch()
