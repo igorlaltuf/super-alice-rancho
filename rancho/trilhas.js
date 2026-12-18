@@ -1,6 +1,6 @@
 
 export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,pet,models,girls,
- data,save,beginBook,card,launch,speak,toot,say,chime,party,now,ready,stop,goTo,seated,nearbyFriends,shorts}){
+ data,save,beginBook,card,launch,speak,toot,say,chime,party,now,ready,stop,goTo,castIce,seated,nearbyFriends,shorts}){
  const wood=0xa96538,cream=0xffebbd,rose=0xf05b8f,gold=0xffd54a,mint=0x2ebcae,ink=0x443356
  const pi=Math.PI,sides=[-1,1],colors=[rose,mint,0xa56fde,gold]
  const kid=j=>models[party()[j]],where=j=>kid(j).root.position
@@ -189,6 +189,7 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
   const other=selected?near.find(a=>a.root===selected):near[0]
   const hint=other?'Brincar com '+other.name:'Chegue perto de um amigo para brincar!'
   beginBook('Interações • '+girls[party()[j]],hint)
+  if(data.icePower)card('❄️','Lançar gelo',launch(()=>castIce(j,other?.child?.root)),j?'N • L3':'L • L3')
   for(const [icon,label,kind] of [['🤗','Abraçar','hug'],['😂','Cócegas','tickle'],['😜','Careta','silly']])
    card(icon,label,launch(()=>motion(j,kind,other)))
   card('💨','Soltar pum',launch(()=>toot(j,other?.voice)))

@@ -4,6 +4,12 @@ Jogo 3D em português para uma ou duas crianças explorarem o rancho, cuidarem d
 
 [Jogar no navegador](https://igorlaltuf.github.io/super-alice-rancho/)
 
+## O desafio do Floco
+
+Na Montanha de Neve, junte os três flocos e espere o boneco acordar. Aceite o convite e pegue as três bolinhas azuis. A dupla ganha a roupa azul com capa e o poder de gelo. A roupa também fica no guarda-roupa como **Capa de gelo**. Você pode trocar de roupa e continuar usando a magia.
+
+Use **Interações → Lançar gelo**, **L** (J1), **N** (J2) ou pressione o analógico esquerdo **L3**. A magia mira em uma criança próxima, inclusive o outro jogador. A criança atingida fica parada por três segundos e volta a andar sozinha. O poder fica salvo na partida.
+
 ## Supercorrida das cinco estrelas
 
 Toque no contador ⭐ ou em **Mapa → Buscar a próxima estrela** para ir até a estrela mais próxima. Repita até completar as cinco. Em dupla, as estrelas são compartilhadas.

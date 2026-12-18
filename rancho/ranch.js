@@ -1,3 +1,4 @@
+import {winterMagic} from './gelo.js'
 import {ocean} from './mar.js'
 import {cozyMusic} from './lofi.js'
 import {superRun} from './supercorrida.js'
@@ -2680,6 +2681,8 @@ onkeydown=e=>{
   e.preventDefault();$(e.code==='Escape'?'noSnow':'yesSnow').click();return
  }
  if(e.code==='Escape'&&games.has(0))return games.leave(0)
+ if(!studio&&e.code==='KeyL')return ice.cast(0)
+ if(!studio&&e.code==='KeyN'&&duo)return ice.cast(1)
  if(e.code==='KeyQ')return cycleItem(0)
  if(e.code==='KeyZ'&&duo)return cycleItem(1)
  if(e.code==='KeyJ')return train.ticket()
@@ -2895,7 +2898,7 @@ function seated(i){return time-contacts[i].fall<1.55}
 let lastSorry=-10
 function toggleDance(j=0){
  const i=j?partnerId:data.girl
- if(i<0||action||seated(i))return
+ if(i<0||action||ice.frozen(i)||seated(i))return
  if(!j)leave()
  const c=contacts[i]
  c.dance=c.dance>time?0:time+6
@@ -2934,7 +2937,7 @@ function resolveBumps(dt){
   const speed=(v,i)=>((v.x-contacts[i].last.x)*Math.cos(normal)+(v.z-contacts[i].last.z)*Math.sin(normal))/dt
   const va=controlled(a)&&dt>0?speed(p,a):0,vb=controlled(b)&&dt>0?-speed(q,b):0
   const mover=va>vb?a:b,fallen=mover===a?b:a
-  const hit=pass===0&&contacts[a].last.distanceTo(contacts[b].last)>radius+.00001&&Math.max(va,vb)>.32&&Math.max(va,vb)<22&&
+  const hit=!ice.frozen(a)&&!ice.frozen(b)&&pass===0&&contacts[a].last.distanceTo(contacts[b].last)>radius+.00001&&Math.max(va,vb)>.32&&Math.max(va,vb)<22&&
    time-Math.max(contacts[a].fall,contacts[b].fall)>2.1&&!running(fallen)&&!airborne(fallen)
   if(hit){
    contacts[fallen].fall=time
@@ -2943,7 +2946,7 @@ function resolveBumps(dt){
    chime(209,0,.18);chime(148,.1,.21)
    if(time-lastSorry>1.5){speak(girlLine('sorry',mover));lastSorry=time}
   }
-  const weight=seated(a)&&!running(b)?0:seated(b)&&!running(a)?1:a===main?0:b===main?1:a===partnerId?0:b===partnerId?1:.5
+  const weight=ice.frozen(a)?0:ice.frozen(b)?1:seated(a)&&!running(b)?0:seated(b)&&!running(a)?1:a===main?0:b===main?1:a===partnerId?0:b===partnerId?1:.5
   p.x-=dx*weight;p.z-=dz*weight;q.x+=dx*(1-weight);q.z+=dz*(1-weight)
  }
  for(const [i,m] of models.entries()){
@@ -2962,7 +2965,7 @@ function resolveBumps(dt){
    if(v.distanceToSquared(contacts[i].last)>.00001||i===main&&(action||destination))contacts[i].dance=0
    const dancing=contacts[i].dance>time
    if(i===main&&$('dance').getAttribute('aria-pressed')!==String(dancing))$('dance').setAttribute('aria-pressed',String(dancing))
-   if(dancing)dancePose(m,i,running(i))
+   if(dancing&&!ice.frozen(i))dancePose(m,i,running(i))
   }
   if(!seated(i)||running(i))continue
   const t=time-contacts[i].fall
@@ -2983,7 +2986,7 @@ function animate(dt){
  time+=dt
  const pos=player.position
  let dir=inputDir(0)
- if(action||seated(data.girl))dir.setScalar(0)
+ if(action||ice.frozen(data.girl)||seated(data.girl))dir.setScalar(0)
  else if(dir.lengthSq())leave()
  else if(destination){
   const next=waypoint(pos,clearWalls(destination,null,altitude),altitude)
@@ -3014,7 +3017,7 @@ function animate(dt){
   const p=pets[selected].root.position
   turn(player,Math.atan2(p.x-pos.x,p.z-pos.z),dt)
  }
- if(!flying)avoidStill(pos,previous,!!destination)
+ if(!flying&&!ice.frozen(data.girl))avoidStill(pos,previous,!!destination)
  clearWalls(pos,previous,altitude+trails.jumpHeight(0))
  crossShore(pos,previous)
  const riding=mountId>=0
@@ -3405,6 +3408,15 @@ function snowFrame(){
  else{
   snowball.visible=false;speak('snowWin')
   $('tip').textContent='⭐ 3 / 3 • Toque no Floco para jogar de novo!'
+  if(!data.icePower){
+   data.icePower=true
+   for(const i of party()){
+    data.looks[i][0]=iceOutfit
+    wear(models[i],i)
+   }
+   save()
+   $('tip').textContent='❄️ Você ganhou a capa azul! Use Interações → Lançar gelo.'
+  }
   chime(1310,.17)
  }
 }
@@ -3511,8 +3523,9 @@ box(room,white,-3.17,.6,-1.29,2.24,.46,3.37,.19)
 box(room,white,-3.17,.95,-2.58,1.91,.38,.68,.17)
 for(let x=-3;x<=3;x++)ball(room,x%2?gold:white,x,4.25-.21*Math.cos(x),-3.16,.135)
 bake(room)
-const outfitNames=['Original','Rosa','Turquesa','Violeta','Laranja','Azul','Jardineira','Marinheiro','Jaqueta','Céu de inverno','Futebol','Jardim']
-const outfitColors=[0,0xd052ab,0x26bead,0x624ccf,0xff8238,0x4689ff,0xffd447,0x17569a,0xea4957,0x9554d4,0x46be8c,0xff9dc4]
+const outfitNames=['Original','Rosa','Turquesa','Violeta','Laranja','Azul','Jardineira','Marinheiro','Jaqueta','Céu de inverno','Futebol','Jardim','Capa de gelo']
+const iceOutfit=outfitNames.length-1
+const outfitColors=[0,0xd052ab,0x26bead,0x624ccf,0xff8238,0x4689ff,0xffd447,0x17569a,0xea4957,0x9554d4,0x46be8c,0xff9dc4,0x228cee]
 const outfitCache=new Map()
 function addOutfits(m){
  m.styles=[m.baseDress]
@@ -3522,7 +3535,21 @@ function addOutfits(m){
    m.styles[i]=outfitCache.get(key).clone();m.body.add(m.styles[i]);continue
   }
   const g=group(m.body),f=outfitColors[i]
-  if(i>=6){
+  if(i===iceOutfit){
+   cyl(g,f,0,.75,0,.36,.55,.26)
+   if(m.shorts){
+    for(const s of sides)box(g,0x2456bb,s*.17,.45,0,.33,.28,.44,.06)
+   }else cyl(g,0x3679e4,0,.48,0,.52,.37,.33)
+   cyl(g,0x9ffaff,0,.64,0,.36,.09,.35)
+   for(const side of sides)ball(g,0x93efff,side*.295,.93,0,.16,.125,.24)
+   for(let j=-3;j<=3;j++){
+    const fold=ball(g,j%2?0x70daff:0x44b9fb,j*.123,.606,-.448+.014*j*j,.138,.57,.078)
+    fold.rotation.x=.46;fold.rotation.z=j*.084
+    ball(g,white,j*.162,.123,-.664+.014*j*j,.051)
+   }
+   for(let k=0;k<3;k++)box(g,white,0,.84,.331,.032,.246,.042).rotation.z=k*pi/3
+   ball(g,0x9affff,0,.837,.362,.05)
+  }else if(i>=6){
    const trim=[0x336195,white,0xffdc45,0xa1f6ff,white,0xff406c][i-6]
    cyl(g,f,0,.74,0,.36,.56,.265)
    for(const side of sides){
@@ -3631,7 +3658,7 @@ function enterStudio(mode){
   if(mode==='hats'){
    ;['🚫 Tirar','👒 Flores','🪄 Magia','❄️ Gorro',data.chest?'🏴‍☠️ Pirata':'🔒 Pirata'].forEach((name,i)=>edit(name,()=>changeHat(stylist,i)))
   }else{
-  edit('👕 Roupa',()=>{data.looks[stylist][0]=(data.looks[stylist][0]+1)%outfitColors.length})
+  edit('👕 Roupa',()=>{data.looks[stylist][0]=(data.looks[stylist][0]+1)%(data.icePower?outfitColors.length:iceOutfit)})
   edit('👑 Acessório',()=>{const look=data.looks[stylist];look[1]=(look[1]+1)%4;if(shorts(stylist)&&look[1]===1)look[1]=2;if(look[1]!==3)look[2]=0})
   edit('↺ Original',()=>data.looks[stylist]=[0,0,0])
   edit('🏠 Casa',()=>enterStudio('house'))
@@ -3726,6 +3753,7 @@ function friendsFrame(dt){
  for(let i=0;i<models.length;i++){
   if(i===data.girl||i===partnerId)continue
   const state=walkers[i],m=models[i],v=state.pos
+  if(ice.frozen(i)){animateFriend(m,0);continue}
   const role=games.role(i)
   let dance=time<state.dance,follow=i===companion
   if(role){
@@ -3862,7 +3890,7 @@ function partnerFrame(dt){
  const dir=inputDir(1),air=buddyAltitude()
  if(dir.lengthSq()){secondRoute=[];secondTrip=-1}
  const auto=secondRoute.length>0
- if(seated(partnerId))dir.setScalar(0)
+ if(ice.frozen(partnerId)||seated(partnerId))dir.setScalar(0)
  else if(auto){
   const target=clearWalls(secondRoute[0],null,air)
   const next=waypoint(v,target,air)
@@ -3878,7 +3906,7 @@ function partnerFrame(dt){
   limit(v,secondFlying)
   turn(m.root,Math.atan2(dir.x,dir.z),dt)
  }
- if(!secondFlying)avoidStill(v,contacts[partnerId].last,auto,true)
+ if(!secondFlying&&!ice.frozen(partnerId))avoidStill(v,contacts[partnerId].last,auto,true)
  clearWalls(v,contacts[partnerId].last,air+trails.jumpHeight(1))
  if(move&&auto&&dt>.001&&v.distanceTo(contacts[partnerId].last)<.001)secondRoute.shift()
  const stride=move?Math.sin(time*(running?19:12))*(running?1.35:1):0,sea=isSea(v.x,v.z)
@@ -4056,7 +4084,8 @@ function readPads(now){
    lastDirection[j]=dir
   }else if(!j||duo){
    axes[j].set(dx,0,dz);padRun[j]=!!b[6]
-   if(edge(11))cycleItem(j)
+   if(edge(10))ice.cast(j)
+   else if(edge(11))cycleItem(j)
    else if(edge(5))trails.jump(j)
    else if(edge(8))trails.choices(j)
    else if(edge(7))toot(j)
@@ -4082,6 +4111,7 @@ function readPads(now){
 }
 
 const party=()=>duo?[data.girl,partnerId]:[data.girl]
+const ice=winterMagic({T,world,models,group,ball,cyl,ring,bake,now:()=>time,party,data,chime,walls,solid,insideWall})
 const games=createGames({T,world,group,ball,box,ring,cyl,rod,bake,flower,
  wall,walkers,pet,girls,models,data,save,speak,chime,say,party,
  site:i=>gameSites[i],jump:j=>trails.jump(j),height:j=>trails.jumpHeight(j),
@@ -4156,7 +4186,7 @@ function nearbyFriends(j){
  return near.sort((a,b)=>a.d-b.d)
 }
 const trails=trailGames({T,$,world,group,box,cyl,ball,ring,bake,flower,wall,pet,models,girls,
- data,save,beginBook,card,launch,speak,toot,say,chime,seated,nearbyFriends,shorts,goTo:go,now:()=>time,
+ data,save,beginBook,card,launch,speak,toot,say,chime,castIce:ice.cast,seated:i=>seated(i)||ice.frozen(i),nearbyFriends,shorts,goTo:go,now:()=>time,
  party:()=>duo?[data.girl,partnerId]:[data.girl],
  ready:j=>!action&&(j||!spell)&&(j?p2Mount<0&&!secondVehicle&&!buddyWet():mountId<0&&!transport()),
  stop:j=>{if(j){secondTrip=-1;secondRoute=[]}else leave()}
@@ -4440,7 +4470,7 @@ function loadSlot(id,entry){
  storage=id
  for(const k of Object.keys(data))delete data[k]
  Object.assign(data,structuredClone(blank),structuredClone(entry))
- hang();trails.reset();dash.reset();games.reset();lagoon.reset();guides.fill(null)
+ hang();ice.reset();trails.reset();dash.reset();games.reset();lagoon.reset();guides.fill(null)
  data.looks=girls.map((_,i)=>data.looks[i]||[0,0,0])
  data.looks.forEach((look,i)=>{if(look.length<3)look[2]=data.chest&&!data.hideHat&&i===data.girl?4:0})
  partnerId=companion=p2Mount=mountId=-1;duo=secondFlying=flying=false;setBuddyVehicle('')
@@ -4540,6 +4570,7 @@ renderer.setAnimationLoop(now=>{
  animate(dt)
  magicFrame()
  trails.frame(dt,time)
+ ice.frame(dt)
  games.frame(dt,time);lagoon.frame(time);carpetFrame();gearFrame(dt)
  dashFrame()
  updateGameSites()
