@@ -489,6 +489,54 @@ body:is(.starting,.inside,.playing) .localUI,body:has(.localAction:not([hidden])
 @media(max-width:420px){#duoTouch button{padding:9px 3px;font-size:13px}}
 .areaName{position:fixed;z-index:4;pointer-events:none;transform:translate(-50%,-50%);opacity:0;text-align:center;line-height:1.08;font-weight:700;color:#fffcde;text-shadow:0 2px 0 #4c3062,0 0 8px #331f52;background:linear-gradient(90deg,transparent,#462660b8 20%,#462660b8 80%,transparent);padding:.25em 1.15em;width:max-content}
 body.starting .areaName,body.inside .areaName{display:none}
+/* The touch layout keeps the movement buttons on the screen. */
+#social,#resumeGame{display:none}
+@media not all and (pointer:coarse){
+ #leftBar,#transport,#tools #atlas,#tools #help,#duoTouch{display:none!important}
+ #tools #social,#emblem{display:inline-flex;background:#7453a9;color:#fff;white-space:nowrap;gap:7px;padding:9px 15px;font-size:18px;box-shadow:0 3px #563882}
+ #tools #social{background:#217b70;box-shadow:0 3px #19594d}
+ #tools #social:hover,#emblem:hover{filter:brightness(1.1)}
+ #home,body.split #home{top:108px}
+ header,#tools{z-index:4}
+}
+@media (pointer:fine) and (max-width:760px){
+ #tools #social,#emblem{font-size:14px;padding:6px 8px}
+ #tools #social span{display:none}
+ #tools #goal{display:none}
+ #home,body.split #home{top:86px}
+}
+@media (pointer:fine) and (max-width:490px){
+ header{max-width:54vw;font-size:13px}
+ #tools #zoom{display:none}
+}
+#book[data-page=section] #resumeGame{display:inline-flex}
+#book[data-page=menu]{width:min(605px,94vw);background:linear-gradient(#fffdf0,#fff1ce);padding:22px}
+#book[data-page=menu] #cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#book[data-page=menu] #cards button{flex-direction:column;min-height:114px;gap:8px;font-size:19px;border-radius:21px}
+#book[data-page=menu] #cards button i{font-size:36px;line-height:1}
+#book[data-page=menu] #cards button:nth-child(4){background:#ffdf91}
+#book[data-page=menu] #cards button:nth-child(5){background:#ffcddd}
+#book[data-page=menu] #cards button:nth-child(6){background:#d8d6ff}
+#book[data-page=menu] #cards button:nth-child(n+7){grid-column:1/-1;min-height:46px;flex-direction:row;font-size:16px;background:#fffaf1}
+#book[data-page=menu] #cards button:nth-child(n+7) i{font-size:22px}
+#book[data-page=menu] #cards button:nth-child(n+7) small{display:inline;margin-left:9px}
+#book[data-page=menu] #cards button:hover{background:white}
+#book[data-page=menu] #exit7{padding:10px 30px}
+#book:has(.commandList){width:min(680px,96vw)}
+.commandList{grid-column:1/-1;width:100%;border-spacing:0;font-size:clamp(12px,2vw,16px)}
+.commandList :is(th,td){padding:6px 4px}
+.commandList th{background:#64458b;color:#fff}
+.commandList :is(th,td):first-child{text-align:left;padding-left:10px;border-radius:10px 0 0 10px}
+.commandList :is(th,td):last-child{border-radius:0 10px 10px 0}
+.commandList tr:nth-child(odd) td{background:#ffebd3}
+.commandList kbd{display:inline-block;font:inherit;color:#33485c;background:white;box-shadow:0 2px #bbad9e;padding:2px 7px;border-radius:7px}
+@media(max-width:560px),(max-height:560px){
+ #book[data-page=menu]{padding:12px}
+ #book[data-page=menu] #cards{gap:6px}
+ #book[data-page=menu] #cards button{font-size:14px;min-height:70px;gap:3px;padding:4px}
+ #book[data-page=menu] #cards button i{font-size:24px}
+ #book[data-page=menu] #cards button small{display:none}
+}
 </style>
 <div id="trainHUD" hidden>
  <div class="panel"><b id="trainName"></b><span id="trainCount"></span></div>
@@ -512,7 +560,7 @@ body.starting .areaName,body.inside .areaName{display:none}
 </section>
 <div id="divider"></div><div id="secondPlace"></div><div id="tags"></div>
 <header class="panel"><button id="emblem" aria-label="Menu inicial" title="Salvar e voltar ao menu inicial">☰</button><div><span id="location">Rancho de Unicórnios</span><small><span id="day"></span><button id="starCount"></button></small></div></header>
-<div id="tools"><button id="atlas"><svg viewBox="0 0 24 24"><path fill="#fff7df" d="M1 5L8 2V19L1 22ZM9 2L15 5V22L9 19ZM16 5L23 2V19L16 22Z"/></svg>Mapa</button><button id="goal" aria-label="Diário do rancho"></button><button id="zoom" aria-label="Alterar zoom"></button><button id="music" aria-label="Música"></button><button id="help" aria-label="Como jogar">?</button></div>
+<div id="tools"><button id="social" aria-label="Brincar" title="Brincar com amigos (I)">🤗 <span>Brincar</span></button><button id="atlas"><svg viewBox="0 0 24 24"><path fill="#fff7df" d="M1 5L8 2V19L1 22ZM9 2L15 5V22L9 19ZM16 5L23 2V19L16 22Z"/></svg>Mapa</button><button id="goal" aria-label="Diário do rancho"></button><button id="zoom" aria-label="Alterar zoom"></button><button id="music" aria-label="Música"></button><button id="help" aria-label="Como jogar">?</button></div>
 <button id="home" aria-label="Voltar ao rancho" hidden></button><div id="notice" class="panel" hidden></div>
 <div id="tip">Toque em uma criatura para cuidar dela</div>
 
@@ -542,7 +590,7 @@ body.starting .areaName,body.inside .areaName{display:none}
  <nav><button id="vBack">‹ Vila</button><h2 id="vTitle"></h2><button id="vClose">✕ Sair</button></nav>
  <p id="vHint"></p><div id="vBody"></div>
 </dialog>
-<dialog class="panel" id="book"><h2 id="title7"></h2><p id="intro7"></p><div id="cards"></div><button id="exit7">Voltar</button></dialog>
+<dialog class="panel" id="book"><h2 id="title7"></h2><p id="intro7"></p><div id="cards"></div><button id="exit7">Voltar</button> <button id="resumeGame">Continuar</button></dialog>
 <div id="studio" hidden><div class="panel" id="studioTitle"></div><div class="panel" id="edit"></div></div>
 <div id="labels"></div>
 <div id="padHelp" hidden></div>

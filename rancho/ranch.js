@@ -1002,10 +1002,18 @@ let studio='',companion=-1,duo=false,partnerId=-1,p2Mount=-1
 const book=$('book')
 function beginBook(title,hint,voice){
  keys={}
+ const section=book.open&&!!book.dataset.page
+ if(section)book.dataset.page='section'
+ else delete book.dataset.page
+ $('exit7').textContent=section?'‹ Menu':'Voltar'
+ if(chatOwner===book)stopChat()
  $('cards').replaceChildren()
  $('title7').textContent=title
  $('intro7').textContent=hint
  if(!book.open)book.showModal()
+ if(book.dataset.page)queueMicrotask(()=>{
+  if(book.open)$('cards').querySelector('button')?.focus({preventScroll:true})
+ })
  book.scrollTop=0
  speak(voice)
 }
@@ -1017,44 +1025,116 @@ function card(symbol,title,fn,sub='',wide=false){
  return b
 }
 function launch(fn){return ()=>{book.close();fn()}}
-function hub(){
+const touchLayout=matchMedia('(pointer: coarse)')
+function syncMenu(){
+ const mobile=touchLayout.matches
+ $('emblem').textContent=mobile?'☰':'☰ Menu'
+ $('emblem').ariaLabel=mobile?'Menu inicial':'Menu do jogo'
+ $('emblem').title=mobile?'Salvar e voltar ao menu inicial':'Menu do jogo (Esc ou V)'
+}
+touchLayout.addEventListener('change',syncMenu)
+syncMenu()
+let menuPlayer=0
+function gameMenu(j=0){
+ if(action||studio||atMenu)return
+ if(selected>=0)leave()
+ stopChat()
+ menuPlayer=j&&duo?1:0
+ const id=party()[menuPlayer]
+ beginBook('Menu do jogo',duo?'J'+(menuPlayer+1)+' • '+girls[id]:'O que você quer fazer?')
+ book.dataset.page='menu'
+ $('exit7').textContent='▶ Continuar'
+ card('🎒','Mochila',()=>itemsMenu(menuPlayer),'Brinquedos e itens')
+ card('🚲','Transportes',()=>travelMenu(menuPlayer),'Montar e voar')
+ card('🗺️','Mapa',launch(()=>showMap(menuPlayer)),'Escolher destino')
+ card('🏅','Aventuras',()=>hub(menuPlayer),'Missões e lugares')
+ card('🤗','Brincar',()=>trails.choices(menuPlayer),'Gestos e danças')
+ card('🎮','Comandos',controlsHelp,'Teclado e controle')
+ if(duo)card('🔄','Mudar para J'+(2-menuPlayer),()=>gameMenu(1-menuPlayer),girls[party()[1-menuPlayer]])
+ card('🏡','Menu inicial',launch(showWelcome),'Salvar e voltar',!duo)
+}
+function openMenu(j=0){
+ if(touchLayout.matches)hub(j)
+ else gameMenu(j)
+}
+function closeBook(){
+ if(book.dataset.page==='section')gameMenu(menuPlayer)
+ else book.close()
+}
+$('social').onclick=()=>{if(!action)trails.choices(0)}
+$('resumeGame').onclick=()=>book.close()
+function hub(j=0){
  if(action||studio)return
  if(selected>=0)leave()
- beginBook(document.title,'Escolha o que fazer agora.')
- card('🏅','Missões e prêmios',()=>missionBook(0))
- card('🚲','Transportes',()=>travelMenu(0))
- card('🎒','Itens de interação',()=>itemsMenu(0))
+ beginBook('Aventuras','Escolha o que fazer agora.')
+ card('🏅','Missões e prêmios',()=>missionBook(j))
+ if(touchLayout.matches){
+  card('🚲','Transportes',()=>travelMenu(j))
+  card('🎒','Mochila',()=>itemsMenu(j))
+ }
  card('🎹','Vila da Música',launch(()=>visitGame(6)),'Instrumentos e oficinas')
  card('🏠','Casa da Alice',launch(()=>enterStudio('house')))
  card('👗','Guarda-roupa',launch(()=>enterStudio('outfit')))
- card('🐴','Animais e ovos',()=>nursery(0),'Encontrar e cuidar')
- card('🎮','Como jogar',controlsHelp)
- card('❄️','Montanha',launch(()=>go(64,-62)),'Boneco de neve')
- card('🦋','Bosque das Fadas',launch(()=>go(64,19)),'Flores mágicas')
+ card('🐴','Animais e ovos',()=>nursery(j),'Encontrar e cuidar')
+ if(touchLayout.matches)card('🎮','Comandos',controlsHelp)
+ card('❄️','Montanha',launch(()=>go(64,-62,true,j)),'Boneco de neve')
+ card('🦋','Bosque das Fadas',launch(()=>go(64,19,true,j)),'Flores mágicas')
  card('💞','Turma',friendsMenu)
- card('🗺️','Mapa',launch(showMap))
+ if(touchLayout.matches)card('🗺️','Mapa',launch(()=>showMap(j)))
  card(data.voice?'🔊':'🔇',data.voice?'Voz ligada':'Voz desligada',()=>{
-  data.voice=!data.voice;save();stopChat();hub()
+  data.voice=!data.voice;save();stopChat();hub(j)
  })
- card('⭐','Mais opções',options7)
- card('🚂','Trenzinho',()=>train.ticket(),'Volta pelo mapa')
- card('🏡','Menu inicial',launch(showWelcome),'Salvar e voltar')
+ card('⭐','Mais opções',()=>options7(j))
+ card('🔑','Tesouro pirata',launch(()=>hunt(j)))
+ card('🚂','Trenzinho',()=>train.ticket(j),'Volta pelo mapa')
+ if(touchLayout.matches)card('🏡','Menu inicial',launch(showWelcome),'Salvar e voltar')
 }
-function options7(){
+function options7(j){
  beginBook('Mais opções','Use as setas ou o controle para escolher.')
- for(const [id,emoji,name] of [['dance','💃','Dançar'],['hunt','🔑','Tesouro'],['goal','📖','Diário'],['music','🎵','Música'],['zoom','🔎','Zoom'],['home','🏡','Rancho']]){
+ for(const [id,emoji,name] of [['goal','📖','Diário'],['music','🎵','Música'],['zoom','🔎','Zoom'],['home','🏡','Rancho']]){
   card(emoji,name,launch(()=>$(id).click()))
  }
- card('🧸','Baú de brinquedos',launch(()=>openToys()))
- card('🏫','Escola',launch(()=>guide(0,32,2,'Escola',19)))
- card('🏄','Tia Ju',launch(()=>guide(0,39,27.6,'Tia Ju','ju')))
+ card('🧸','Baú de brinquedos',launch(()=>openToys(j)))
+ card('🏫','Escola',launch(()=>guide(j,32,2,'Escola',19)))
+ card('🏄','Tia Ju',launch(()=>guide(j,39,27.6,'Tia Ju','ju')))
 }
-$('hub').onclick=hub
-$('exit7').onclick=()=>book.close()
+$('hub').onclick=()=>hub()
+$('exit7').onclick=closeBook
 function controlsHelp(){
- beginBook('Controles','Joguem perto um do outro. Os prêmios são da dupla!','help')
- const rows=['Troque o item com Q (J1), Z (J2) ou R3. Use com 1 (J1), 2 (J2) ou RT/R2.','A tela se divide quando vocês se afastam. No mapa, escolham J1 ou J2 antes do destino.','Analógico esquerdo ou direcional para andar','A para interagir, B para voltar ou descer','Y abre Aventuras, X abre o mapa','LB monta ou troca o veículo. RB pula.','Pular • Espaço (J1) ou X (J2). Interações • I ou U.','J1 usa setas, E e R. J2 usa WASD, F e G','B troca o veículo. V abre Aventuras.','Segure Shift ou LT/L2 para correr. Em dupla, Shift direito para J1 e esquerdo para J2.']
- for(const text of rows){const r=document.createElement('p');r.className='wide';r.textContent=text;r.style.cssText='grid-column:1/-1;margin:0';$('cards').append(r)}
+ beginBook('Comandos','Escolha uma ação e veja qual botão usar.')
+ const rows=[
+  ['Andar','Setas','W A S D','Analógico'],
+  ['Interagir','E','F','A'],
+  ['Correr','Shift direito','Shift esquerdo','LT / L2'],
+  ['Pular','Espaço','X','RB / R1'],
+  ['Brincar','I','U','Select / View'],
+  ['Dançar','T','Y','Brincar'],
+  ['Soltar pum','P','H','Brincar'],
+  ['Trocar transporte','B','G','LB / L1'],
+  ['Trocar item','Q','Z','R3'],
+  ['Usar item','1','2','RT / R2'],
+  ['Lançar gelo','L','N','L3'],
+  ['Mapa','M','M','X / □'],
+  ['Menu','Esc ou V','Esc ou V','Y / △']
+ ]
+ const table=document.createElement('table')
+ table.className='commandList'
+ const single=!duo
+ const header=table.createTHead().insertRow()
+ for(const name of single?['Ação','Teclado','Controle']:['Ação','J1','J2','Controle']){
+  const th=document.createElement('th');th.textContent=name;header.append(th)
+ }
+ const body=table.createTBody()
+ for(const [name,one,two,pad] of rows){
+  const row=body.insertRow()
+  row.insertCell().textContent=name
+  const solo=one==='Setas'?'Setas ou WASD':one==='Shift direito'?'Shift':one
+  for(const value of single?[solo,pad]:[one,two,pad]){
+   const key=document.createElement('kbd')
+   key.textContent=value;row.insertCell().append(key)
+  }
+ }
+ $('cards').append(table)
 }
 function showTeam(){
  document.body.classList.toggle('duo',duo)
@@ -1272,7 +1352,7 @@ function cycleItem(j){
 }
 function itemsMenu(j){
  if(action||studio||j&&!duo)return
- beginBook('Itens • '+girls[party()[j]],'Brinquedo na esquerda e ação na direita.')
+ beginBook('Mochila • '+girls[party()[j]],'Brinquedo na esquerda e ação na direita.')
  card('🏅','Missões e prêmios',()=>missionBook(j))
  if(data.medals[0])card('👻',hiddenChild(party()[j])?'Voltar a aparecer':'Invisibilidade',launch(()=>cloak(j)),'15 segundos')
  if(data.medals[5])card('🪩','Break',launch(()=>toggleDance(j,true)))
@@ -1295,7 +1375,7 @@ function itemsMenu(j){
   if(data.icePower)return ice.cast(j)
   guide(j,64,-62,'Desafio do Floco','snow')
  }),data.icePower?'Lançar':'🔒 Desafio do Floco')
- card('🤗','Interações',()=>trails.choices(j))
+ card('🤗','Brincar',()=>trails.choices(j))
  card('🚲','Transportes',()=>travelMenu(j))
 }
 $('pack').onclick=()=>itemsMenu(0)
@@ -2918,6 +2998,11 @@ onkeydown=e=>{
   return
  }
  if(studio||document.querySelector('dialog[open]')){
+  if(book.open&&e.code==='Escape'&&book.dataset.page){
+   e.preventDefault()
+   if(!e.repeat)closeBook()
+   return
+  }
   if(e.code==='Escape'&&studio)exitStudio()
   if(e.code.startsWith('Arrow')){e.preventDefault();navigatePanel(['ArrowUp','ArrowLeft'].includes(e.code)?-1:1)}
   return
@@ -2950,14 +3035,19 @@ onkeydown=e=>{
  if(e.code==='KeyT')toggleDance()
  if(e.code==='KeyY'&&duo)toggleDance(1)
  if(e.code==='KeyH'&&duo)toot(1)
- if(e.code==='KeyV')hub()
+ if(e.code==='KeyV')openMenu()
  if(e.code==='KeyF'&&duo)interact(1)
  if(e.code==='KeyG'&&duo)cycleVehicle(1)
  if(e.code==='KeyM')showMap()
  if(e.code==='KeyB')cycleVehicle()
  if(e.code==='KeyK')unlocked('skate')?setWheels('skate'):travelMenu(0)
  if(e.code==='KeyR')mountId<0&&!wheels?(selected>=0&&!destination&&!wild(selected)&&ride(selected)):dismount()
- if(e.code==='Escape')selected>=0||destination?leave():showWelcome()
+ if(e.code==='Escape'){
+  e.preventDefault()
+  if(selected>=0||destination)leave()
+  else if(touchLayout.matches)showWelcome()
+  else gameMenu()
+ }
  if(e.code==='KeyE')interact(0)
 }
 onkeyup=e=>{keys[e.code]=false}
@@ -3187,13 +3277,23 @@ function avoidStill(pos,old,auto=false,second=false){
 const contacts=models.map(()=>({last:point(0,0),fall:-10,dance:0}))
 function seated(i){return time-contacts[i].fall<1.55}
 let lastSorry=-10
-function toggleDance(j=0,breakOnly=false){
+function toggleDance(j=0,breakOnly=false,other=null){
  const i=j?partnerId:data.girl
  if(i<0||action||ice.frozen(i)||seated(i))return
- if(!j)leave()
+ stopRoute(j)
  const c=contacts[i]
  c.breaking=!!data.medals[5]
  c.dance=!breakOnly&&c.dance>time?0:time+6
+ if(other?.child){
+  const k=models.indexOf(other.child)
+  if(k>=0&&!ice.frozen(k)&&!games.role(k)&&!duel(k)){
+   if(party().includes(k)){
+    stopRoute(party().indexOf(k))
+    contacts[k].dance=c.dance
+    contacts[k].breaking=c.breaking
+   }else walkers[k].dance=c.dance
+  }
+ }
  if(c.dance){sound();chime(523);chime(659,.14);chime(784,.28)}
 }
 $('dance').onclick=()=>toggleDance()
@@ -4045,7 +4145,7 @@ function friendPage(i,j=0){
   if(companion===i)speak(girlLine('follow',i))
   else speak(girlLine('bye',i))
  }),'',true)
- card('🤗','Interações',()=>trails.choices(j,models[i].root))
+ card('🤗','Brincar',()=>trails.choices(j,models[i].root))
  card('📍','Encontrar',launch(()=>go(walkers[i].pos.x,walkers[i].pos.z,true,j)))
  card('💗','Dançar',launch(()=>{speak(girlLine('yes',i));walkers[i].dance=time+5;walkers[i].pos.copy(j?buddyPos():player.position).add(point(1.8,0));chime(660);chime(780,.22)}))
 }
@@ -4163,7 +4263,7 @@ function interact(j){
  const near=nearest(pos,j)
  if(!near||near.d>4.8){
   if(here===10||here===11)return guideQuest(j)
-  return hub()
+  return openMenu(j)
  }
  if(!j||near.i<0)return near.fn()
  return careAsPartner(near.i)
@@ -4358,7 +4458,8 @@ function activePanel(){
 }
 function backPanel(){
  const panel=activePanel()
- if(panel?.open)panel.close()
+ if(panel===book)closeBook()
+ else if(panel?.open)panel.close()
  else if(atMenu){if(picker.current)$('pickCancel').click();return}
  else if(panel===$('snowInvite'))$('noSnow').click()
  else if(studio)exitStudio()
@@ -4370,6 +4471,7 @@ function navigatePanel(direction=0,confirm=false){
  const choices=Array.from(pane.querySelectorAll('button:not(:disabled)')).filter(b=>b.offsetWidth)
  if(!choices.length)return
  let idx=choices.findIndex(b=>b.classList.contains('padSelected'))
+ if(idx<0&&pane===book&&pane.dataset.page)idx=choices.indexOf(document.activeElement)
  if(idx<0)idx=pane===$('care')&&choices.length>1?Math.max(1,choices.findIndex((c,i)=>i>0&&!c.classList.contains('done'))):0
  else idx=(idx+direction+choices.length)%choices.length
  document.querySelectorAll('.padSelected').forEach(b=>b.classList.remove('padSelected'))
@@ -4411,7 +4513,7 @@ function readPads(now){
    else if(edge(7))held(j)>=0?useTool(j):toot(j)
    else if(edge(0))interact(j)
    else if(edge(1)&&games.has(j))games.leave(j)
-   else if(edge(3)||edge(9))hub()
+   else if(edge(3)||edge(9))openMenu(j)
    else if(edge(2))showMap(j)
    else if(edge(4)||edge(1)){
     if(edge(4))cycleVehicle(j)
@@ -4501,7 +4603,7 @@ function nearbyFriends(j){
  return near.sort((a,b)=>a.d-b.d)
 }
 const trails=trailGames({T,$,world,group,box,cyl,ball,ring,bake,flower,wall,pet,models,girls,
- data,save,beginBook,card,launch,speak,toot,say,chime,castIce:ice.cast,high:j=>(j?secondVehicle:wheels)==='springs',equipWand:j=>{
+ data,save,beginBook,card,launch,speak,toot,say,chime,dance:toggleDance,castIce:ice.cast,high:j=>(j?secondVehicle:wheels)==='springs',equipWand:j=>{
   equip(j,wand);gear[j].cast=time
   if(!data.fairy&&data.blooms.length===trails.stones.length){data.fairy=true;say('🦋 Você ganhou asas de fada!');chime(987)}
  },seated:i=>seated(i)||ice.frozen(i),nearbyFriends,shorts,goTo:go,now:()=>time,
@@ -5212,7 +5314,7 @@ function savedRanches(){
 $('newGame').onclick=newRanch
 $('resume').onclick=()=>picker.open('resume',storage,data)
 $('saves').onclick=savedRanches
-$('emblem').onclick=showWelcome
+$('emblem').onclick=()=>touchLayout.matches?showWelcome():gameMenu()
 if(hasSave)loadSlot(storage,slots.get(storage))
 atMenu=true;showWelcome()
 function checkpoint(){if(!atMenu&&hasSave)save()}

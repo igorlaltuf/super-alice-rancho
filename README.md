@@ -146,11 +146,15 @@ No celular, toque nas cores. A vila também tem show de talentos, pintura, confe
 
 ## Como jogar
 
-No menu inicial, selecione **1 jogador** ou **2 jogadores**. Toque no cartão de cada jogador e escolha uma das 15 crianças. Confira os modelos 3D e confirme. Para trocar de personagem durante uma aventura, volte ao menu inicial pelo botão ☰ e use **Continuar**.
+No computador, use **☰ Menu**, **V** ou **Esc** para pausar. Escolha **Mochila**, **Transportes**, **Mapa**, **Aventuras**, **Brincar** ou **Comandos**. Em dupla, use **Mudar para J2** para escolher os itens da segunda criança. **Comandos** mostra os botões do teclado e do controle lado a lado.
+
+**Brincar** abre os gestos e as danças. Ao lado de uma criança, escolha **Dançar juntos**. Quando houver vários amigos por perto, use **Escolher amigo**. No celular, essas opções ficam no botão **Interações**.
+
+No menu inicial, selecione **1 jogador** ou **2 jogadores**. Toque no cartão de cada jogador e escolha uma das 15 crianças. Confira os modelos 3D e confirme. Para trocar de personagem durante uma aventura, escolha **☰ Menu → Menu inicial** e use **Continuar**. No celular, toque em **☰** para voltar à tela inicial.
 
 Baixe [docs/index.html](docs/index.html) pelo botão **Download raw file** do GitHub e abra o arquivo no navegador. O jogo funciona sem internet com as vozes, a música do rancho e os modelos 3D incluídos. O progresso fica no navegador do aparelho.
 
-Use as setas ou toque no chão para andar. Segure **Shift** ou **LT/L2** no controle para correr e solte para andar. Em dupla, J1 usa **Shift direito** com as setas e J2 usa **Shift esquerdo** com WASD. Cada jogador também pode tocar em **🏃** para manter a corrida e em **🚶** para voltar a andar.
+Use as setas ou toque no chão para andar. Segure **Shift** ou **LT/L2** no controle para correr e solte para andar. Em dupla, J1 usa **Shift direito** com as setas e J2 usa **Shift esquerdo** com WASD. No celular, cada jogador também pode tocar em **🏃** para manter a corrida e em **🚶** para voltar a andar.
 
 **E** interage, **M** abre o mapa e **T** dança. Em dupla, a segunda criança usa **WASD**, **F** para interagir e **Y** para dançar.
 
