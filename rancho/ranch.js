@@ -960,7 +960,7 @@ $('hub').onclick=hub
 $('exit7').onclick=()=>book.close()
 function controlsHelp(){
  beginBook('Controles','Joguem perto um do outro. Os prêmios são da dupla!','help')
- const rows=['A tela se divide quando vocês se afastam. No mapa, escolham J1 ou J2 antes do destino.','Analógico esquerdo ou direcional para andar','A para interagir, B para voltar ou descer','Y abre Aventuras, X abre o mapa','LB monta ou desmonta. RB pula.','Pular • Espaço (J1) ou X (J2). Interações • I ou U.','J1 usa setas, E e R. J2 usa WASD, F e G','V abre Aventuras. Escolha a dupla no menu inicial.','Shift ou LT alterna a corrida. N abre os minijogos.']
+ const rows=['A tela se divide quando vocês se afastam. No mapa, escolham J1 ou J2 antes do destino.','Analógico esquerdo ou direcional para andar','A para interagir, B para voltar ou descer','Y abre Aventuras, X abre o mapa','LB monta ou desmonta. RB pula.','Pular • Espaço (J1) ou X (J2). Interações • I ou U.','J1 usa setas, E e R. J2 usa WASD, F e G','V abre Aventuras. Escolha a dupla no menu inicial.','Segure Shift ou LT/L2 para correr. Em dupla, Shift direito para J1 e esquerdo para J2. N abre os minijogos.']
  for(const text of rows){const r=document.createElement('p');r.className='wide';r.textContent=text;r.style.cssText='grid-column:1/-1;margin:0';$('cards').append(r)}
 }
 function showTeam(){
@@ -2204,15 +2204,23 @@ function limit(v,airborne=flying){
   v.x=8+2.56*Math.cos(a);v.z=1.12+2.94*Math.sin(a)
  }
 }
-let running=false
-function runToggle(){
- running=!running
- $('run').setAttribute('aria-pressed',String(running))
- $('run').innerHTML=running?'🚶 <span>Andar</span>':'🏃 <span>Correr</span>'
- $('run').ariaLabel=running?'Andar':'Correr'
- speak(running?'mgRun':'mgWalk')
+// Touch toggles stay latched. Keyboard and controller sprints last only while held.
+const runLocks=[false,false],padRun=[false,false]
+function isRunning(j){
+ const shift=duo?(j?keys.ShiftLeft:keys.ShiftRight):keys.ShiftLeft||keys.ShiftRight
+ return runLocks[j]||padRun[j]||!!shift
 }
-$('run').onclick=runToggle
+function setRunLock(j,on){
+ runLocks[j]=on
+ const button=$(j?'j2run':'run'),label=on?'Andar':'Correr',icon=on?'🚶':'🏃'
+ button.setAttribute('aria-pressed',String(on))
+ button.innerHTML=j?'J2 '+icon:icon+' <span>'+label+'</span>'
+ button.ariaLabel=(j?'J2 ':'')+label
+}
+for(const j of [0,1])$(j?'j2run':'run').onclick=()=>{
+ setRunLock(j,!runLocks[j])
+ speak(runLocks[j]?'mgRun':'mgWalk')
+}
 onkeydown=e=>{
  if(train.active){
   e.preventDefault()
@@ -2254,7 +2262,6 @@ onkeydown=e=>{
  }
  if(e.code==='KeyN')return games.menu()
  if(e.code==='KeyJ')return train.ticket()
- if(e.code.startsWith('Shift'))runToggle()
  if(e.code==='Space')return mountId>=0?toggleFlight():trails.jump(0)
  if(e.code==='KeyC')trails.jump(0)
  if(e.code==='KeyX'&&duo)trails.jump(1)
@@ -2571,6 +2578,7 @@ function animate(dt){
  const remaining=dir.length()
  const walk=remaining>0
  const previous=pos.clone()
+ const running=isRunning(0)
  const pace=dt*(flying?11:sailing?6.8:wheels==='bike'?8.9:wheels==='skate'?7.25:mountId>=0?7.8:running?8.15:guided?6.3:4.65)
  altitude+=T.MathUtils.clamp((flying?2.48:0)-altitude,-dt*3.7,dt*3.7)
  if(walk){
@@ -3387,6 +3395,7 @@ function partnerFrame(dt){
   dir.subVectors(next,v)
   if(next===target&&dir.length()<.1){secondRoute.shift();dir.setScalar(0)}
  }
+ const running=isRunning(1)
  const move=dir.lengthSq()>.001
  if(move){
   const speed=p2Mount>=0||secondSkating?8.3:running?8.15:auto?6.3:5.2
@@ -3536,7 +3545,7 @@ function readPads(now){
  let pads=[]
  try{pads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean).slice(0,2)}catch{}
  for(let j=0;j<2;j++){
-  axes[j].set(0,0,0)
+  axes[j].set(0,0,0);padRun[j]=false
   const pad=pads[j]
   if(!pad){lastButtons[j]=[];lastDirection[j]=0;continue}
   const b=pad.buttons.map(button=>button.pressed||button.value>.55)
@@ -3559,10 +3568,9 @@ function readPads(now){
    }else if(!activePanel().querySelector('.padSelected'))navigatePanel()
    lastDirection[j]=dir
   }else if(!j||duo){
-   axes[j].set(dx,0,dz)
+   axes[j].set(dx,0,dz);padRun[j]=!!b[6]
    if(edge(5))trails.jump(j)
    else if(edge(8))trails.choices(j)
-   else if(edge(6))runToggle()
    else if(edge(7))toot(j)
    else if(edge(0))interact(j)
    else if(edge(3)||edge(9))hub()
@@ -3580,7 +3588,7 @@ function readPads(now){
   lastButtons[j]=b
  }
  $('padHelp').hidden=pads.length===0
- if(pads.length)$('padHelp').textContent='A Interagir • RB Pular • B Voltar • X Mapa • Y Menu'
+ if(pads.length)$('padHelp').textContent='A Interagir • LT/L2 Correr • RB Pular • B Voltar • X Mapa • Y Menu'
 }
 
 const games=createGames({T,$,world,renderer,group,ball,box,ring,cyl,rod,bake,flower,
@@ -3859,8 +3867,8 @@ function loadSlot(id,entry){
  data.looks=girls.map((_,i)=>data.looks[i]||[0,0,0])
  data.looks.forEach((look,i)=>{if(look.length<3)look[2]=data.chest&&!data.hideHat&&i===data.girl?4:0})
  partnerId=companion=p2Mount=mountId=-1;duo=secondSkating=secondFlying=flying=false
- wheels='';altitude=0;running=false
- $('run').innerHTML='🏃 <span>Correr</span>';$('run').ariaLabel='Correr';$('run').setAttribute('aria-pressed','false')
+ wheels='';altitude=0
+ setRunLock(0,false);setRunLock(1,false)
  $('fly').textContent='Voar'
  for(const p of pets){
   p.root.scale.setScalar(1);p.head.position.z=.56;p.root.rotation.y=home[p.i][0]<0?.68:-.5

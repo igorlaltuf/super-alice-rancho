@@ -191,7 +191,7 @@ body.inside> :is(header,#leftBar,#tools,#home,#care,#tip,#tags,#transport,#plush
 @media(pointer:coarse){
  body.duo:not(.inside) #duoTouch{display:flex;position:absolute;bottom:7px;left:8px;right:8px;justify-content:space-between;align-items:center;pointer-events:none}
  #duoTouch button,#stick{pointer-events:auto}
- #duoTouch button{background:#2675c6;color:white;font-size:14px;padding:9px}
+ #duoTouch button{background:#2675c6;color:white;font-size:14px;padding:9px clamp(3px,calc(8vw - 22px),9px)}
  #stick{display:grid;place-items:center;width:78px;height:78px;background:#3080d8a1;border-radius:50%;border:3px solid white}
  #stick b{display:grid;place-items:center;width:36px;height:36px;color:white;border-radius:50%;background:#256ac7}
 
@@ -571,7 +571,7 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
 <div id="leftBar">
 <button id="hub" aria-label="Aventuras"><svg viewBox="0 0 32 32"><path d="M6 13V8Q6 1 16 1Q26 1 26 8V13" stroke="#593550" stroke-width="3" fill="none"/><rect x="2" y="6" width="28" height="25" rx="8" fill="#ffb64b"/><rect x="4" y="16" width="24" height="13" rx="5" fill="#ed645c"/><path fill="#fff4c2" d="M16 10l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/></svg><span>Aventuras</span></button>
 
-<button id="run" aria-label="Correr" aria-pressed="false" title="Correr (Shift)">🏃 <span>Correr</span></button>
+<button id="run" aria-label="Correr" aria-pressed="false" title="Segure Shift ou LT/L2 para correr">🏃 <span>Correr</span></button>
 <button id="jump" title="Pular (Espaço)" aria-label="Pular">⬆️ <span>Pular</span></button>
 <button id="play" aria-label="Minijogos" title="Minijogos (N)">🎪 <span>Minijogos</span></button>
 <button id="gestures" aria-label="Interações" title="Interações (I)">🤗 <span>Interações</span></button>
@@ -584,7 +584,7 @@ body.duo #routes{height:clamp(340px,52dvh,445px)}
 <div id="studio" hidden><div class="panel" id="studioTitle"></div><div class="panel" id="edit"></div></div>
 <div id="labels"></div>
 <div id="padHelp" hidden></div>
-<div id="duoTouch"><div id="stick"><b>J2</b></div><div><button id="j2care">J2 ♥</button> <button id="j2jump" aria-label="J2 Pular">J2 ⬆️</button> <button id="j2ride">J2 🛹</button></div></div>
+<div id="duoTouch"><div id="stick"><b>J2</b></div><div><button id="j2care">J2 ♥</button> <button id="j2run" aria-label="J2 Correr" aria-pressed="false">J2 🏃</button> <button id="j2jump" aria-label="J2 Pular">J2 ⬆️</button> <button id="j2ride">J2 🛹</button></div></div>
 <div id="speech" role="button" tabindex="0" aria-label="Ouvir a conversa de novo" hidden><span id="actor"></span><span aria-live="polite"><strong id="speaker"></strong><span id="words"></span></span><span id="listen">↻</span></div>
 <!--game-->
 </html>

@@ -41,7 +41,9 @@ No menu inicial, selecione **1 jogador** ou **2 jogadores**. Toque no cartão de
 
 Baixe [docs/index.html](docs/index.html) pelo botão **Download raw file** do GitHub e abra o arquivo no navegador. O jogo inclui os sons, as vozes e os modelos 3D e funciona sem internet. O progresso fica no navegador do aparelho.
 
-Use as setas ou toque no chão para andar. **Shift** alterna a corrida, **E** interage, **M** abre o mapa e **T** dança. Em dupla, a segunda criança usa **WASD**, **F** para interagir e **Y** para dançar.
+Use as setas ou toque no chão para andar. Segure **Shift** ou **LT/L2** no controle para correr e solte para andar. Em dupla, J1 usa **Shift direito** com as setas e J2 usa **Shift esquerdo** com WASD. Cada jogador também pode tocar em **🏃** para manter a corrida e em **🚶** para voltar a andar.
+
+**E** interage, **M** abre o mapa e **T** dança. Em dupla, a segunda criança usa **WASD**, **F** para interagir e **Y** para dançar.
 
 ### Exploração em dupla
 
