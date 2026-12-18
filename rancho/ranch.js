@@ -499,11 +499,11 @@ const treasures=starSpots.map(([x,z])=>{
 const girls=['Alice','Clarinha','Liz','Helo','Maju','Carmem','Theo','Lukas','Davi','Rafa','Leo','Henri','Dudu','Mel','Vicente']
 const girlVoices=girls.map((name,i)=>i===1?'clara':name.toLowerCase())
 const shorts=i=>i>=6&&i!==13
-const curls=i=>[7,9,12,13].includes(i)
+const hairFlower=i=>[1,2,4].includes(i)
 const longHair=i=>!shorts(i)&&i!==2&&i!==3
 const hair=[0xffda61,0x854128,0xff8837,0x43213e,0xffda61],skin=[0xffc398,0xf3b68b,0xffdbad,0xca875e,0xffae80],dress=[0xe51d40,0x24c7a0,0xffaa22,0xb675f5,0x45afff]
 hair.push(0x18141d,0xcd713b,0xffda61,0x241f30,0x864b2d,0x62331e,0x703927,0x24202b,0x864530,0x493134)
-skin.push(0x89462e,0xffc38e,0xb46948,0x633321,0xffca99,0xffd4a1,0xd08a5d,0x804029,0xa85c39,0xe2a47d)
+skin.push(skin[0],0xffc38e,0xffd5ae,0xf6bc95,0xffca99,0xffd4a1,0xfbc8a4,0xffc8a2,skin[2],0xf7be99)
 dress.push(0xe43f82,0x2a9cc5,0xff8935,0x42b370,0xef4944,0x4558d8,0x00a9a4,0xe4a429,0xa263ed,0x6b64cb)
 function face(p,y,z,w,i){
  for(let s of sides){
@@ -528,8 +528,18 @@ function hairstyle(head,i,h){
  ball(head,h,0,.04,-.06,.69,.671,.61)
  if(shorts(i)){
   for(const side of sides)ball(head,h,side*.56,.023,.172,.12,.226,.164)
-  if(curls(i)){
-   for(let j=0;j<12;j++)ball(head,h,.55*Math.cos(j*pi/6),.38+.057*Math.sin(j*3),.42*Math.sin(j*pi/6),.196)
+  if(i===7){
+   // Lukas
+   ball(head,h,.09,.43,.34,.527,.202,.233).rotation.z=.32
+   ball(head,h,-.38,.319,.353,.242,.116,.17).rotation.z=.68
+  }else if(i===9){
+   // Rafa
+   ball(head,h,0,.41,.372,.554,.161,.172)
+   ball(head,h,-.15,.59,.26,.329,.169,.191).rotation.z=-.36
+  }else if(i===12){
+   // Dudu
+   ball(head,h,0,.38,.35,.545,.146,.192)
+   for(let k=-1;k<=1;k++)ball(head,h,k*.211,.304,.432,.173,.111,.102).rotation.z=-.28
   }else{
    const side=i%2?1:-1
    ball(head,h,side*.171,.407,.37,.474,.182,.208).rotation.z=side*.36
@@ -537,7 +547,7 @@ function hairstyle(head,i,h){
   }
   if(i===8||i===10||i===14)for(let j=-1;j<=1;j++)ball(head,h,j*.13,.604,.124,.105,.184,.168).rotation.z=-.49
  }else if(longHair(i)){
-  if(curls(i)){
+  if(i===13){
    for(let j=0;j<12;j++)ball(head,h,.55*Math.cos(j*pi/6),.38+.057*Math.sin(j*3),.42*Math.sin(j*pi/6),.196)
    for(const side of sides)curl(head,side*.57,.19,.16,.85,2.4,.069,.119,h,side)
   }
@@ -606,7 +616,7 @@ function girl(i){
   if(shorts(i)){
    shirt(baseDress,f)
   }else{
-  flower(head,-.44,.336,.525,white,.153).rotation.x=1.08
+  if(hairFlower(i))flower(head,-.44,.336,.525,white,.153).rotation.x=1.08
   cyl(baseDress,f,0,.71,0,.422,.59,.241)
   cyl(baseDress,white,0,.427,0,.427,.083,.405)
   ball(baseDress,gold,0,.79,.31,.084)
@@ -741,10 +751,18 @@ function portrait(i){
   }
   for(let j=0;j<7;j++)art+=circle(5.8+3.4*j,10+Math.sin(j*3),3.15,h)
  }
- if(longHair(i)&&curls(i))for(const side of sides)for(let k=0;k<5;k++)art+=circle(16+side*11,12+k*3.7,2.9,h)
- if(curls(i))for(let k=0;k<6;k++)art+=circle(6+4*k,8+Math.sin(k),3.75,h)
+ if(i===13){
+  for(const side of sides)for(let k=0;k<5;k++)art+=circle(16+side*11,12+k*3.7,2.9,h)
+  for(let k=0;k<6;k++)art+=circle(6+4*k,8+Math.sin(k),3.75,h)
+ }
+ if(i===7)art+='<path fill="'+h+'" d="M4 15Q18 14 24 5L11 4Z"/>'
+ if(i===9)art+='<path fill="'+h+'" d="M5 9Q6 -2 13 1L23 6L26 12Q14 10 5 13Z"/>'
+ if(i===12)art+='<path fill="'+h+'" d="M5 12L11 14V12L17 14V12L23 14L27 11L22 6H9Z"/>'
  if(shorts(i))art+='<path d="M6 32Q16 23 26 32" fill="'+hex(dress[i])+'"/>'
- else if(i!==0)art+=circle(8,9,3.7,hex(dress[i]))+circle(8,9,1.8,'white')
+ else if(hairFlower(i)){
+  for(let k=0;k<5;k++)art+=circle(8+2.25*Math.cos(k*1.257),9+2.25*Math.sin(k*1.257),1.72,'white')
+  art+=circle(8,9,1.5,hex(gold))
+ }
  for(let x of [11.5,20.5]){
   art+=circle(x,18.6,i===1?2.14:1.68,i===1?'#168bea':'#44233a')
   if(i===1)art+=circle(x,18.6,1,'#103863')
