@@ -148,5 +148,5 @@ export function school({T,world,group,box,cyl,ball,ring,rod,flower,face,bake,wal
   ju.rotation.x=.067*Math.sin(time*2.2)
   ju.position.x=39+Math.sin(time*.58)*1.07
  }
- return {staff,frame}
+ return {staff,frame,campus}
 }

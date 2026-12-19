@@ -119,8 +119,8 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
   for(const s of sides)ball(magic,0x68be55,s*.39,.87,0,.54,.14,.28).rotation.z=s*.48
   bake(rock);bake(magic);stones.push({rock,magic})
  }
- function spell(j){
-  data.hasWand=true
+ function spell(j,free=false){
+  if(!free)data.hasWand=true
   const v=where(j),near=stones.reduce((best,a,k)=>{
    const d=a.rock.position.distanceTo(v)
    return d<(best<0?6:stones[best].rock.position.distanceTo(v))?k:best

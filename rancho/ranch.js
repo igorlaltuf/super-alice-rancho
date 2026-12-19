@@ -1,3 +1,8 @@
+import {district} from './bairro.js'
+import {climate,sightLines} from './tempo.js'
+import {ranchLife} from './cuidados.js'
+import {cameraAlbum} from './fotos.js'
+import {illustrate,mapX,mapZ} from './atlas.js'
 import {footprints,stickerAlbum} from './descobertas.js'
 import {rinkCenter,skatingRink} from './patinacao.js'
 import {controls} from './controles.js'
@@ -1054,8 +1059,15 @@ function gameMenu(j=0){
  card('🏅','Aventuras',()=>hub(menuPlayer),'Missões e lugares')
  card('🤗','Brincar',()=>trails.choices(menuPlayer),'Gestos e danças')
  card('🎮','Comandos',controlsHelp,'Teclado e controle')
+ extrasMenu(menuPlayer)
  if(duo)card('🔄','Mudar para J'+(2-menuPlayer),()=>gameMenu(1-menuPlayer),girls[party()[1-menuPlayer]])
  card('🏡','Menu inicial',launch(showWelcome),'Salvar e voltar',!duo)
+}
+function extrasMenu(j){
+ card('🎁','Escolha livre',()=>freeMenu(j),'Todos os itens e transportes')
+ card('🎨','Mais brincadeiras',()=>funMenu(j),'Casas, magia e decoração')
+ card('📸','Fotografias',()=>photos.menu(j))
+ if(duo)card('📣','Chamar J'+(2-j),()=>callFriend(j))
 }
 function openMenu(j=0){
  if(touchLayout.matches)hub(j)
@@ -1073,6 +1085,8 @@ function hub(j=0){
  card('📒','Álbum de figurinhas',()=>album.open(j))
  card('🏅','Missões e prêmios',()=>missionBook(j))
  if(touchLayout.matches){
+  extrasMenu(j)
+  if(duo)card('🔄','Mudar para J'+(2-j),()=>hub(1-j))
   card('🚲','Transportes',()=>travelMenu(j))
   card('🎒','Mochila',()=>itemsMenu(j))
  }
@@ -1113,6 +1127,7 @@ function showTeam(){
 let model,player,selected=-1,destination=null,action=null,time=0,keys={},closeUp=false
 // The miniature and the toy in the character's hand share the same geometry.
 const itemNames=['Larinha','João Macedo','Macaquinho',null,'Carrinho','Vara de pesca','Guitarra','Ursinho','Varinha mágica']
+const borrowed=new Map()
 const joao=1,smallBear=7
 function plush(i){
  const toy=group(world), fur=[0xeac389,0xb87139,0x883e20][i]
@@ -1706,6 +1721,100 @@ mapIcons.push(
 mapIcons.push('<path d="M1 29L15 3L30 29Z" fill="#72a1db"/><path d="M8 16L15 3L23 16L18 14L14 18Z" fill="white"/>','<g fill="#b572ee"><ellipse cx="9" cy="11" rx="8" ry="9"/><ellipse cx="23" cy="11" rx="8" ry="9"/><circle cx="10" cy="23" r="6"/><circle cx="22" cy="23" r="6"/></g><rect x="14" y="6" width="4" height="22" rx="2" fill="#523450"/>')
 mapIcons.push('<path fill="#df2850" d="M2 4L16 1 30 4V14Q30 25 16 31Q2 25 2 14Z"/><path fill="#ffea56" d="M17 4L8 17H15L13 27 24 12H17Z"/>','<circle cx="16" cy="17" r="15" fill="#a54a29"/><circle cx="16" cy="17" r="11" fill="#ffbe4b"/><circle cx="12" cy="15" r="2"/><circle cx="20" cy="15" r="2"/><ellipse cx="16" cy="21" rx="4" ry="3" fill="white"/><circle cx="16" cy="19" r="2"/>')
 const mapNames=['Rancho','Floresta','Cidade','Flores','Piquenique','Praia','Farol','Coral','Piratas','Neve','Fadas','Heróis','Savana','Lago','Casa na árvore','Vale da Lua','Parque','Campinho','Colinas','Escola']
+// Instant travel ends the current ride and clears only the selected player's route.
+function warp(j,x,z,name){
+ if(action||studio||train.active||j&&!duo)return
+ if(j===0)$('snowInvite').hidden=true
+ neighborhood.stop(j);stopChat();stopRoute(j);games.leave(j);lagoon.release(j)
+ guides[j]=tracked[j]=null
+ const pos=posOf(j),i=party()[j]
+ if(j){partnerOff(true);setBuddyVehicle('')}
+ else{
+  endSpell()
+  if(mountId>=0&&isSea(pos.x,pos.z))pos.set(home[mountId][0],0,home[mountId][1])
+  dismount();altitude=0;flying=false;wheels=''
+ }
+ contacts[i].fall=-10;contacts[i].dance=0
+ pos.set(x,0,z);limit(pos,false);clearWalls(pos)
+ if(duo){
+  const other=posOf(1-j)
+  if(other.distanceTo(pos)<1.5){pos.x+=pos.x>80?-1.9:1.9;clearWalls(pos)}
+ }
+ contacts[i].last.copy(pos)
+ if(!j){sailing=isSea(pos.x,pos.z);area=region(pos.x,pos.z)}
+ refresh();save();chime(659);chime(988,.12)
+ say('✨ '+name)
+}
+function callFriend(j){
+ if(!duo)return
+ const from=girls[party()[j]],guest=girls[party()[1-j]]
+ beginBook('📣 '+guest+', vamos brincar?',from+' está em '+places[region(posOf(j).x,posOf(j).z)]+'. Quer ir até lá?',j===0&&data.girl===0?'callPlay':null)
+ card('💞','Ir até '+from,launch(()=>{
+  const p=posOf(j)
+  warp(1-j,p.x,p.z,from)
+ }))
+ card('👋','Ficar aqui',()=>book.close())
+}
+function freeMenu(j){
+ beginBook('Escolha livre • '+girls[party()[j]],'Escolha o que usar agora, mesmo sem ter ganhado o prêmio.','freeChoice')
+ const section=txt=>{
+  const h=document.createElement('strong');h.className='wide';h.textContent=txt;$('cards').append(h)
+ }
+ const option=(icon,label,fn)=>card(icon,label,launch(fn))
+ if(duo)card('🔄','Mudar para J'+(2-j),()=>freeMenu(1-j))
+ section('Brinquedos e ferramentas')
+ for(const i of [smallBear,joao,0,2,4,...tools])option(itemIcons[i],itemNames[i],()=>equip(j,i))
+ option('👐','Guardar tudo',()=>{equip(j,-1);equip(j,-1,true)})
+ option('🪶','Travesseiro',()=>neighborhood.start(j,'pillow'))
+ option('🎈','Bexigas de água',()=>neighborhood.start(j,'water'))
+ option('☂️','Guarda-chuva',()=>{data.weather=1;data.noUmbrella=false;save()})
+ option('❄️','Gelo',()=>ice.cast(j,null,true))
+ option('👻','Invisibilidade',()=>cloak(j))
+ option('👗','Roupas e acessórios',()=>enterStudio('outfit',party()[j]))
+ const child=party()[j]
+ option('❄️','Roupa de gelo',()=>{data.looks[child][0]=iceOutfit;wear(models[child],child);save()})
+ option('🎸','Roupa de rock',()=>dressRock(child))
+ option('🏴‍☠️','Chapéu de pirata',()=>changeHat(child,4,true))
+ option('🎒','Mochila da escola',()=>{
+  data.bags=data.bags.includes(child)?data.bags.filter(k=>k!==child):[...data.bags,child];save()
+ })
+ section('Transportes')
+ function land(){
+  const p=posOf(j)
+  if(isSea(p.x,p.z))warp(j,31,20,'Praia')
+ }
+ option('🚶','A pé',()=>useVehicle(j,''))
+ for(const id of vehicles)option(...rides[id],()=>{
+  if((j?secondVehicle:wheels)===id)return
+  if(!flyingRide(id))land()
+  useVehicle(j,id,true)
+ })
+ option('🚂','Trenzinho',()=>train.ticket(j))
+ option('⛸️','Patins no gelo',()=>warp(j,...rinkCenter,'Patinação'))
+ section('No mar')
+ for(const [id,icon,label] of [['boat','🏴‍☠️','Barco pirata'],['canoe','⛵','Canoa'],['octopus','🐙','Polvo'],['surf','🏄','Prancha'],['tail','🧜‍♀️','Cauda']]){
+  option(icon,label,()=>lagoon.borrow(j,id,(x,z)=>warp(j,x,z,label)))
+ }
+ section('Montarias')
+ for(const [i,name] of names.entries())option(petIcons[i],name,()=>{
+  if(mountId===i||p2Mount===i)return say('Já tem alguém montando!')
+  land()
+  const pos=posOf(j)
+  warp(j,pos.x,pos.z,name)
+  borrowed.set(i,pets[i].root.position.clone())
+  pets[i].root.visible=true;pets[i].root.position.copy(pos)
+  if(j)mountPartner(pets[i],true)
+  else ride(i,true)
+ })
+}
+function returnPets(){
+ if(!borrowed.size)return
+ for(const [i,where] of borrowed){
+  if(i===mountId||i===p2Mount)continue
+  pets[i].root.position.copy(where);borrowed.delete(i)
+  refresh()
+ }
+}
 function showMap(j=0){
  if(action||$('journal').open||$('mapDialog').open)return
  keys={}
@@ -1724,10 +1833,15 @@ function showMap(j=0){
   })
   select(traveler)
  }
- const atlas=[
-  [50,53],[30,32],[70,32],[50,72],[30,63],[70,68],[21,90],[50,90],[79,90],[90,11],[90,69],[10,11],[10,69],
-  [10,32],[30,11],[50,11],[70,11],[90,32],[50,32],[70,53]
- ]
+ let instant=false
+ function travelMode(value){
+  instant=value
+  $('walkMode').setAttribute('aria-pressed',!instant)
+  $('warpMode').setAttribute('aria-pressed',instant)
+ }
+ travelMode(false)
+ $('walkMode').onclick=()=>travelMode(false)
+ $('warpMode').onclick=()=>travelMode(true)
  const symbols=['🏡','🌲','🏘️','🌻','🧺','🏖️','🗼','🐚','🏴‍☠️','🏔️','🦋','🦸','🦁','🎣','🌳','🌙','🎡','⚽','🌾','🏫']
  function pin(b,x,y){
   b.style.left=x+'%';b.style.top=y+'%';routes.append(b)
@@ -1742,13 +1856,13 @@ function showMap(j=0){
   $('carpetTab').hidden=!!data.carpet
   $('carpetTab').setAttribute('aria-pressed',guides[traveler]?.key==='carpet')
   $('funTab').setAttribute('aria-pressed',guides[traveler]?.key==='marina')
-  routes.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M10 11H90V69H10ZM10 32H90M30 11V69M50 11V72M70 11V69" fill="none" stroke="#ffe9ac" stroke-width="3" stroke-linejoin="round"/><path d="M21 90Q50 60 79 90M21 90H79" fill="none" stroke="#d1ffff" stroke-width=".7" stroke-dasharray="2 2"/></svg>'
+  illustrate(routes,{mapPaths,islands,pets,models,party:party(),train,zoo,staff,sites:gameSites,houses:neighborhood.houses,boat,canoe:lagoon.canoe})
   stops.forEach(([x,z],i)=>{
    const b=document.createElement('button')
    b.innerHTML='<span>'+symbols[i]+'</span>'+mapNames[i]
    b.setAttribute('aria-pressed',guides[traveler]?.key===i)
    b.onclick=()=>choose(x,z,mapNames[i],i)
-   pin(b,...atlas[i])
+   pin(b,mapX(x),mapZ(z))
   })
   for(let k=0;k<(duo?2:1);k++){
    const pos=k?buddyPos():player.position
@@ -1756,10 +1870,11 @@ function showMap(j=0){
    if(k)marker.className='secondMarker'
    else marker.id='marker'
    marker.innerHTML=portrait(k?partnerId:data.girl)
-   const y=pos.z< -28?32+(pos.z+28)*21/34:pos.z<2?53+(pos.z-2)*.7:pos.z<19?53+(pos.z-2)*16/17:69+(pos.z-19)*21/30
-   pin(marker,T.MathUtils.clamp(50+pos.x*(pos.z>32?.9:.625)+(k?5:-5),4,96),T.MathUtils.clamp(y-7,4,96))
+   marker.title='J'+(k+1)+' • '+girls[party()[k]]
+   pin(marker,mapX(pos.x),mapZ(pos.z))
   }
  }
+ $('newPlaces').onclick=()=>{ $('mapDialog').close();neighborhood.locations(traveler,choose) }
  $('rinkTab').onclick=()=>choose(...rinkCenter,'Pista de patinação','rink')
  $('santaTab').onclick=()=>choose(...santa,'Papai Noel e Rudolf','santa')
  $('pipeTab').onclick=()=>choose(...pipe,'Half-pipe','pipe')
@@ -1767,6 +1882,11 @@ function showMap(j=0){
  $('trainTab').onclick=()=>{$('mapDialog').close();train.ticket(traveler)}
  function choose(x,z,name,key){
   $('mapDialog').close()
+  if(instant){
+   // Land on the beach, leaving the pirate key for the child to find.
+   if([6,7,8].includes(key))z+=3.7
+   return warp(traveler,x,z,name)
+  }
   stopRoute(traveler)
   if(guides[traveler]?.key===key){guides[traveler]=null;tracked[traveler]=null}
   else guide(traveler,x,z,name,key)
@@ -1917,8 +2037,8 @@ function collectStars(pos){
   guideText()
  }
 }
-function ride(i){
- if(!canRide(i)||!nearPet(i,0)||action)return
+function ride(i,free=false){
+ if((!free&&!canRide(i))||!nearPet(i,0)||action)return
  if(flyingRide(wheels)){flying=false;altitude=0}
  wheels=''
  mountId=i
@@ -1967,7 +2087,7 @@ function dismount(){
 $('fly').onclick=toggleFlight
 $('off').onclick=dismount
 function invite(i,j=0){
- if(!wild(i))return
+ if(!wild(i)||borrowed.has(i))return
  if(!nearPet(i,j))return trackPet(i,j)
  data.friends.push(i)
  conversation(petLine('friend',i),girlLine('yes',j?partnerId:data.girl))
@@ -2209,12 +2329,12 @@ function nextVehicle(id){
  const options=['',...vehicles.filter(unlocked)]
  return options[(options.indexOf(id)+1)%options.length]
 }
-function useVehicle(j,id){
+function useVehicle(j,id,free=false){
  if(id==='octopus'){
   if(j?secondFlying:flying)useVehicle(j,'')
   return lagoon.mount(j)
  }
- if(!unlocked(id))return
+ if(!free&&!unlocked(id))return
  if(j?buddyWet():sailing){
   if(!id){
    lagoon.release(j)
@@ -2228,8 +2348,8 @@ function useVehicle(j,id){
  }
  if(j){
   if(p2Mount>=0)partnerOff()
-  if(p2Mount<0)setBuddyVehicle(id)
- }else setWheels(id)
+  if(p2Mount<0)setBuddyVehicle(id,free)
+ }else setWheels(id,free)
 }
 function travelMenu(j){
  if(action||studio||j&&!duo)return
@@ -2274,8 +2394,8 @@ function travelMenu(j){
 function transport(){
  return sailing?lagoon.aboard(0)?'boat':'swim':wheels
 }
-function setWheels(id){
- if(action||sailing||!unlocked(id))return
+function setWheels(id,free=false){
+ if(action||sailing||(!free&&!unlocked(id)))return
  if(games.has(0))games.leave(0)
  if(isSea(player.position.x,player.position.z)&&!flyingRide(id)){
   if(flyingRide(wheels))dismount()
@@ -2534,8 +2654,8 @@ const shopTag=document.createElement('button')
 shopTag.className='tag';shopTag.textContent='👒 Chapelaria';shopTag.hidden=true
 shopTag.onclick=()=>enterStudio('hats')
 $('tags').append(shopTag)
-function changeHat(i,n){
- if(n===4&&!data.chest)return speak('hatLock')
+function changeHat(i,n,free=false){
+ if(n===4&&!data.chest&&!free)return speak('hatLock')
  if(studio==='hats')stopChat()
  data.looks[i][2]=n
  if(n&&data.looks[i][1]!==3)data.looks[i][1]=0
@@ -2744,7 +2864,7 @@ function refresh(){
  $('next').hidden=!dailyCareDone()
  sun.color.set(total<5?0xffefce:total<9?0xffdfaa:0xffc08e)
  for(let p of pets){
-  p.root.visible=wild(p.i)||resident(p.i)
+  p.root.visible=borrowed.has(p.i)||wild(p.i)||resident(p.i)
   if(hatchling(p.i)){
    nests[p.i-6].visible=!p.root.visible
    if(p.i!==mountId&&p.i!==p2Mount)p.root.scale.setScalar([0, .49, .73, 1][Math.floor(data.growth[p.i-6]/3)])
@@ -2821,6 +2941,10 @@ function openCare(first=true){
   $('care').lastChild.appendChild(b)
  })
  $('care').lastChild.append(extra)
+ const vet=document.createElement('button')
+ vet.textContent='🩺 Veterinária'
+ vet.onclick=()=>life.clinic(0,i)
+ $('care').lastChild.append(vet)
 }
 const props=items.map(()=>group(world))
 ball(props[0],0xf74242,0,0,0,.23,.22,.23)
@@ -3331,6 +3455,8 @@ function drawView({cam,focus,sun:light}){
   const height=Math.max(0,b.max.y)/Math.tan(pitch)
   tile.visible=b.max.x>x-width-height*s-3&&b.min.x<x+width+height*s+3&&b.max.z>z-depth-height*c-3&&b.min.z<z+depth+height*c+3
  }
+ const actors=atMenu||train.active?[]:split?[models[party()[cam===views[0].cam?0:1]]]:party().map(i=>models[i])
+ setSight(cam,actors)
  renderer.render(world,cam)
 }
 function renderRanch(){
@@ -4432,8 +4558,8 @@ world.add(secondBoard,secondBroom,secondBike)
 const secondHeart=hearts[0].clone()
 world.add(secondHeart)
 let helperUntil=0,secondVehicle='',secondFlying=false
-function setBuddyVehicle(id){
- if(!unlocked(id))return
+function setBuddyVehicle(id,free=false){
+ if(!free&&!unlocked(id))return
  if(id&&games.has(1))games.leave(1)
  secondVehicle=id
  if(p2Mount<0)secondFlying=flyingRide(id)
@@ -4604,8 +4730,8 @@ function secondPet(id){
  if(nearPet(id,1))careAsPartner(id)
  else go(v.x,v.z,false,1)
 }
-function mountPartner(p){
- if(!nearMount(p.i,1))return
+function mountPartner(p,free=false){
+ if(!free&&!nearMount(p.i,1))return
  if(p2Mount>=0)partnerOff()
  if(p2Mount>=0)return
  setBuddyVehicle('')
@@ -5050,6 +5176,8 @@ let show=null
 const concert=j=>show?.players.has(j)
 function muteShow(){show?.stop?.()}
 function resetPlay(){
+ neighborhood.reset();weather.reset()
+ borrowed.clear()
  rink.reset();tracks.forEach(track=>track.hide())
  muteShow();show=null
  restoreOpacity();park.clear();tricks.fill(-10);invisibleUntil.fill(0);stationUsed.fill(null)
@@ -5062,7 +5190,7 @@ function useTool(j){
  if(ice.frozen(i)||seated(i))return
  if(games.has(j,8))return games.prompt(j)[1]()
  if(games.has(j))return
- if(id===wand)return trails.spell(j)
+ if(id===wand)return trails.spell(j,!data.hasWand)
  if(id===fishingRod){
   const p=gameSites[8].entry
   if(models[i].root.position.distanceTo(p)>3.5)return guide(j,p.x,p.z,'Pescaria mágica','lake')
@@ -5303,6 +5431,46 @@ function canSkate(j){
   (j?p2Mount<0&&!secondVehicle:mountId<0&&!wheels)
 }
 const rink=skatingRink({T,world,group,ball,box,ring,cyl,bake,wall,chime,say,eligible:canSkate,speak,win:()=>album.dancePrize()})
+function freeToPlay(j){
+ const id=party()[j]
+ return !action&&!ice.frozen(id)&&!seated(id)&&!games.has(j)&&!trails.transformed(j)&&
+   (j?p2Mount<0&&!secondVehicle&&!buddyWet():mountId<0&&!transport()&&!spell)
+}
+const env={T,$,speak,gameSites,world,group,box,cyl,ring,ball,bake,wall,flower,party,models,posOf,data,save,warp,
+ now:()=>time,beginBook,card,launch,guide,stopRoute,say,chime}
+const neighborhood=district({...env,canPlay:freeToPlay,colors:j=>!j&&!!spell})
+const life=ranchLife({...env,names,pets,petIcons,castPets,cast,resident,nearPet,trackPet,refresh,pathsByHeight})
+const weather=climate({...env,sun,indoor:p=>neighborhood.houses.some(h=>h.inside(p))})
+const setSight=sightLines(T,paint,sceneryTiles,[cottage,campus.campus,...neighborhood.houses.map(h=>h.roof)])
+const photos=cameraAlbum({...env,renderer,slot:()=>storage,render(j,n,poses){
+ const pane=views[split?j:0],cam=pane.cam
+ const {width,height}=renderer.domElement
+ const x=pane.x*width/innerWidth,y=pane.y*height/innerHeight,w=pane.width*width/innerWidth,h=pane.height*height/innerHeight
+ if(n){
+  const yaw=Math.atan2(cam.position.x-pane.focus.x,cam.position.z-pane.focus.z)
+  for(const [o] of poses)if(models.some(m=>m.root===o))o.rotation.y=yaw
+ }
+ const zoom=cam.zoom
+ const together=duo&&!split
+ const padding=together?posOf(0).distanceTo(posOf(1))*.5:0
+ cam.zoom*=Math.max(1,Math.min(2.65,cam.right/((2.7+padding)*zoom),cam.top/((2.5+padding)*zoom)))
+ cam.updateProjectionMatrix();renderRanch()
+ cam.zoom=zoom;cam.updateProjectionMatrix()
+ return {x,y,w,h}
+}})
+function funMenu(j){
+ beginBook('Mais brincadeiras • '+girls[party()[j]],'Escolha uma aventura para fazer no mapa.','newFun')
+ card('🏡','Casas e segredos',()=>neighborhood.locations(j,(x,z,name)=>warp(j,x,z,name)))
+ card('🌦️','Tempo e guarda-chuva',weather.menu)
+ card('🐜','Encolher ou crescer',()=>neighborhood.magic(j))
+ card('🪶','Guerra de travesseiros',launch(()=>neighborhood.start(j,'pillow')))
+ card('🎈','Bexigas de água',launch(()=>neighborhood.start(j,'water')))
+ card('🐴','Personalizar animais',()=>life.list(j))
+ card('🩺','Veterinária',()=>life.list(j,true))
+ card('🪴','Decorar o rancho',()=>life.decorate(j))
+ if(duo)card('🔄','Mudar jogador',()=>funMenu(1-j))
+}
+
 const tracks=footprints({world,group,ball,bake})
 const album=stickerAlbum({$,data,save,beginBook,card,launch,guide,stopRoute,party,posOf,withinReach,places,stops,
  pets,names,petIcons,resident,trackPet,zoo,cast,yard,lagoon,rink,rinkCenter,say,chime,horse})
@@ -5333,6 +5501,9 @@ function animalPrompt(j){
 }
 function localPrompt(j){
  if(games.has(j))return games.prompt(j)
+ if(!j&&selected>=0)return
+ const extra=neighborhood.prompt(j)
+ if(extra)return extra
  if(rink.inside(posOf(j))&&canSkate(j))return [rink.label(j),()=>rink.spin(j,time)]
  const prompt=missionPrompt(j)||bikePrompt(j)||carpetPrompt(j)||guitarPrompt(j)||
   (!lagoon.aboard(j)&&teacherPrompt(j,j?buddyPos():player.position))||lagoon.prompt(j)||animalPrompt(j)
@@ -5367,6 +5538,12 @@ function updateLocalUI(){
    if(act.textContent!==label)act.textContent=label
    exit.hidden=!games.has(j)
    next.hidden=!prompt?.[2]
+   if(!next.hidden){
+    const playing=neighborhood.playing(j)
+    next.textContent=playing?'✕':'🎂 ↻'
+    next.ariaLabel=playing?'Parar de jogar':'Trocar aniversariante'
+    next.onclick=playing?prompt[2]:()=>games.birthday(j)
+   }
    bar.style.left=pane.x+pane.width*(duo&&!split?(j?.72:.28):.5)+'px'
    bar.style.top=pane.bottom-(stacked&&split&&!j?108:innerWidth<740?119:86)+'px'
   }
@@ -5529,7 +5706,7 @@ function loadSlot(id,entry){
  lastSorry=-10;lastBump.clear();recentApologies.length=0
  contacts.forEach(c=>{c.fall=-10;c.dance=0})
  walkers.forEach((w,i)=>{w.pos.copy(point(...paths[i][0]));w.target=1;w.rest=i+.4;w.dance=0})
- layout();showStars();beach();refreshHunt();questStatus();models.forEach((m,i)=>wear(m,i))
+ life.reset();layout();showStars();beach();refreshHunt();questStatus();models.forEach((m,i)=>wear(m,i))
  awake=snowPal.visible;snowball.visible=false;$('snowInvite').hidden=true
  switchGirl(data.girl)
  const pos=player.position
@@ -5785,15 +5962,17 @@ renderer.setAnimationLoop(now=>{
  if(atMenu)return drawWelcome(now,picker.current,(now-openingAt)/1000)
  if(train.active)return train.frame(dt,sun)
  if(studio)return insideFrame(now)
+ returnPets()
  train.idle(dt)
  animate(dt)
  magicFrame()
  trails.frame(dt,time)
  ice.frame(dt)
  games.frame(dt,time);lagoon.frame(time,dt);carpetFrame();gearFrame(dt);rewardFrame()
+ neighborhood.frame(time);weather.frame(time,dt)
  party().forEach((i,j)=>rink.frame(j,models[i],time,contacts[i].last))
  dashFrame()
  updateGameSites()
  album.frame(time,area,secondArea())
- showArrivals();playerLabels();updateLocalUI();refreshHud(false);renderRanch()
+ showArrivals();playerLabels();updateLocalUI();refreshHud(false);renderRanch();photos.frame()
 })
