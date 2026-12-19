@@ -188,6 +188,21 @@ export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data
   return false
  }
  const vessel=j=>fleet.find(c=>c.captain===j)
+ const loans=new Map()
+ function borrow(j,id,travel){
+  const craft=id==='boat'?fleet[0]:id==='canoe'?fleet[1]:null
+  if(craft){
+   if(craft.captain>=0)return say('O barco já tem capitão!')
+   const p=craft.root.position
+   travel(p.x,p.z)
+   players()[j].m.root.position.set(p.x,0,p.z)
+   craft.captain=j
+  }else{
+   travel(21+j*4,31)
+   if(id==='octopus')octopi[j].visible=true
+   else loans.set(players()[j].id,id)
+  }
+ }
  function dock(){
   for(const c of fleet){
    c.next=-1;c.force=0;c.captain=-1;c.root.visible=true
@@ -195,7 +210,7 @@ export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data
   }
  }
  function reset(){
-  dock();lastBoat.fill(null);octopi.forEach(o=>o.visible=false)
+  loans.clear();dock();lastBoat.fill(null);octopi.forEach(o=>o.visible=false)
   for(const [m,r] of rigs){
    for(const o of Object.values(r))o.visible=false
    for(const leg of m.legs)leg.visible=true
@@ -203,11 +218,13 @@ export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data
   data.pearls??=[]
  }
  function release(j){
+  loans.delete(players()[j]?.id)
   octopi[j].visible=false
   const craft=vessel(j)
   if(craft){craft.captain=-1;craft.force=0}
  }
  function swim(m,id,wet,t,moving,reward=true){
+  if(!wet)loans.delete(id)
   if(!wet&&!rigs.has(m))return
   const r=rig(m),p=m.root.position
   if(!wet){
@@ -217,8 +234,8 @@ export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data
    }
    return
   }
-  const use=reward&&data.marinaDone&&!data.plainSwim?.[id]
-  const surfing=use&&shorts(id),tail=use&&!surfing
+  const use=reward&&(loans.has(id)||data.marinaDone&&!data.plainSwim?.[id])
+  const surfing=use&&(loans.has(id)?loans.get(id)==='surf':shorts(id)),tail=use&&!surfing
   m.styles.forEach(g=>g.visible=false);r.suit.visible=true
   m.legs.forEach(l=>l.visible=!tail)
   r.surf.visible=!!surfing;r.tail.visible=!!tail;r.wake.visible=moving
@@ -321,5 +338,5 @@ export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data
   })
  }
  reset()
- return {frame,reset,prompt,mounted,mount,cycle,boardNear,release,swim,kraken,marina,dolphins,canoe,aboard:j=>!!vessel(j)}
+ return {frame,borrow,reset,prompt,mounted,mount,cycle,boardNear,release,swim,kraken,marina,dolphins,canoe,aboard:j=>!!vessel(j)}
 }

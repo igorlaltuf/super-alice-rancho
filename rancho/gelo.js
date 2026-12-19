@@ -43,9 +43,9 @@ export function winterMagic({T,world,models,group,ball,cyl,ring,bake,now,party,d
   bake(root);root.visible=false
   return root
  }
- function cast(j,preferred){
+ function cast(j,preferred,free=false){
   const id=party()[j],m=models[id]
-  if(!data.icePower||!m||frozen(id)||next[j]>now())return
+  if((!free&&!data.icePower)||!m||frozen(id)||next[j]>now())return
   const root=shots[j]??=bolt()
   const from=center(m)
   let aim=null,range=11

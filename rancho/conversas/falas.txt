@@ -796,3 +796,13 @@ rinkSolo|helo|Entre a pé na pista ao lado do Papai Noel. Deslize e toque em gir
 rinkPair|liz|Vamos dançar no gelo! Cada criança toca no botão da pista uma vez por passo. Façam os três passos para ganhar uma figurinha!
 rinkWait|alice|Agora é a vez do seu amigo! Aperte o botão da pista para fazer o passo junto.
 rinkDone|maju|Que linda dança no gelo! Vocês ganharam uma figurinha para o álbum!
+freeChoice|alice|Escolha um brinquedo ou um transporte para usar agora!
+newFun|maju|Vamos brincar? Tem casas, magia e até guerra de travesseiros!
+houseVisit|clara|Pode entrar! Vamos fazer um bolo, tirar uma soneca ou brincar?
+waterFight|davi|Chegue perto de outra criança e jogue três bexigas de água!
+pillowFight|mel|Que tal uma guerra de travesseiros? Chegue pertinho e jogue!
+smallCave|liz|Use a magia de encolher e atravesse a entrada pequenininha!
+vetIntro|bella|Vamos cuidar do bichinho? Primeiro, escute o coração!
+decorIntro|helo|Escolha um enfeite e depois um lugar no rancho!
+callPlay|alice|Vem brincar comigo? Escolha se quer vir ou ficar aí!
+photoPose|clara|Escolha uma pose para tirar uma foto!

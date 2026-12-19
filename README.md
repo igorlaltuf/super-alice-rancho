@@ -158,6 +158,26 @@ Procure o piano entre a cidade e o campinho. A vila também fica no menu Aventur
 
 No celular, toque nas cores. A vila também tem show de talentos, pintura, confeitaria, acampamento, ovos misteriosos, horta e poções. O desenho pode ser pendurado na Casa da Alice.
 
+## Novas aventuras
+
+No computador, abra **Menu**. No celular, toque em **Aventuras**. Em dupla, escolha o jogador que vai usar cada opção.
+
+- **Escolha livre** permite experimentar brinquedos, ferramentas, trajes de recompensa, poderes, montarias e transportes. A escolha não dá medalhas nem conclui missões. Os bichos emprestados voltam ao lugar de origem quando você desce. Barcos e itens aquáticos levam a criança até a água. O trenzinho mantém suas estações e os patins ficam na pista.
+- **Mapa** tem dois modos. **Seguir pegadas** mantém a aventura a pé. **Viajar agora** leva o jogador escolhido ao destino. **Mais lugares** inclui casas, brincadeiras e passagens. As patinhas no mapa representam animais e os pontos roxos mostram os amigos.
+- **Chamar J1 ou J2** abre um convite para a outra criança aceitar ou continuar onde está.
+- **Fotografias** oferece poses e um álbum da partida. As fotos ficam no navegador e podem ser baixadas ou excluídas. Se faltar espaço, baixe a foto antes de sair.
+- A câmera deixa o cenário semitransparente onde ele encobre a criança. Na tela dividida, cada câmera acompanha seu jogador.
+
+### Mais brincadeiras
+
+Entre pela porta das casas de Clarinha, Liz e Lukas. Aperte o botão de ação para cozinhar, tirar uma soneca ou começar uma guerra de travesseiros. Ao jogar travesseiros ou bexigas de água, chegue perto de uma criança e use a ação três vezes para acertar três arremessos. Os colegas podem revidar. Use **✕** para parar.
+
+Na gruta, use **Encolher** para passar pela entrada pequena. A cachoeira também esconde um caminho para o Reino de Cristal. A magia de tamanho dura 35 segundos. É possível voltar ao normal antes disso.
+
+O tempo muda automaticamente entre sol, chuva, arco-íris e neve. Em **Tempo e guarda-chuva**, escolha o clima ou volte ao automático. Passe pelas poças na chuva para espirrar água.
+
+**Personalizar animais** permite dar apelidos e escolher cor, laço, boné e sela. Na **Veterinária**, fique perto do animal para ouvir o coração, examinar a patinha, cuidar dela e fazer carinho. Em **Decorar o rancho**, escolha flores, banco, casinha, balanço ou fonte e um dos seis lugares. Para remover um enfeite, escolha **Guardar** e o lugar.
+
 ## Como jogar
 
 No computador, use **☰ Menu**, **V** ou **Esc** para pausar. Escolha **Mochila**, **Transportes**, **Mapa**, **Aventuras**, **Brincar** ou **Comandos**. Em dupla, use **Mudar para J2** para escolher os itens da segunda criança. Em **Comandos**, toque numa tecla e aperte a nova. Se ela estiver ocupada, as duas trocam de função. Também dá para ajustar o giro da câmera, o tamanho dos botões de toque e restaurar os padrões. As preferências ficam no navegador.
