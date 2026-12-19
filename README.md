@@ -117,6 +117,20 @@ Toque em **Mapa → Trem**, aperte **J** ou escolha uma estação no cenário. E
 
 Os trilhos ficam no chão e contornam o rancho. O trem para na Praia, na Savana, no Lago, na Mata das Copas, na Serra e no Campinho, mesmo vazio. Para visitar as ilhas, nade ou use uma montaria voadora. Para completar a volta, basta esperar. O botão amarelo, **E** ou **A** no controle pede a próxima parada. Com o trem parado, o mesmo botão desembarca. **Voltar** ou **Esc** deixa a criança na última estação.
 
+## Exploração e álbum de figurinhas
+
+Escolha um destino no **Mapa**. Além da seta, pegadas cor-de-rosa para J1 e azuis para J2 indicam o caminho. Toque no destino novamente para cancelar a rota. A câmera continua seguindo a criança na savana, na escola, na base dos heróis e na neve.
+
+Na **Savana Selvagem**, toque em um animal distante para ver o caminho. Chegue perto de Juba, Lili ou Tico e use o botão de ação para cuidar dele. Cada jogador interage com o animal ao seu lado.
+
+Em **Aventuras → Álbum de figurinhas** ou no diário, a turma coleciona 41 figurinhas por partida. São 23 lugares, 17 animais e uma dança em dupla. Toque em uma figurinha para descobrir o caminho. As duas crianças compartilham o álbum.
+
+## Patinação no gelo
+
+Escolha **Mapa → ⛸️ Patinação** e siga as pegadas até a pista ao lado da vila do Papai Noel. Entre a pé para calçar os patins. Ao sair, a criança volta a andar com seus calçados. Sozinha, ela pode girar.
+
+Com as duas crianças na pista, cada uma usa o botão de ação uma vez por passo, em qualquer ordem e sem limite de tempo. Use **E** para J1 e **F** para J2, **A** em cada controle ou os botões na tela. Completem **Girar**, **Deslizar** e **Estrela** para ganhar a figurinha **Dupla no gelo**.
+
 ## Trilhas e brincadeiras
 
 O nome de cada região aparece por alguns segundos na chegada. Escolha um destino no mapa e siga a seta. Ela desaparece ao chegar ou quando você toca de novo no mesmo destino. Em dupla, selecione J1 ou J2 antes de marcar o lugar.

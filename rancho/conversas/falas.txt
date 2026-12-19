@@ -792,3 +792,7 @@ joke4anna|anna|Was that a trumpet?
 joke2maga|maga|Misericórdia!
 joke3maga|maga|Corre, que a nuvem tá vindo!
 joke4maga|maga|Foi um pum ou uma trombeta?
+rinkSolo|helo|Entre a pé na pista ao lado do Papai Noel. Deslize e toque em girar para dar uma pirueta!
+rinkPair|liz|Vamos dançar no gelo! Cada criança toca no botão da pista uma vez por passo. Façam os três passos para ganhar uma figurinha!
+rinkWait|alice|Agora é a vez do seu amigo! Aperte o botão da pista para fazer o passo junto.
+rinkDone|maju|Que linda dança no gelo! Vocês ganharam uma figurinha para o álbum!
