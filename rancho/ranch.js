@@ -2888,6 +2888,27 @@ function playPum(ctx,variant){
  burst(0,.58,125,46,13+variant,.45)
  burst(.67,.21,175+variant*28,82,3,.32)
 }
+// Keep the last three lines shared across both players, even when the speaker changes.
+const recentJokes=[],jokeBags=new Map()
+function nextJoke(id){
+ const personal='pum'+id[0].toUpperCase()+id.slice(1)
+ const lines=[...Array.from({length:5},(_,i)=>'joke'+i+id),personal].filter(key=>clips[key])
+ if(!lines.length)return
+ const available=lines.filter(key=>!recentJokes.includes(clips[key][1]))
+ const bag=jokeBags.get(id)||new Set()
+ let choices=available.filter(key=>!bag.has(key))
+ if(!choices.length){
+  bag.clear()
+  choices=available
+ }
+ if(!choices.length)return
+ const first='joke2'+id
+ const key=!recentJokes.length&&choices.includes(first)?first:choices[Math.floor(Math.random()*choices.length)]
+ bag.add(key);jokeBags.set(id,bag)
+ recentJokes.push(clips[key][1])
+ if(recentJokes.length>3)recentJokes.shift()
+ return key
+}
 function toot(j=0,preferred){
  if(time-puffStart<1.8||studio||action)return
  const i=j?partnerId:data.girl,m=models[i]
@@ -2917,9 +2938,8 @@ function toot(j=0,preferred){
  nearby.sort((a,b)=>a.d-b.d)
  if(nearby.length){
   const id=nearby.find(a=>a.voice===preferred)?.voice??nearby[0].voice
-  const variant=puffCount++%3
-  const normal='pum'+id[0].toUpperCase()+id.slice(1)
-  const react=()=>speak(variant===2&&clips[normal]?normal:'joke'+(variant%2)+id)
+  puffCount++
+  const react=()=>speak(nextJoke(id))
   if(audible)speechTimer=setTimeout(react,920)
   else react()
  }else say('Prrrrrum! 💨')
