@@ -148,7 +148,14 @@ No celular, toque nas cores. A vila também tem show de talentos, pintura, confe
 
 ## Como jogar
 
-No computador, use **☰ Menu**, **V** ou **Esc** para pausar. Escolha **Mochila**, **Transportes**, **Mapa**, **Aventuras**, **Brincar** ou **Comandos**. Em dupla, use **Mudar para J2** para escolher os itens da segunda criança. **Comandos** mostra os botões do teclado e do controle lado a lado.
+No computador, use **☰ Menu**, **V** ou **Esc** para pausar. Escolha **Mochila**, **Transportes**, **Mapa**, **Aventuras**, **Brincar** ou **Comandos**. Em dupla, use **Mudar para J2** para escolher os itens da segunda criança. Em **Comandos**, toque numa tecla e aperte a nova. Se ela estiver ocupada, as duas trocam de função. Também dá para ajustar o giro da câmera, o tamanho dos botões de toque e restaurar os padrões. As preferências ficam no navegador.
+
+- **Transportes** — segure B, G (J2), L1/LB ou o botão de transporte na tela para abrir a roda. Use as setas, o analógico ou toque na opção. Um toque rápido alterna os favoritos.
+- **Mochila** — a mão direita usa ferramentas e a esquerda carrega brinquedos. Cada criança pode marcar até três itens e três transportes com ★ na partida. Alterne itens com Q, Z (J2), R3 ou segurando a mochila no celular.
+- **Gestos** — segure I, U (J2), Select/View ou o botão de interações. No celular, J2 segura o coração. Para abraçar ou fazer cócegas, chegue perto de alguém.
+- **Ação** — use o botão que aparece perto de um amigo, animal ou objeto, ou aperte E, F (J2) ou A no controle.
+- **Missão** — toque no progresso para ouvir uma dica. Use O, zero (J2) ou segure Y no controle. Em **Mapa** ou **Comandos**, ligue o minimapa para localizar amigos, bichos e objetivos.
+- **Câmera** — arraste com o botão direito ou o dedo ou use o analógico direito. Para centralizar, use Home, o botão do meio do mouse, o ícone de câmera ou segure R3. Na tela dividida cada jogador controla a própria câmera.
 
 **Brincar** abre os gestos e as danças. Ao lado de uma criança, escolha **Dançar juntos**. Quando houver vários amigos por perto, use **Escolher amigo**. No celular, essas opções ficam no botão **Interações**.
 

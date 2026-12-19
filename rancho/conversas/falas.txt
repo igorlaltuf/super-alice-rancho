@@ -628,3 +628,27 @@ quizju|ju|Qual destes animais mora no mar?
 quizcarol|carol|Conte as estrelinhas! Quantas você encontrou?
 quizmaga|maga|Toque na figura da mesma cor que o meu colete!
 schoolGift|maga|Parabéns! Você completou as cinco atividades! Esta mochila é sua!
+hintCare|bella|Procure o Canela no rancho. Dê comida, escove e brinque com ele para poder montar!
+hintButterfly|liz|Procure três borboletas no bosque das fadas. Chegue bem perto delas para ganhar a vassoura!
+hintSnow|helo|Na montanha, junte três flocos de neve. Depois espere o boneco acordar!
+hintBela|bella|Traga a cartinha do Papai Noel para mim na porta da escola!
+hintSanta|alice|Procure o Papai Noel na montanha de neve. Pegue a cartinha perto da árvore de Natal.
+hintSchool|carol|Vamos fazer cinco atividades! Fale com a equipe na escola e procure a tia Ju no mar.
+hintGuitar|liz|Pegue a guitarra ao lado da Vila da Música. Procure a estrela brilhante!
+hintShow|liz|Toque a guitarra perto de cinco amigos diferentes. A escola é um ótimo lugar!
+hintDuel|theo|Chegue perto de um amigo e use a espada de balão. Marque três pontos e vença três duelos!
+hintFish|maju|Pesque três peixinhos diferentes no Lago das Lanternas para o kraken.
+hintOctopus|maju|Nade até o kraken roxo e entregue os três peixinhos para ganhar um polvo!
+hintWand|liz|Vá ao Bosque das Fadas e encontre a varinha mágica!
+hintFlowers|liz|Use a varinha perto de cada cristal brilhante. Faça treze flores aparecerem para ganhar as asas!
+hintPipe|lukas|Coloque o skate e entre pelo centro da pista. Pule no meio ou na subida para fazer manobras!
+hintBike|theo|Procure a bicicleta perto do campinho e toque em pegar bicicleta!
+hintCarpet|helo|Siga a seta até o Vale da Lua. Chegue perto do tapete e toque em pegar tapete!
+hintStars|alice|Chegue perto das cinco estrelas douradas para ganhar a supercorrida. Toque na estrelinha para encontrar a próxima!
+hintRoute|alice|Siga a seta até o lugar marcado. Quando chegar, use o botão que aparece perto de você!
+hintKeys|bella|Encontre uma chave em cada ilha. Depois abra o baú na ilha pirata!
+hintFree|alice|Vamos brincar? Abra o mapa e escolha uma missão para começar!
+hintBoat|theo|Chegue perto do barco e toque no botão para embarcar. Use os controles para navegar!
+hintPet|bella|Aproxime-se do animal ou do ovo. Use o botão de ação para cuidar dele!
+hintAyla|maju|Nade até a sereia Ayla, perto da praia. Ela tem uma missão para você!
+hintHug|alice|Chegue perto de uma criança e use o botão de ação para dar um abraço!

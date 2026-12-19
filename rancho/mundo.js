@@ -30,8 +30,10 @@ export function landscape({T,world,group,box,cyl,ball,ring,bake,flower,wall}){
  for(let x=-84;x<=84;x+=4)ball(earth,0xffdc96,x,-.042,23,.1+4.8,.046,2.4+1.21*Math.sin(x))
  bake(earth,true)
  for(const mesh of earth.children)mesh.castShadow=false
+ const paths=[]
  // Curved trails have stone edging and occasional signposts.
  function trail(x,z,u,v,color=tan){
+  paths.push([x,z,u,v])
   const length=Math.hypot(u-x,v-z),n=Math.ceil(length/1.36)
   for(let i=0;i<=n;i++){
    const k=i/n,wave=Math.sin(pi*k)*Math.sin(k*6.28)*.52
@@ -132,4 +134,5 @@ export function landscape({T,world,group,box,cyl,ball,ring,bake,flower,wall}){
   for(let i=0;i<=5;i++)box(paint,white,64+s*9,i*.4,-30,.04,.04,3.7)
  }
  bake(paint,true)
+ return paths
 }

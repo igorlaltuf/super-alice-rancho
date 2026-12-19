@@ -332,6 +332,7 @@ export function createGames({T,world,group,ball,box,ring,cyl,rod,bake,flower,wal
  }
  return {list,birthday,park:landmark.base,start,leave,frame,prompt,target,role:id=>roles.get(id),
   casting:j=>active[j]?.i===8&&active[j].until?active[j].items[0].position:null,
+  progress(j){const a=active[j];if(a)return [list[a.m][0],list[a.m][1],a.n,goals[a.m],cues[a.m]]},
   has:(j,i)=>!!active[j]&&(i===undefined||active[j].i===i),
   reset(){leave(0);leave(1);snow.visible=false},
   get dancing(){return active.some(a=>a?.i===10&&a.note<tune.length)}}

@@ -1,3 +1,4 @@
+import {controls} from './controles.js'
 import {prizes,santa,pipe,playground} from './premios.js'
 import {farmyard} from './quintal.js'
 import {school} from './escola.js'
@@ -1062,7 +1063,6 @@ function closeBook(){
  if(book.dataset.page==='section')gameMenu(menuPlayer)
  else book.close()
 }
-$('social').onclick=()=>{if(!action)trails.choices(0)}
 $('resumeGame').onclick=()=>book.close()
 function hub(j=0){
  if(action||studio)return
@@ -1101,42 +1101,7 @@ function options7(j){
 }
 $('hub').onclick=()=>hub()
 $('exit7').onclick=closeBook
-function controlsHelp(){
- beginBook('Comandos','Escolha uma ação e veja qual botão usar.')
- const rows=[
-  ['Andar','Setas','W A S D','Analógico'],
-  ['Interagir','E','F','A'],
-  ['Correr','Shift direito','Shift esquerdo','LT / L2'],
-  ['Pular','Espaço','X','RB / R1'],
-  ['Brincar','I','U','Select / View'],
-  ['Dançar','T','Y','Brincar'],
-  ['Soltar pum','P','H','Brincar'],
-  ['Trocar transporte','B','G','LB / L1'],
-  ['Trocar item','Q','Z','R3'],
-  ['Usar item','1','2','RT / R2'],
-  ['Lançar gelo','L','N','L3'],
-  ['Mapa','M','M','X / □'],
-  ['Menu','Esc ou V','Esc ou V','Y / △']
- ]
- const table=document.createElement('table')
- table.className='commandList'
- const single=!duo
- const header=table.createTHead().insertRow()
- for(const name of single?['Ação','Teclado','Controle']:['Ação','J1','J2','Controle']){
-  const th=document.createElement('th');th.textContent=name;header.append(th)
- }
- const body=table.createTBody()
- for(const [name,one,two,pad] of rows){
-  const row=body.insertRow()
-  row.insertCell().textContent=name
-  const solo=one==='Setas'?'Setas ou WASD':one==='Shift direito'?'Shift':one
-  for(const value of single?[solo,pad]:[one,two,pad]){
-   const key=document.createElement('kbd')
-   key.textContent=value;row.insertCell().append(key)
-  }
- }
- $('cards').append(table)
-}
+function controlsHelp(){schemes.settings()}
 function showTeam(){
  document.body.classList.toggle('duo',duo)
 }
@@ -1347,34 +1312,105 @@ function equip(j,id,right=tools.includes(id)){
  if(!right)attachToy(j)
  save()
 }
+// Favorites belong to the selected child, not the input device or player slot.
+function favorites(j,group){
+ data.favorites??={}
+ const prefs=data.favorites[party()[j]]??={items:[],rides:[]}
+ return prefs[group]
+}
+function favoriteButton(button,j,group,id,label){
+ const list=favorites(j,group)
+ const row=document.createElement('div'),star=document.createElement('button')
+ row.className='favoriteRow';star.className='favoriteStar'
+ button.replaceWith(row);row.append(button,star)
+ const update=()=>{
+  const yes=list.includes(id)
+  star.setAttribute('aria-pressed',yes)
+  star.ariaLabel=(yes?'Tirar dos favoritos • ':'Favoritar • ')+label
+  star.textContent=yes?'★':'☆'
+  star.title=star.ariaLabel
+ }
+ star.onclick=()=>{
+  if(list.includes(id))list.splice(list.indexOf(id),1)
+  else if(list.length<3)list.push(id)
+  else{$('intro7').textContent='Você já tem 3 favoritos. Tire uma estrela para escolher outro.';chime(330);return}
+  update();save();chime(880)
+  $('intro7').textContent='★ '+list.length+'/3 favoritos • '+(group==='items'?'Use o atalho de trocar item.':'Toque para alternar. Segure para ver todos.')
+ }
+ update()
+}
+const lastFavorite=new Map()
 function cycleItem(j){
  if(action||studio||atMenu||train.active||(j&&!duo))return
- const items=tools.filter(found),id=data[tool(j)]
- const next=items[(items.indexOf(id)+1)%items.length]
+ const list=favorites(j,'items').filter(found),child=party()[j]
+ const items=list.length?list:tools.filter(found)
+ const previous=list.length?lastFavorite.get(child):data[tool(j)]
+ const next=items[(items.indexOf(previous)+1)%items.length]
+ const right=tools.includes(next)
+ if(list.length===1&&data[right?tool(j):hand(j)]===next){
+  equip(j,-1,right);say('👐 Item guardado');return
+ }
+ lastFavorite.set(child,next)
  equip(j,next);chime(587)
  say(itemIcons[next]+' '+itemNames[next])
 }
+const previews=new Map()
+function itemPreview(i){
+ const key=i===sword&&data.goldSword?'royal':i
+ if(!previews.has(key)){
+  const object=(key==='royal'?royalBlade:i===wand?gear[0].star:i===guitar?prizeGuitar:i===fishingRod?gear[0].pole:toys[i]).clone()
+  object.visible=true
+  object.position.setScalar(0);object.rotation.set(.04,.2,i===guitar?-.58:i===fishingRod||i===wand?-.48:0)
+  object.scale.setScalar(1)
+  const bounds=new T.Box3().setFromObject(object,true),size=bounds.getSize(new T.Vector3())
+  object.position.sub(bounds.getCenter(new T.Vector3()))
+  const scene=new T.Scene(),a=Math.max(size.x,size.y)*.56
+  const camera=new T.OrthographicCamera(-a,a,a,-a,.1,16)
+  camera.position.z=6
+  const light=new T.DirectionalLight(0xfff5df,2)
+  light.position.set(-3,6,4)
+  scene.add(object,light,new T.HemisphereLight(0xfffaff,0xffdedf,1.82))
+  scene.background=new T.Color(0xfff4da)
+  const side=Math.min(180,innerWidth,innerHeight),pixels=Math.floor(side*renderer.getPixelRatio())
+  renderer.setViewport(0,0,side,side);renderer.setScissor(0,0,side,side);renderer.setScissorTest(true)
+  renderer.render(scene,camera)
+  const image=document.createElement('canvas')
+  image.width=image.height=160
+  image.getContext('2d').drawImage(renderer.domElement,0,renderer.domElement.height-pixels,pixels,pixels,0,0,160,160)
+  previews.set(key,image)
+  renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight)
+ }
+ return previews.get(key)
+}
 function itemsMenu(j){
  if(action||studio||j&&!duo)return
- beginBook('Mochila • '+girls[party()[j]],'Brinquedo na esquerda e ação na direita.')
+ beginBook('Mochila • '+girls[party()[j]],'Marque até 3 estrelas para trocar seus itens favoritos.')
+ const before=previews.size
+ for(const right of [true,false]){
+  const label=document.createElement('strong')
+  label.textContent=right?'Mão direita • Ações':'Mão esquerda • Brinquedos'
+  label.className='wide';$('cards').append(label)
+  const current=data[right?tool(j):hand(j)]
+  for(const id of right?tools:[newBear,0,1,2,4]){
+   const locked=!found(id),name=id===sword&&data.goldSword?'Espada dourada':itemNames[id]
+   const b=card('',name,launch(()=>{
+    if(locked){
+     if(id===guitar)return guide(j,guitarSpot.x,guitarSpot.z,'Guitarra','guitar')
+     const p=gameSites[12].entry
+     return guide(j,p.x,p.z,'Varinha','wand')
+    }
+    equip(j,current===id?-1:id,right)
+    lastFavorite.set(party()[j],id)
+   }),locked?id===guitar?'🔒 Vila da Música':'🔒 Bosque das Fadas':current===id?'✓ Guardar':'')
+   b.className='packItem';b.querySelector('i').replaceWith(itemPreview(id))
+   if(!locked)favoriteButton(b,j,'items',id,name)
+  }
+ }
+ if(previews.size!==before)renderRanch()
+ const more=document.createElement('strong');more.className='wide';more.textContent='Poderes e aventuras';$('cards').append(more)
  card('🏅','Missões e prêmios',()=>missionBook(j))
  if(data.medals[0])card('👻',hiddenChild(party()[j])?'Voltar a aparecer':'Invisibilidade',launch(()=>cloak(j)),'15 segundos')
  if(data.medals[5])card('🪩','Break',launch(()=>toggleDance(j,true)))
- const left=data[hand(j)],right=data[tool(j)]
- card('🧸','Baú de brinquedos',launch(()=>openToys(j)),itemNames[left]||'Escolher enfeite')
- if(left>=0)card('🫲','Guardar enfeite',launch(()=>equip(j,-1)))
- for(const id of tools){
-  const locked=!found(id)
-  card(itemIcons[id],id===sword&&data.goldSword?'Espada dourada':itemNames[id],launch(()=>{
-   if(locked){
-    if(id===guitar)return guide(j,guitarSpot.x,guitarSpot.z,'Guitarra','guitar')
-    const p=gameSites[12].entry
-    return guide(j,p.x,p.z,'Varinha','wand')
-   }
-   equip(j,id)
-  }),locked?id===guitar?'🔒 Vila da Música':'🔒 Bosque das Fadas':right===id?'Mão direita':'')
- }
- if(right>=0)card('🫱','Guardar ferramenta',launch(()=>equip(j,-1,true)))
  card('❄️','Gelo',launch(()=>{
   if(data.icePower)return ice.cast(j)
   guide(j,64,-62,'Desafio do Floco','snow')
@@ -1382,8 +1418,8 @@ function itemsMenu(j){
  card('🤗','Brincar',()=>trails.choices(j))
  card('🚲','Transportes',()=>travelMenu(j))
 }
-$('pack').onclick=()=>itemsMenu(0)
-$('pack2').onclick=()=>itemsMenu(1)
+
+
 function makeGuitar(){
  const g=group(world),red=0xdf325d
  ball(g,red,.04,0,0,.36,.37,.108)
@@ -1725,7 +1761,7 @@ function showMap(j=0){
  function choose(x,z,name,key){
   $('mapDialog').close()
   stopRoute(traveler)
-  if(guides[traveler]?.key===key)guides[traveler]=null
+  if(guides[traveler]?.key===key){guides[traveler]=null;tracked[traveler]=null}
   else guide(traveler,x,z,name,key)
  }
  $('guitarTab').onclick=()=>choose(guitarSpot.x,guitarSpot.z,'Guitarra • Vila da Música','guitar')
@@ -1778,6 +1814,7 @@ function guideText(){
 const dash=superRun({T,world,starGeo})
 function starAction(j=0){
  if(action)return
+ tracked[j]={key:'stars'}
  $('mapDialog').close()
  if(rainbow.visible){
   setRunLock(j,!runLocks[j])
@@ -2189,7 +2226,7 @@ function useVehicle(j,id){
 }
 function travelMenu(j){
  if(action||studio||j&&!duo)return
- beginBook('Transportes • '+girls[party()[j]],'Toque no cadeado para seguir a seta até a missão.')
+ beginBook('Transportes • '+girls[party()[j]],'Marque até 3 favoritos. O cadeado mostra o caminho da missão.')
  const clues={
   bike:['Campinho',bikeSpot],carpet:['Vale da Lua',carpetSpot],
   skate:['Brinque no parque',gameSites[4].entry],
@@ -2202,11 +2239,12 @@ function travelMenu(j){
  card('🚶','A pé',launch(()=>useVehicle(j,'')))
  for(const id of vehicles){
   const [icon,label]=rides[id],[clue,spot]=clues[id],ready=unlocked(id)
-  card(icon,label,launch(()=>{
+  const b=card(icon,label,launch(()=>{
    if(ready)return useVehicle(j,active===id?'':id)
    if(id==='fairy'&&data.hasWand){equip(j,wand);return guideStone(j)}
    stopRoute(j);guide(j,spot.x,spot.z,label+' • '+clue,id)
   }),ready?(active===id?'Descer':'Usar'):'🔒 '+clue)
+  if(ready)favoriteButton(b,j,'rides',id,label)
  }
  card('🐙','Polvo',launch(()=>{
   if(data.krakenFriend&&isSea(posOf(j).x,posOf(j).z))return lagoon.mount(j)
@@ -2244,7 +2282,7 @@ function setWheels(id){
 function vehicleControls(){
  const button=$('bike')
  button.innerHTML='↻ '+(wheels?rides[wheels][0]:'🚲')+' <span>Trocar</span>'
- button.ariaLabel='Alternar transporte';button.title='Alternar transporte (B)'
+ button.ariaLabel='Alternar transporte';button.title='Toque para trocar. Segure para ver a roda.'
  $('riding').hidden=sailing||(!wheels&&mountId<0)
  $('fly').hidden=mountId<0||walksOnly(mountId)
  $('off').textContent=mountId<0?'A pé':'Desmontar'
@@ -2286,7 +2324,6 @@ function cycleVehicle(j=0){
  }
  travelMenu(j)
 }
-$('bike').onclick=()=>cycleVehicle()
 function isSea(x,z){
  return z>23.5&&!islands.some(([cx,cz])=>((x-cx)/10)**2+((z-cz)/7.7)**2<1)
 }
@@ -2504,6 +2541,7 @@ function nextClue(){
 }
 function hunt(j=0){
  if(action)return
+ tracked[j]={key:'keys'}
  if(data.chest&&(j?secondArea():area)===8){
   const kid=j?partnerId:data.girl
   data.hideHat=data.looks[kid][2]===4;changeHat(kid,data.hideHat?0:4)
@@ -2904,7 +2942,34 @@ function puffFrame(){
  if(t>1.65)noses.length=0
 }
 const ray=new T.Raycaster(),ground=new T.Plane(new T.Vector3(0,1,0),0)
+const drags=new Map()
+addEventListener('blur',()=>drags.clear())
+renderer.domElement.style.touchAction='none'
+renderer.domElement.oncontextmenu=e=>e.preventDefault()
 renderer.domElement.onpointerdown=e=>{
+ if(atMenu||train.active)return
+ if(studio)return pointWorld(e)
+ const j=split&&(stacked?e.clientY>=views[0].bottom:e.clientX>=views[0].right)?1:0
+ if(e.button===1){e.preventDefault();return resetView(j)}
+ if(e.pointerType==='mouse'&&e.button===0)return pointWorld(e)
+ e.target.setPointerCapture(e.pointerId)
+ drags.set(e.pointerId,{j,x:e.clientX,y:e.clientY,moved:e.button===2})
+}
+renderer.domElement.onpointermove=e=>{
+ const d=drags.get(e.pointerId)
+ if(!d)return
+ const x=e.clientX-d.x,y=e.clientY-d.y
+ if(!d.moved&&Math.hypot(x,y)<8)return
+ d.moved=true;d.x=e.clientX;d.y=e.clientY
+ orbit(d.j,-x*.008,y*.006)
+}
+renderer.domElement.onpointercancel=e=>drags.delete(e.pointerId)
+renderer.domElement.onpointerup=e=>{
+ const d=drags.get(e.pointerId)
+ drags.delete(e.pointerId)
+ if(d&&!d.moved)pointWorld(e)
+}
+function pointWorld(e){
  if(atMenu||train.active)return
  const j=split&&(stacked?e.clientY>=views[0].bottom:e.clientX>=views[0].right)?1:0
  if(action)return
@@ -3020,6 +3085,7 @@ for(const j of [0,1])$(j?'j2run':'run').onclick=()=>{
  setRunLock(j,!runLocks[j])
 }
 onkeydown=e=>{
+ if(schemes.capture(e)||schemes.key(e))return
  if(train.active){
   e.preventDefault()
   if(!e.repeat){
@@ -3052,50 +3118,57 @@ onkeydown=e=>{
   if(e.code.startsWith('Arrow')){e.preventDefault();navigatePanel(['ArrowUp','ArrowLeft'].includes(e.code)?-1:1)}
   return
  }
- if(e.code==='Space')e.preventDefault()
- sound();keys[e.code]=true
+ const code=schemes.code(e.code)
+ if(code==='Space')e.preventDefault()
+ sound();keys[code]=true
  if(action||e.repeat)return
- if(!$('care').hidden&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter','KeyE'].includes(e.code)){
-  e.preventDefault();keys[e.code]=false
-  navigatePanel(['ArrowLeft','ArrowUp'].includes(e.code)?-1:['ArrowRight','ArrowDown'].includes(e.code)?1:0,['Enter','KeyE'].includes(e.code))
+ if(!$('care').hidden&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter','KeyE'].includes(code)){
+  e.preventDefault();keys[code]=false
+  navigatePanel(['ArrowLeft','ArrowUp'].includes(code)?-1:['ArrowRight','ArrowDown'].includes(code)?1:0,['Enter','KeyE'].includes(code))
   return
  }
- if(!$('snowInvite').hidden&&['KeyE','Enter','Escape'].includes(e.code)){
-  e.preventDefault();$(e.code==='Escape'?'noSnow':'yesSnow').click();return
+ if(!$('snowInvite').hidden&&['KeyE','Enter','Escape'].includes(code)){
+  e.preventDefault();$(code==='Escape'?'noSnow':'yesSnow').click();return
  }
- if(e.code==='Escape'&&games.has(0))return games.leave(0)
- if(!studio&&e.code==='KeyL')return ice.cast(0)
- if(!studio&&e.code==='KeyN'&&duo)return ice.cast(1)
- if(e.code==='Digit1')return useTool(0)
- if(e.code==='Digit2'&&duo)return useTool(1)
- if(e.code==='KeyQ')return cycleItem(0)
- if(e.code==='KeyZ'&&duo)return cycleItem(1)
- if(e.code==='KeyJ')return train.ticket()
- if(e.code==='Space')return mountId>=0?toggleFlight():jump(0)
- if(e.code==='KeyC')jump(0)
- if(e.code==='KeyX'&&duo)jump(1)
- if(e.code==='KeyI')trails.choices()
- if(e.code==='KeyU'&&duo)trails.choices(1)
- if(e.code==='KeyP')toot()
- if(e.code==='KeyT')toggleDance()
- if(e.code==='KeyY'&&duo)toggleDance(1)
- if(e.code==='KeyH'&&duo)toot(1)
- if(e.code==='KeyV')openMenu()
- if(e.code==='KeyF'&&duo)interact(1)
- if(e.code==='KeyG'&&duo)cycleVehicle(1)
- if(e.code==='KeyM')showMap()
- if(e.code==='KeyB')cycleVehicle()
- if(e.code==='KeyK')unlocked('skate')?setWheels('skate'):travelMenu(0)
- if(e.code==='KeyR')mountId<0&&!wheels?(selected>=0&&!destination&&!wild(selected)&&ride(selected)):dismount()
- if(e.code==='Escape'){
+ if(code==='Escape'&&games.has(0))return games.leave(0)
+ if(!studio&&code==='KeyL')return ice.cast(0)
+ if(!studio&&code==='KeyN'&&duo)return ice.cast(1)
+ if(code==='Digit1')return useTool(0)
+ if(code==='Digit2'&&duo)return useTool(1)
+ if(code==='Home')return resetView()
+ if(code==='KeyO')return hear(0)
+ if(code==='Digit0'&&duo)return hear(1)
+ if(code==='KeyQ')return cycleItem(0)
+ if(code==='KeyZ'&&duo)return cycleItem(1)
+ if(code==='KeyJ')return train.ticket()
+ if(code==='Space')return mountId>=0?toggleFlight():jump(0)
+ if(code==='KeyC')jump(0)
+ if(code==='KeyX'&&duo)jump(1)
+ if(code==='KeyI')return schemes.begin(code,'social',0,()=>trails.choices(0))
+ if(code==='KeyU'&&duo)return schemes.begin(code,'social',1,()=>trails.choices(1))
+ if(code==='KeyP')toot()
+ if(code==='KeyT')toggleDance()
+ if(code==='KeyY'&&duo)toggleDance(1)
+ if(code==='KeyH'&&duo)toot(1)
+ if(code==='KeyV')openMenu()
+ if(code==='KeyF'&&duo)interact(1)
+ if(code==='KeyG'&&duo)return schemes.begin(code,'ride',1,()=>quickRide(1))
+ if(code==='KeyM')showMap()
+ if(code==='KeyB')return schemes.begin(code,'ride',0,()=>quickRide(0))
+ if(code==='KeyK')unlocked('skate')?setWheels('skate'):travelMenu(0)
+ if(code==='KeyR')mountId<0&&!wheels?(selected>=0&&!destination&&!wild(selected)&&ride(selected)):dismount()
+ if(code==='Escape'){
   e.preventDefault()
   if(selected>=0||destination)leave()
   else if(touchLayout.matches)showWelcome()
   else gameMenu()
  }
- if(e.code==='KeyE')interact(0)
+ if(code==='KeyE')interact(0)
 }
-onkeyup=e=>{keys[e.code]=false}
+onkeyup=e=>{
+ const code=schemes.code(e.code)
+ keys[code]=false;schemes.release(code)
+}
 onblur=()=>keys={}
 let quality=1,split=false,stacked=false
 const focus=new T.Vector3(),view=new T.Vector3(3,17,26)
@@ -3155,10 +3228,22 @@ function resize(){
 onresize=resize;resize()
 $('zoom').onclick=()=>{closeUp=!closeUp;resize()}
 // Different distances for splitting and rejoining prevent flicker at the edge.
+const basePitch=Math.atan2(17,Math.hypot(3,26))
+const angles=views.map(()=>({yaw:0,pitch:basePitch}))
+function orbit(j,x,y){
+ if(!x&&!y)return
+ const a=angles[split?j:0],speed=schemes.cfg.sensitivity/100
+ a.yaw+=x*speed
+ a.pitch=Math.max(.43,Math.min(1.2,a.pitch+y*speed))
+}
+function resetView(j){
+ for(const a of j===undefined?angles:[angles[split?j:0]]){a.yaw=0;a.pitch=basePitch}
+}
 function camera(dt){
  const pos=player.position,buddy=duo?buddyPos():null
  const apart=duo&&pos.distanceTo(buddy)>(split?5.5:8.5)
  const changed=apart!==split
+ if(changed&&apart)Object.assign(angles[1],angles[0])
  if(changed){split=apart;layoutViews();shadowAt=-Infinity}
  const near=selected>=0&&!destination
  const aim=near?pos.clone().lerp(pets[selected].root.position,.5):pos
@@ -3192,7 +3277,8 @@ function camera(dt){
   cam.zoom+=(zoom-cam.zoom)*ease
   cam.updateProjectionMatrix()
   focus.lerp(center,ease)
-  cam.position.copy(focus).add(view);cam.lookAt(focus);cam.updateMatrixWorld()
+  const {yaw,pitch}=angles[cam===views[0].cam?0:1]
+  cam.position.setFromSphericalCoords(view.length(),Math.PI/2-pitch,Math.atan2(3,26)+yaw).add(focus);cam.lookAt(focus);cam.updateMatrixWorld()
  }
  follow(views[0],goal,framing)
  if(split){
@@ -3215,10 +3301,14 @@ function drawView({cam,focus,sun:light}){
  forest.visible=focus.x<-1
  city.visible=focus.x>1
  // Project a conservative ground rectangle, including tall scenery.
- const width=cam.right/cam.zoom,depth=cam.top/cam.zoom*1.85
+ const {yaw,pitch}=angles[cam===views[0].cam?0:1]
+ const theta=yaw+Math.atan2(3,26),c=Math.abs(Math.cos(theta)),s=Math.abs(Math.sin(theta))
+ const w=cam.right/cam.zoom,d=cam.top/cam.zoom/Math.sin(pitch)
+ const width=w*c+d*s,depth=w*s+d*c
  for(const tile of sceneryTiles){
   const b=tile.geometry.boundingBox,x=focus.x-tile.parent.position.x,z=focus.z-tile.parent.position.z
-  tile.visible=b.max.x>x-width-depth*.12-3&&b.min.x<x+width+depth*.12+3&&b.max.z>z-depth-3&&b.min.z<z+depth+Math.max(0,b.max.y)*1.6+3
+  const height=Math.max(0,b.max.y)/Math.tan(pitch)
+  tile.visible=b.max.x>x-width-height*s-3&&b.min.x<x+width+height*s+3&&b.max.z>z-depth-height*c-3&&b.min.z<z+depth+height*c+3
  }
  renderer.render(world,cam)
 }
@@ -4421,14 +4511,7 @@ function interact(j){
  if(action||studio||document.querySelector('dialog[open]'))return
  const prompt=localPrompt(j)
  if(prompt)return prompt[1]()
- const visitor=j?buddyPos():player.position
- if(visitor.distanceTo(toyChest.position)<2.75)return openToys(j)
- const station=train.nearest(visitor)
- if(station.root.position.distanceTo(visitor)<3)return train.ticket(j,station)
  const here=j?secondArea():area
- const site=gameSites.findIndex(({entry})=>entry.distanceTo(j?models[partnerId].root.position:player.position)<2)
- if(site>=0)return startSite(site,j)
- if(held(j)===fishingRod&&(j?buddyPos():player.position).distanceTo(gameSites[8].entry)<3.5)return startSite(8,j)
  if(here===12&&!games.has(j,2)&&!unlocked('cape'))return visitGame(2,j)
  if(here===12&&unlocked('cape')){
   const ring=hoops.find(g=>g.visible)
@@ -4618,8 +4701,6 @@ function touchMove(e){
 stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);touchMove(e)}
 stick.onpointermove=touchMove
 stick.onlostpointercapture=()=>{touchDir.setScalar(0);stick.firstChild.style.transform=''}
-$('j2care').onclick=()=>interact(1)
-$('j2ride').onclick=()=>cycleVehicle(1)
 $('j2jump').onclick=()=>jump(1)
 
 // Poll both standard gamepads even while a panel is open.
@@ -4630,7 +4711,7 @@ function inputDir(j){
  if(j)v.add(touchDir)
  if(!j)v.add(point(k('ArrowRight')-k('ArrowLeft'),k('ArrowDown')-k('ArrowUp')))
  if(j||!duo)v.add(point(k('KeyD')-k('KeyA'),k('KeyS')-k('KeyW')))
- return v
+ return v.applyAxisAngle(vertical,angles[split?j:0].yaw)
 }
 function activePanel(){
  return document.querySelector('dialog[open]')||(atMenu?(picker.current?$('picker'):$('startButtons')):studio?$('edit'):!$('care').hidden?$('care'):!$('snowInvite').hidden?$('snowInvite'):null)
@@ -4659,18 +4740,26 @@ function navigatePanel(direction=0,confirm=false){
  target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'})
  if(confirm){target.click();if(activePanel()!==pane)target.classList.remove('padSelected')}
 }
+let lastPadFrame=0
 function readPads(now){
+ const frame=Math.min(.05,(now-lastPadFrame)/1000)
+ lastPadFrame=now
  let pads=[]
  try{pads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean).slice(0,2)}catch{}
  for(let j=0;j<2;j++){
   axes[j].set(0,0,0);padRun[j]=false
   const pad=pads[j]
-  if(!pad){lastButtons[j]=[];lastDirection[j]=0;continue}
+  if(!pad){
+   if(lastButtons[j].length)for(const n of [4,8,11,3])schemes.release('pad'+j+'-'+n,true)
+   lastButtons[j]=[];lastDirection[j]=0;continue}
   const b=pad.buttons.map(button=>button.pressed||button.value>.55)
   const edge=n=>b[n]&&!lastButtons[j][n]
   const x=pad.axes[0]||0,z=pad.axes[1]||0
   const dx=b[14]?-1:b[15]?1:Math.abs(x)>.22?x:0
   const dz=b[12]?-1:b[13]?1:Math.abs(z)>.22?z:0
+  const inWheel=$('dial').open
+  for(const n of [4,8,11,3])if(!b[n]&&lastButtons[j][n])schemes.release('pad'+j+'-'+n)
+  if(schemes.pad(j,dx,dz,edge)||inWheel){lastButtons[j]=b;continue}
   if(b.some(Boolean)){if(b.some((_,i)=>edge(i)))playOpening();sound();greeting()}
   if(train.active){
    if(edge(1)||edge(9))train.end()
@@ -4684,18 +4773,22 @@ function readPads(now){
    }else if(!activePanel().querySelector('.padSelected'))navigatePanel()
    lastDirection[j]=dir
   }else if(!j||duo){
+   const hold=(n,kind,tap,long)=>schemes.begin('pad'+j+'-'+n,kind,j,tap,long)
+   const axis=n=>Math.abs(pad.axes[n])>.2?pad.axes[n]:0
+   orbit(j,axis(2)*frame*2.4,axis(3)*frame*1.4)
    axes[j].set(dx,0,dz);padRun[j]=!!b[6]
    if(edge(10))ice.cast(j)
-   else if(edge(11))cycleItem(j)
+   else if(edge(11))hold(11,null,()=>cycleItem(j),()=>resetView(j))
    else if(edge(5))jump(j)
-   else if(edge(8))trails.choices(j)
+   else if(edge(8))hold(8,'social',()=>trails.choices(j))
    else if(edge(7))held(j)>=0?useTool(j):toot(j)
    else if(edge(0))interact(j)
    else if(edge(1)&&games.has(j))games.leave(j)
-   else if(edge(3)||edge(9))openMenu(j)
+   else if(edge(3))hold(3,null,()=>openMenu(j),()=>hear(j))
+   else if(edge(9))openMenu(j)
    else if(edge(2))showMap(j)
    else if(edge(4)||edge(1)){
-    if(edge(4))cycleVehicle(j)
+    if(edge(4))hold(4,'ride',()=>quickRide(j))
     else if(j){partnerOff();setBuddyVehicle('')}
     else dismount()
    }
@@ -4763,7 +4856,7 @@ const village=createVillage({$,data,save,speak,stopChat,portrait,hang,castSpell,
 function openVillage(){
  leave();keys={};touchDir.setScalar(0);village.menu()
 }
-landscape({T,world,group,box,cyl,ball,ring,bake,flower,wall})
+const mapPaths=landscape({T,world,group,box,cyl,ball,ring,bake,flower,wall})
 // Use the same recipient for the gesture, name, portrait and voice.
 function nearbyFriends(j){
  const id=party()[j],pos=models[id].root.position,near=[]
@@ -4791,7 +4884,6 @@ const trails=trailGames({T,$,world,group,box,cyl,ball,ring,bake,flower,wall,pet,
  stop:j=>{if(j){secondTrip=-1;secondRoute=[]}else leave()}
 })
 $('jump').onclick=()=>jump(0)
-$('gestures').onclick=()=>{if(!action)trails.choices()}
 function startSite(i,j=0){
  stopRoute(j)
  if(i===6)return openVillage()
@@ -4892,6 +4984,7 @@ function buddyWet(){
 const guides=[null,null]
 function guide(j,x,z,name,key){
  const goal=clearWalls(point(x,z))
+ tracked[j]={key,name}
  guides[j]={goal,key,name,next:0}
  say('➤ '+name)
 }
@@ -5270,24 +5363,43 @@ function animalPrompt(j){
  }
 }
 function localPrompt(j){
- const prompt=missionPrompt(j)||bikePrompt(j)||carpetPrompt(j)||guitarPrompt(j)||games.prompt(j)||
+ if(games.has(j))return games.prompt(j)
+ const prompt=missionPrompt(j)||bikePrompt(j)||carpetPrompt(j)||guitarPrompt(j)||
   (!lagoon.aboard(j)&&teacherPrompt(j,j?buddyPos():player.position))||lagoon.prompt(j)||animalPrompt(j)
- return prompt
+ if(prompt||lagoon.aboard(j)||duel(party()[j])||(!j&&selected>=0))return prompt
+ const pos=posOf(j)
+ if(pos.distanceTo(toyChest.position)<2.75)return ['🧸 Abrir baú',()=>openToys(j)]
+ const station=train.nearest(pos)
+ if(station.root.position.distanceTo(pos)<3)return ['🚂 Embarcar',()=>train.ticket(j,station)]
+ const site=gameSites.findIndex(({entry},i)=>entry.distanceTo(pos)<(i===8&&held(j)===fishingRod?3.5:2))
+ if(site>=0)return [site===8?'🎣 Pescar':gameSites[site].icon+' '+gameSites[site].label,()=>startSite(site,j)]
+ if((j?p2Mount:mountId)>=0)return
+ const pet=pets.find(p=>p.root.visible&&p.i!==mountId&&p.i!==p2Mount&&p.i!==selected&&p.root.position.distanceTo(pos)<3.2)
+ if(pet){
+  const i=pet.i
+  if(nearMount(i,j)&&data.care[i]===7)return ['🐴 Montar '+names[i],()=>j?mountPartner(pet):ride(i)]
+  return ['💗 Cuidar de '+names[i],()=>j?careAsPartner(i):visit(i)]
+ }
+ if(!(j?secondVehicle:wheels)){
+  const friend=nearbyFriends(j).find(a=>a.child&&a.d<2.4)
+  if(friend)return ['🤗 Abraçar '+friend.name,()=>trails.motion(j,'hug',friend)]
+ }
 }
 function updateLocalUI(){
  localUI.forEach(({arrow,bar,act,next,exit,use},j)=>{
   if(j&&!duo){bar.hidden=arrow.hidden=true;return}
   const prompt=localPrompt(j),pane=views[split?j:0]
   const id=held(j),match=duel(party()[j])
-  use.hidden=id<0||games.has(j)||id===sword&&!canFence(party()[j])
+  use.hidden=id<0||games.has(j)||id===fishingRod&&prompt?.[0]==='🎣 Pescar'||id===sword&&!canFence(party()[j])
   act.hidden=!prompt
   bar.hidden=(!prompt&&use.hidden)||!!action
   if(!bar.hidden){
+   act.title='Tecla '+schemes.caption(j?'KeyF':'KeyE')+' • A'
    const prefix=duo?'J'+(j+1)+' · ':''
    const label=prompt?prefix+prompt[0]:''
    const title=prefix+(match?'⚔️ '+match.score.join(' × ')+' / 3':toolLabels[id]||'')
    if(use.textContent!==title)use.textContent=title
-   use.title='Tecla '+(j+1)+' • RT / R2'
+   use.title='Tecla '+schemes.caption(j?'Digit2':'Digit1')+' • RT / R2'
    if(act.textContent!==label)act.textContent=label
    exit.hidden=!games.has(j)
    next.hidden=!prompt?.[2]
@@ -5429,6 +5541,7 @@ function startPlaying(){
  sound();save()
 }
 function loadSlot(id,entry){
+ resetView();tracked.fill(null);lastFavorite.clear()
  resetPlay()
  split=false;layoutViews();secondRoute=[];secondTrip=-1
  endSpell()
@@ -5494,6 +5607,174 @@ function savedRanches(){
   },date+' • ⭐ '+(d.stars?.length||0)+' / 5',true)
  }
 }
+function quickRide(j){
+ const list=favorites(j,'rides').filter(id=>unlocked(id)&&(!isSea(posOf(j).x,posOf(j).z)||flyingRide(id)))
+ if(!list.length)return cycleVehicle(j)
+ const active=j?secondVehicle:wheels
+ const next=list.length===1&&active===list[0]?'':list[(list.indexOf(active)+1)%list.length]
+ useVehicle(j,next);say(rides[next][1])
+}
+function wheelOptions(kind,j){
+ if(kind==='social'){
+  const near=nearbyFriends(j),other=near.find(a=>a.child)||near[0]
+  const list=[['💃',other?.child?'Dançar juntos':'Dançar',()=>toggleDance(j,false,other)]]
+  if(other)list.push(['🤗','Abraçar '+other.name,()=>trails.motion(j,'hug',other)],['😂','Cócegas',()=>trails.motion(j,'tickle',other)])
+  list.push(['😜','Careta',()=>trails.motion(j,'silly',other)],['💨','Soltar pum',()=>toot(j,other?.voice)])
+  if(data.medals[5])list.push(['🪩','Break',()=>toggleDance(j,true,other)])
+  if(data.icePower)list.push(['❄️','Gelo',()=>ice.cast(j,other?.child?.root)])
+  list.push(['💞','Mais opções',()=>trails.choices(j)])
+  return list
+ }
+ const atSea=isSea(posOf(j).x,posOf(j).z)
+ const list=[[atSea?'🌊':'🚶',atSea?'Nadar':'A pé',()=>useVehicle(j,'')]]
+ const fav=favorites(j,'rides')
+ for(const id of vehicles){
+  if(!unlocked(id)||atSea&&!flyingRide(id))continue
+  const [icon,title]=rides[id]
+  list.push([icon,(fav.includes(id)?'★ ':'')+title,()=>{if((j?secondVehicle:wheels)!==id)useVehicle(j,id)}])
+ }
+ if(atSea&&data.krakenFriend)list.push(['🐙','Polvo',()=>useVehicle(j,'octopus')])
+ list.push(['🐴','Montarias',()=>nursery(j)],['🚂','Trenzinho',()=>train.ticket(j)],['⭐','Todos e favoritos',()=>travelMenu(j)])
+ return list
+}
+const schemes=controls({$,beginBook,card,duo:()=>duo,options:wheelOptions,
+ clearInput:()=>{keys={};touchDir.setScalar(0);stopChat()},
+ canPlay:j=>!action&&!atMenu&&!studio&&!train.active&&!document.querySelector('dialog[open]')&&(!j||duo),
+ resetCamera:()=>resetView(),refresh:()=>refreshHud()
+})
+for(const [id,j] of [['pack',0],['pack2',1]]){
+ const b=$(id)
+ b.title='Toque para abrir a mochila. Segure para trocar o item.'
+ schemes.wire(b,null,j,()=>itemsMenu(j),()=>cycleItem(j))
+}
+for(const [id,j] of [['bike',0],['j2ride',1]])schemes.wire($(id),'ride',j,()=>quickRide(j))
+for(const id of ['social','gestures'])schemes.wire($(id),'social',0,()=>trails.choices(0))
+schemes.wire($('j2care'),'social',1,()=>interact(1))
+
+const tracked=[null,null]
+function objective(j){
+ const game=games.progress(j)
+ if(game)return game
+ const target=tracked[j],k=String(target?.key)
+ const task=(icon,label,n,total,cue)=>[icon,label,n,total,cue]
+ const single=(icon,label,cue)=>task(icon,label,null,null,cue)
+ const care=i=>task('💗',names[i],[1,2,4].filter(n=>data.care[i]&n).length,3,i===horse?'hintCare':'hintPet')
+ const medal=k.startsWith('medal')?Number(k.slice(5)):prizeRides[k]
+ if(medal!=null&&!data.medals[medal])return single(...games.list[medal].slice(0,2),guides[j]?'hintRoute':games.list[medal][2])
+ if(['letter','rudolf','santa'].includes(k)&&!data.rudolf)return task('💌',data.letter?'Tia Bela':'Papai Noel',data.letter?1:0,2,data.letter?'hintBela':'hintSanta')
+ if(['school','19','ju'].includes(k)&&!data.schoolDone)return task('🎒','Escola',data.school?.length||0,5,'hintSchool')
+ if(['guitar','show'].includes(k)&&!data.rock)return data.guitar?task('🎸','Show',data.fans?.length||0,5,'hintShow'):single('🎸','Guitarra','hintGuitar')
+ if(k==='duel'&&!data.goldSword)return task('⚔️','Duelos',data.wins||0,3,'hintDuel')
+ if(['lake','kraken','13'].includes(k)&&!data.krakenFriend)return krakenReady()?single('🐙','Kraken','hintOctopus'):task('🎣','Pescar',data.catches?.length||0,3,'hintFish')
+ if(['wand','fairy','stone'].includes(k)&&!data.fairy)return data.hasWand?task('🌸','Cristais',data.blooms?.length||0,13,'hintFlowers'):single('🪄','Varinha','hintWand')
+ if(k==='pipe'&&!data.trick)return single('🛹',unlocked('skate')?'Half-pipe':'Parque',unlocked('skate')?'hintPipe':'playPark')
+ if(k==='bike'&&!unlocked('bike'))return single('🚲','Bicicleta','hintBike')
+ if(k==='carpet'&&!unlocked('carpet'))return single('✨','Tapete','hintCarpet')
+ if(['marina','pearl'].includes(k)&&!data.marinaDone)return task('🐚','Ayla',data.pearls?.length||0,3,!data.marinaQuest?'hintAyla':data.pearls?.length===3?'seaBack':'seaHello')
+ if((['snow','9'].includes(k)||snowball.visible)&&!data.icePower){
+  const n=data.finds.filter(i=>i<3).length
+  return n<3?task('❄️','Flocos',n,3,'hintSnow'):task('⛄','Floco',snowScore,3,'snowPlay')
+ }
+ if(['broom','10'].includes(k)&&!unlocked('broom'))return task('🦋','Borboletas',data.finds.filter(i=>i>=3).length,3,'hintButterfly')
+ if(['6','7','8','keys'].includes(k)&&!data.chest)return task('🔑','Tesouro',data.keysFound.length,3,'hintKeys')
+ if(k.startsWith('pet')){
+  const i=Number(k.slice(3))
+  if(!resident(i))return single('🐾',target.name,'hintPet')
+  if(data.care[i]!==7)return care(i)
+ }
+ if(k.startsWith('star')&&!rainbow.visible)return task('⭐','Estrelas',data.stars.length,5,'hintStars')
+ if(guides[j])return single('🧭',guides[j].name,['boat','canoe'].includes(k)?'hintBoat':'hintRoute')
+ if(!j&&selected>=0&&data.care[selected]!==7)return care(selected)
+ if(!target&&data.horseReady&&rainbow.visible&&nearbyFriends(j).some(a=>a.child&&a.d<2.4))return single('🤗','Abraçar','hintHug')
+ if(!data.horseReady)return care(horse)
+ if(!rainbow.visible)return task('⭐','Estrelas',data.stars.length,5,'hintStars')
+ return single('🗺️','Explorar','hintFree')
+}
+function hear(j){
+ const [,name,n,total,cue]=objective(j)
+ sound();conversation(cue)
+ say(name+(total?' • '+n+'/'+total:''))
+}
+function drawMini(canvas,j,yaw){
+ const ctx=canvas.getContext('2d'),pos=posOf(j),a=yaw+Math.atan2(3,26),c=Math.cos(a),s=Math.sin(a)
+ ctx.fillStyle='#bbe5b0';ctx.fillRect(0,0,200,200)
+ for(let y=0;y<200;y+=10)for(let x=0;x<200;x+=10){
+  const dx=(x-95)/4,dz=(y-95)/4
+  if(pos.z>-12&&isSea(pos.x+dx*c+dz*s,pos.z+dz*c-dx*s)){ctx.fillStyle='#8ad6ed';ctx.fillRect(x,y,10,10)}
+ }
+ ctx.save()
+ ctx.translate(100,100);ctx.rotate(a);ctx.scale(4,4);ctx.translate(-pos.x,-pos.z)
+ ctx.strokeStyle='#ffe3a0';ctx.lineWidth=1.8;ctx.lineCap='round'
+ ctx.beginPath()
+ for(const [x,z,u,v] of mapPaths){ctx.moveTo(x,z);ctx.lineTo(u,v)}
+ ctx.stroke()
+ ctx.fillStyle='#8ad6ed';ctx.beginPath();ctx.ellipse(-64,-36,10,7,0,0,Math.PI*2);ctx.fill()
+ ctx.restore()
+ ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle'
+ function mark(p,icon,edge=false){
+  const dx=p.x-pos.x,dz=p.z-pos.z,r=Math.hypot(dx,dz)
+  if(!edge&&r>22)return
+  const scale=Math.min(4,84/(r||1))
+  ctx.fillText(icon,100+(dx*c-dz*s)*scale,100+(dx*s+dz*c)*scale)
+ }
+ for(const site of gameSites)mark(site.entry,site.icon)
+ for(const station of train.stations)mark(station.root.position,'🚂')
+ for(const {root} of staff)mark(root.position,'💬')
+ for(const t of questItems)if(t.visible)mark(t.position,'✨')
+ for(const t of locks)if(t.visible)mark(t.position,'🔑')
+ for(const p of pets)if(p.root.visible)mark(p.root.position,'🐾')
+ for(const {root,seat} of models)if(root.visible&&seat.visible&&root!==models[party()[j]].root)mark(root.position,'🙂')
+ for(const t of treasures)if(t.visible)mark(t.position,'⭐')
+ const target=guides[j]?.goal||games.target(j)
+ if(target)mark(target,'📍',true)
+ ctx.beginPath();ctx.arc(100,100,11,0,2*Math.PI);ctx.fillStyle=j?'#165cb7':'#b82a75';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=4;ctx.stroke()
+}
+const displays=views.map((_,j)=>{
+ const row=document.createElement('div'),help=document.createElement('button'),center=document.createElement('button'),mini=document.createElement('button'),canvas=document.createElement('canvas')
+ row.className='localUI goalRow';mini.className='localUI mini'
+ canvas.width=canvas.height=200;mini.append(canvas);mini.ariaLabel='Abrir mapa'
+ mini.onclick=()=>showMap(j)
+ help.onclick=()=>hear(j);center.onclick=()=>resetView(j)
+ center.textContent='🎥';center.title='Centralizar câmera'
+ row.append(help,center);document.body.append(row,mini)
+ mini.hidden=row.hidden=true
+ return {row,help,center,mini,canvas,next:0}
+})
+$('miniToggle').onclick=()=>schemes.toggleMap()
+let hudAt=-Infinity
+function refreshHud(force=true){
+ if(!force&&time>=hudAt&&time-hudAt<.1)return
+ hudAt=time
+ const map=schemes.cfg.map
+ const toggle=$('miniToggle')
+ if(toggle.getAttribute('aria-pressed')!==String(map)){
+  toggle.setAttribute('aria-pressed',map);toggle.textContent='🧭 Minimapa '+(map?'ligado':'desligado')
+ }
+ displays.forEach(({row,help,center,mini,canvas},j)=>{
+  row.hidden=!!(j&&!duo||atMenu||studio||action||train.active)
+  mini.hidden=row.hidden||!map||!!(j&&!split)
+  if(row.hidden)return
+  const pane=views[split?j:0],a=angles[split?j:0]
+  const [icon,name,n,total]=objective(j)
+  const compact=pane.width<560||duo&&!split
+  const label=(duo?'J'+(j+1)+' ':'')+(data.voice?'🔊 ':'💬 ')+icon+(compact&&total?'':' '+name)+(total?' '+n+'/'+total:'')
+  if(help.textContent!==label)help.textContent=label
+  help.title='Ouvir missão • '+name+' ('+schemes.caption(j?'Digit0':'KeyO')+')'
+  center.hidden=!a.yaw&&a.pitch===basePitch
+  row.style.left=pane.x+pane.width*(duo&&!split?(j?.69:.31):stacked&&split&&j?.68:.5)+'px'
+  row.style.top=pane.y+(pane.y?27:innerHeight<500?73:innerWidth<740?83:99)+'px'
+  if(!mini.hidden){
+   const narrow=innerWidth<=740||innerHeight<=500
+   const edge=innerHeight<500&&touchLayout.matches?107:narrow?53:74
+   mini.style.left=pane.right-edge+'px'
+   mini.style.top=pane.bottom-(stacked&&split&&!j?55:innerHeight<500?(duo?151:54):narrow?193:167)+'px'
+   if(force||time>=displays[j].next||displays[j].next>time+.2){
+    displays[j].next=time+.15;drawMini(canvas,j,a.yaw)
+   }
+  }
+ })
+}
+
 $('newGame').onclick=newRanch
 $('resume').onclick=()=>picker.open('resume',storage,data)
 $('saves').onclick=savedRanches
@@ -5542,5 +5823,5 @@ renderer.setAnimationLoop(now=>{
  games.frame(dt,time);lagoon.frame(time,dt);carpetFrame();gearFrame(dt);rewardFrame()
  dashFrame()
  updateGameSites()
- showArrivals();playerLabels();updateLocalUI();renderRanch()
+ showArrivals();playerLabels();updateLocalUI();refreshHud(false);renderRanch()
 })

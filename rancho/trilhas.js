@@ -327,5 +327,5 @@ export function trailGames({T,$,world,group,box,cyl,ring,flower,bake,ball,wall,p
   soccer(dt,time)
  }
  reset()
- return {frame,reset,choices,play,spell,stones,prop,jump,jumpHeight,transformed:j=>activeForms[j]>=0}
+ return {frame,reset,motion,choices,play,spell,stones,prop,jump,jumpHeight,transformed:j=>activeForms[j]>=0}
 }

@@ -541,7 +541,54 @@ body.starting .areaName,body.inside .areaName{display:none}
 #studioTitle{max-width:96vw;white-space:normal;text-align:center}
 #cards .pteroIcon{width:42px;height:38px}
 #notice .pteroIcon{margin-right:5px}
+#dial{width:min(480px,92vw,90dvh);aspect-ratio:1;padding:0;border:5px solid white;border-radius:50%;overflow:visible;background:radial-gradient(circle,#fff8df 36%,#c1efde);color:#48346e;box-shadow:0 10px 35px #26305566}
+#dial::backdrop{background:#18244175}
+#dialCore,#dialRing{position:absolute;inset:0}
+#dialCore{display:grid;place-content:center;text-align:center;justify-items:center;gap:7px;font-size:clamp(15px,4vmin,22px);margin:auto;width:54%}
+#dialRing{pointer-events:none}
+#dialRing button{position:absolute;transform:translate(-50%,-50%);width:var(--diameter);height:var(--diameter);border-radius:50%;pointer-events:auto;padding:0;font-size:clamp(21px,6vmin,36px);background:#fffdfa;border:3px solid white}
+#dialRing .chosen{background:#ffdf70;border-color:#f19039}
+#dialRing svg{width:80%}
+#cards .favoriteRow,#cards .setting{display:flex;gap:4px;align-items:center}
+#cards .favoriteRow>button:first-child{flex:1;min-width:0;align-self:stretch}
+#cards button.favoriteStar,#cards .setting button,#cards .commandList button{min-height:38px;padding:4px 6px;justify-content:center;background:white}
+#cards button.favoriteStar{font-size:24px;color:#826744;width:36px}
+#cards button.favoriteStar[aria-pressed=true],#cards .commandList button.listening,#miniToggle[aria-pressed=true]{background:#ffdf71}
+#cards .setting{justify-content:space-between}
+#cards .setting button{width:42px;font-size:22px}
+#cards .commandList button{display:inline-flex;font-size:inherit;min-width:34px}
+#cards button.packItem{padding:5px;gap:6px;overflow-wrap:anywhere}
+.packItem canvas{position:static;width:clamp(52px,9vw,80px);height:auto;aspect-ratio:1;border-radius:14px}
+.goalRow{display:flex;gap:3px;align-items:center}
+.goalRow button,.mini{background:#fff9e9ef;color:#493469;border:2px solid white;padding:5px 10px;font-size:15px}
+.goalRow button{max-width:34vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.localUI.mini{border-radius:50%;padding:0;overflow:hidden;width:110px;height:110px;transform:translate(-50%,-50%)}
+.mini canvas{position:static;width:100%;height:100%;display:block}
+#miniToggle{font-size:14px;padding:6px 10px}
+@media(pointer:coarse){
+ #leftBar button,#transport button,#duoTouch button,.localAction button{zoom:var(--touchSize,1);touch-action:none}
+}
+@media(max-width:740px),(max-height:500px){
+ button.localUI.mini{width:79px;height:79px}
+ .goalRow button{font-size:12px;padding:5px}
+ #cards:has(.favoriteRow){grid-template-columns:1fr}
+ #cards .commandList :is(td,th){padding:4px 2px}
+}
+body:not(.inside,.playing,.starting, .stacked)>#speech{top:122px}
+@media(max-width:740px){
+ header{max-width:46vw}
+ header #location{display:block;max-width:31vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ header #day{display:none}
+ body:not(.inside,.playing,.starting,.stacked)>#speech{top:100px}
+ .goalRow{max-width:36vw}
+ .goalRow button:last-child{flex:none}
+}
+@media(max-height:500px){
+ body:not(.inside,.playing,.starting,.stacked)>#speech{top:95px}
+ body.duo #duoTouch>div:last-child{display:flex;flex-wrap:wrap;justify-content:end;gap:3px}
+}
 </style>
+<dialog id="dial" aria-labelledby="dialTitle"><div id="dialCore"><b id="dialTitle"></b><span id="dialName"></span><button id="dialClose" autofocus>Voltar</button></div><div id="dialRing"></div></dialog>
 <div id="trainHUD" hidden>
  <div class="panel"><b id="trainName"></b><span id="trainCount"></span></div>
  <nav><button id="trainStop"></button><button id="trainExit">↩ Voltar</button></nav>
@@ -571,7 +618,7 @@ body.starting .areaName,body.inside .areaName{display:none}
 <div id="care" class="panel" hidden></div>
 <dialog id="journal" class="panel"><h2>Diário do rancho</h2><div id="entries"></div><p id="explain"></p><button id="back">Voltar</button> <button id="next" hidden>Novo dia</button></dialog>
 <div class="panel" id="riding" hidden><button id="fly">Voar</button><button id="off">Desmontar</button></div>
-<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="mapPlayers" hidden><button></button> <button></button></div><div id="atlasTabs"><button id="missionsTab">🏅 Missões</button><button id="santaTab">🎅 Natal</button><button id="pipeTab">🛹 Half-pipe</button><button id="guitarTab">🎸 Guitarra</button> <button id="bikeTab">🚲 Bike</button> <button id="carpetTab">✨ Tapete</button> <button id="juTab">🏄 Tia Ju</button> <button id="funTab">🧜‍♀️ Ayla</button> <button id="trainTab">🚂 Trem</button></div><div id="routes"></div><button id="starAction"></button><div id="atlasStars"></div><p id="mapTask"></p><button id="cancel">Voltar</button></dialog>
+<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><button id="miniToggle">🧭 Minimapa</button><div id="mapPlayers" hidden><button></button> <button></button></div><div id="atlasTabs"><button id="missionsTab">🏅 Missões</button><button id="santaTab">🎅 Natal</button><button id="pipeTab">🛹 Half-pipe</button><button id="guitarTab">🎸 Guitarra</button> <button id="bikeTab">🚲 Bike</button> <button id="carpetTab">✨ Tapete</button> <button id="juTab">🏄 Tia Ju</button> <button id="funTab">🧜‍♀️ Ayla</button> <button id="trainTab">🚂 Trem</button></div><div id="routes"></div><button id="starAction"></button><div id="atlasStars"></div><p id="mapTask"></p><button id="cancel">Voltar</button></dialog>
 <dialog class="panel" id="toyBox"><h2 id="toyTitle">Baú de brinquedos</h2><div id="shelf"></div><button id="storeToy">Guardar brinquedo</button> <button id="putBack">Voltar</button></dialog>
 <div id="transport">
  <div id="wheels">
