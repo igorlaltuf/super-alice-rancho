@@ -636,7 +636,6 @@ hintSanta|alice|Procure o Papai Noel na montanha de neve. Pegue a cartinha perto
 hintSchool|carol|Vamos fazer cinco atividades! Fale com a equipe na escola e procure a tia Ju no mar.
 hintGuitar|liz|Pegue a guitarra ao lado da Vila da Música. Procure a estrela brilhante!
 hintShow|liz|Toque a guitarra perto de cinco amigos diferentes. A escola é um ótimo lugar!
-hintDuel|theo|Chegue perto de um amigo e use a espada de balão. Marque três pontos e vença três duelos!
 hintFish|maju|Pesque três peixinhos diferentes no Lago das Lanternas para o kraken.
 hintOctopus|maju|Nade até o kraken roxo e entregue os três peixinhos para ganhar um polvo!
 hintWand|liz|Vá ao Bosque das Fadas e encontre a varinha mágica!

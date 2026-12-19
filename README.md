@@ -47,11 +47,10 @@ Em **Aventuras → Animais e ovos**, escolha um amigo e siga a seta. Convide os 
 
 ## Itens de interação
 
-Toque no baú rosa e verde do rancho ou chegue perto dele e use **E** (J1), **F** (J2) ou **A** no controle. O baú guarda a boneca Larinha, o ursinho grande de pelúcia João Macedo, o urso de laço, o macaquinho, a espada de balão e o carrinho. Os cinco enfeites ficam na mão esquerda. A cabeça e as patinhas de João Macedo balançam ao andar e se acomodam quando a criança para. **Guardar brinquedo** libera essa mão.
+Toque no baú rosa e verde do rancho ou chegue perto dele e use **E** (J1), **F** (J2) ou **A** no controle. O baú guarda a boneca Larinha, o ursinho grande de pelúcia, o urso de laço João Macedo, o macaquinho e o carrinho. Os cinco enfeites ficam na mão esquerda. A cabeça e as patinhas do ursinho grande balançam ao andar e se acomodam quando a criança para. **Guardar brinquedo** libera essa mão.
 
 Em **🎒 Itens**, escolha uma ferramenta para a mão direita. Troque com **Q** (J1), **Z** (J2) ou **R3**. Use o botão roxo na tela, **1** (J1), **2** (J2) ou **RT/R2** no controle. Sem ferramenta, o gatilho continua soltando pum.
 
-- **Espada de balão** — chegue perto de outra criança e toque em **Duelo**. O primeiro toque vale um ponto. A outra criança pega uma espada emprestada. J2 pode revidar pelo próprio botão. Vence quem acertar três vezes. Afaste-se para encerrar.
 - **Vara de pesca** — use a vara para encontrar o lago. Na margem, lance a linha e puxe quando a boia brilhar.
 - **Guitarra** — siga **Mapa → 🎸 Guitarra** até a estrela perto da Vila da Música. Depois de pegar a guitarra, toque em **Tocar** para fazer um show de metal de oito segundos. Quem estiver perto acompanha a batida.
 - **Varinha mágica** — encontre a varinha no Bosque das Fadas e use **Magia** para fazer as flores aparecerem.
@@ -109,7 +108,6 @@ Em **Mapa → Half-pipe**, vá até a pista perto do campinho. Entre de skate pe
 - **Correio do Natal** — escolha Natal no mapa, pegue a carta com Papai Noel e entregue à Tia Bela na escola para voar com Rudolf.
 - **Dia na escola** — resolva as atividades da Tia Bela, da Tia Carol, da Miss Anna Clara, da Magá e da Tia Ju, que está no mar. Use o cartão da missão para colocar ou tirar a mochila.
 - **Estrela do rock** — toque para cinco amigos diferentes, em um ou mais shows, para ganhar uma roupa de rock.
-- **Mestre dos balões** — vença três duelos para transformar a espada de balão em espada dourada.
 - **Amigo do kraken** — pesque três espécies diferentes e nade até o kraken para dar os peixinhos e ganhar um polvo para montar no mar. As espécies continuam no álbum.
 - **Jardineiro mágico** — transforme os 13 cristais em flores com a varinha para ganhar asas de fada.
 

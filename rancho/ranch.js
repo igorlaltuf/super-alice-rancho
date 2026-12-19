@@ -1108,7 +1108,7 @@ function showTeam(){
 
 let model,player,selected=-1,destination=null,action=null,time=0,keys={},closeUp=false
 // The miniature and the toy in the character's hand share the same geometry.
-const itemNames=['Larinha','Urso de laço','Macaquinho','Espada de balão','Carrinho','Vara de pesca','Guitarra','João Macedo','Varinha mágica']
+const itemNames=['Larinha','João Macedo','Macaquinho',null,'Carrinho','Vara de pesca','Guitarra','Ursinho grande','Varinha mágica']
 function plush(i){
  const toy=group(world), fur=[0xeac389,0xb87139,0x883e20][i]
  const hair=0x3a1c1b, thread=0x241820, linen=0xffebcb, dress=0xd2ab68
@@ -1196,19 +1196,6 @@ function plush(i){
  bake(toy)
  return toy
 }
-function balloonSword(royal=false){
- const toy=group(world)
- for(const s of sides){
-  ball(toy,0x8d48e8,s*.25,-.19,0,.29,.11,.11).rotation.z=s*.43
-  ball(toy,0xfa6ba1,s*.43,-.08,0,.13)
- }
- ball(toy,0x773bcc,0,-.56,0,.105,.32,.105)
- ball(toy,gold,0,-.86,0,.13)
- ball(toy,royal?gold:0x14bcea,0,.37,0,.137,.68,.137)
- ball(toy,0xb0ffff,-.05,.57,.115,.026,.29,.019)
- ball(toy,gold,0,-.24,0,.155)
- bake(toy);return toy
-}
 function toyCar(){
  const toy=group(world)
  box(toy,0xed344c,0,-.11,0,1.81,.59,.87,.17)
@@ -1267,7 +1254,8 @@ function sittingBear(){
 }
 // Keep existing toy and equipment IDs stable in saved games.
 const newBear=7
-const toys=[plush(0),plush(1),plush(2),balloonSword(),toyCar()]
+const toys=[plush(0),plush(1),plush(2)]
+toys[4]=toyCar()
 toys[newBear]=sittingBear()
 const buddyToys=toys.map(t=>t.clone())
 const toyChest=group(world,-2.65,0,2.56)
@@ -1277,10 +1265,10 @@ for(const s of sides)box(toyChest,gold,s*.63,.73,0,.12,1.31,1.25,.05)
 box(toyChest,gold,0,.98,.645,1.93,.09,.08)
 badge(group(toyChest,0,.64,.62),.35)
 bake(toyChest);wall(-2.65,2.56,1.86,1.15,1.37)
-const sword=3,fishingRod=5,guitar=6,wand=8
-const itemIcons=['🪆','🧸','🐒','⚔️','🚗','🎣','🎸','🧸','🪄']
+const fishingRod=5,guitar=6,wand=8
+const itemIcons=['🪆','🧸','🐒',null,'🚗','🎣','🎸','🧸','🪄']
 const hand=j=>j?'buddyToy':'toy',tool=j=>j?'buddyTool':'tool'
-const tools=[sword,fishingRod,guitar,wand]
+const tools=[fishingRod,guitar,wand]
 const found=id=>id===guitar?data.guitar:id===wand?data.hasWand:true
 function arrangeToys(){
  if(!data.toyVersion&&data.toy===3)data.toy=1
@@ -1288,9 +1276,15 @@ function arrangeToys(){
   const key=hand(j)
   if((data.toyVersion??0)<3&&(data[key]===0||data[key]==null))data[key]=newBear
   if(tools.includes(data[key])){data[tool(j)]=data[key];data[key]=-1}
-  data[tool(j)]??=-1
+  if(!toys[data[key]])data[key]=-1
+  if(!tools.includes(data[tool(j)]))data[tool(j)]=-1
  }
- data.toyVersion=4
+ if((data.toyVersion??0)<5){
+  for(const prefs of Object.values(data.favorites||{}))prefs.items=prefs.items.filter(i=>toys[i]||tools.includes(i))
+  delete data.goldSword
+  delete data.wins
+ }
+ data.toyVersion=5
  attachToy(0)
 }
 function arrangeBuddyToys(){attachToy(1)}
@@ -1306,7 +1300,6 @@ function attachToy(j){
  if(big)toy.userData.swing={phase:0,speed:0,bend:0,height:null}
 }
 function equip(j,id,right=tools.includes(id)){
- if(right&&id!==sword)duels.delete(duel(party()[j]))
  if(right&&id!==fishingRod&&games.has(j,8))games.leave(j)
  data[right?tool(j):hand(j)]=id
  if(!right)attachToy(j)
@@ -1356,9 +1349,8 @@ function cycleItem(j){
 }
 const previews=new Map()
 function itemPreview(i){
- const key=i===sword&&data.goldSword?'royal':i
- if(!previews.has(key)){
-  const object=(key==='royal'?royalBlade:i===wand?gear[0].star:i===guitar?prizeGuitar:i===fishingRod?gear[0].pole:toys[i]).clone()
+ if(!previews.has(i)){
+  const object=(i===wand?gear[0].star:i===guitar?prizeGuitar:i===fishingRod?gear[0].pole:toys[i]).clone()
   object.visible=true
   object.position.setScalar(0);object.rotation.set(.04,.2,i===guitar?-.58:i===fishingRod||i===wand?-.48:0)
   object.scale.setScalar(1)
@@ -1377,10 +1369,10 @@ function itemPreview(i){
   const image=document.createElement('canvas')
   image.width=image.height=160
   image.getContext('2d').drawImage(renderer.domElement,0,renderer.domElement.height-pixels,pixels,pixels,0,0,160,160)
-  previews.set(key,image)
+  previews.set(i,image)
   renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight)
  }
- return previews.get(key)
+ return previews.get(i)
 }
 function itemsMenu(j){
  if(action||studio||j&&!duo)return
@@ -1392,7 +1384,7 @@ function itemsMenu(j){
   label.className='wide';$('cards').append(label)
   const current=data[right?tool(j):hand(j)]
   for(const id of right?tools:[newBear,0,1,2,4]){
-   const locked=!found(id),name=id===sword&&data.goldSword?'Espada dourada':itemNames[id]
+   const locked=!found(id),name=itemNames[id]
    const b=card('',name,launch(()=>{
     if(locked){
      if(id===guitar)return guide(j,guitarSpot.x,guitarSpot.z,'Guitarra','guitar')
@@ -1523,7 +1515,7 @@ function gearFrame(dt){
    toy.position.set(.23,-.31,.11).applyQuaternion(left.quaternion).add(left.position)
    toy.rotation.set(-.2,-.08,-.14)
   }
-  if(id<0||id===sword)return
+  if(id<0)return
   const obj=id===guitar?electric:id===wand?star:pole
   if(obj.parent!==m.body)m.body.add(obj)
   obj.visible=true
@@ -1581,7 +1573,7 @@ function openToys(j=0){
  renderer.setViewport(0,0,size,size)
  renderer.setScissor(0,0,size,size);renderer.setScissorTest(true)
  $('shelf').replaceChildren()
- for(const i of [0,newBear,1,2,3,4]){
+ for(const i of [0,newBear,1,2,4]){
   const sample=toys[i].clone()
   sample.scale.setScalar(.956);sample.rotation.set(.014,.09,0);sample.position.set(0,.03,0)
   studio.add(sample)
@@ -1592,7 +1584,7 @@ function openToys(j=0){
   studio.remove(sample)
   const button=document.createElement('button')
   button.append(image,itemNames[i])
-  button.classList.toggle('picked',i===data[i===sword?tool(j):field])
+  button.classList.toggle('picked',i===data[field])
   button.onclick=()=>take(i)
   $('shelf').append(button)
  }
@@ -3464,7 +3456,7 @@ function toggleDance(j=0,breakOnly=false,other=null){
  c.dance=!breakOnly&&c.dance>time?0:time+6
  if(other?.child){
   const k=models.indexOf(other.child)
-  if(k>=0&&!ice.frozen(k)&&!games.role(k)&&!duel(k)){
+  if(k>=0&&!ice.frozen(k)&&!games.role(k)){
    if(party().includes(k)){
     stopRoute(party().indexOf(k))
     contacts[k].dance=c.dance
@@ -4466,7 +4458,6 @@ function friendsFrame(dt){
   if(i===data.girl||i===partnerId)continue
   const state=walkers[i],m=models[i],v=state.pos
   if(ice.frozen(i)){animateFriend(m,0);continue}
-  if(rivalFrame(i,dt))continue
   const role=games.role(i)
   let dance=time<state.dance,follow=i===companion
   if(role){
@@ -4824,7 +4815,7 @@ const ice=winterMagic({T,world,models,group,ball,cyl,ring,bake,now:()=>time,part
 const games=createGames({T,world,group,ball,box,ring,cyl,rod,bake,flower,
  wall,walkers,pet,girls,models,data,save,speak,chime,say,party,
  site:i=>gameSites[i],jump:j=>jump(j),height:j=>trails.jumpHeight(j),
- clearWalls,available:i=>i!==companion&&!duel(i),now:()=>time})
+ clearWalls,available:i=>i!==companion,now:()=>time})
 const artCanvas=document.createElement('canvas')
 artCanvas.width=480;artCanvas.height=290
 const artTexture=new T.CanvasTexture(artCanvas)
@@ -5014,21 +5005,9 @@ const lagoon=ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data,sa
   return {id,m,grounded:j?p2Mount<0&&!secondVehicle:mountId<0&&!wheels,swimming:j?buddyWet():sailing,moving:m.root.position.distanceToSquared(contacts[id].last)>.00001}
  })
 })
-// Right-hand actions. A borrowed sword never changes the saved equipment.
-const toolLabels={3:'⚔️ Duelo',5:'🎣 Pescar',6:'🎸 Tocar',8:'🪄 Magia'}
-const duels=new Set()
-function duel(i){
- for(const d of duels)if(d.ids.includes(i))return d
-}
-const held=j=>duel(j?partnerId:data.girl)?sword:data[tool(j)]
-const royalBlade=balloonSword(true);royalBlade.removeFromParent()
-const blades=models.map(m=>{
- const blade=toys[sword].clone()
- m.body.add(blade);blade.visible=false;blade.scale.setScalar(.82)
- const royal=royalBlade.clone()
- m.body.add(royal);royal.visible=false;royal.scale.setScalar(.82)
- return {blade,royal,at:-10}
-})
+// Right-hand actions.
+const toolLabels={5:'🎣 Pescar',6:'🎸 Tocar',8:'🪄 Magia'}
+const held=j=>data[tool(j)]
 const notes=gear.map(()=>{
  const note=group(world)
  for(const x of [-.14,.14]){
@@ -5043,8 +5022,7 @@ let show=null
 const concert=j=>show?.players.has(j)
 function muteShow(){show?.stop?.()}
 function resetPlay(){
- muteShow();show=null;duels.clear()
- for(const {blade,royal} of blades)blade.visible=royal.visible=false
+ muteShow();show=null
  restoreOpacity();park.clear();tricks.fill(-10);invisibleUntil.fill(0);stationUsed.fill(null)
  for(const note of notes)note.visible=false
  for(const m of models)m.head.rotation.x=0
@@ -5067,67 +5045,9 @@ function useTool(j){
   if(!show)show={players:new Set(),start:time,stop:music&&ac?metal(ac):null}
   show.players.add(j)
  }
- if(id===sword&&canFence(i))strike(i)
-}
-function canFence(i){
- const j=party().indexOf(i),m=models[i]
- if(hiddenChild(i)||!m.root.visible||!m.seat.visible||ice.frozen(i)||games.role(i)||isSea(m.root.position.x,m.root.position.z))return false
- return j<0||(!games.has(j)&&!trails.transformed(j)&&(j?p2Mount<0&&!secondVehicle:mountId<0&&!transport()))
-}
-function strike(i){
- if(time-blades[i].at<.65||seated(i))return
- blades[i].at=time
- const p=models[i].root.position
- let match=duel(i),target=-1,range=2.55
- for(const [k,m] of models.entries()){
-  if(k===i||duel(k)!==match||!canFence(k)||seated(k))continue
-  const q=m.root.position,d=p.distanceTo(q)
-  if(d>range||Math.abs(m.seat.position.y-models[i].seat.position.y)>1||blocked(p,q,1))continue
-  range=d;target=k
- }
- if(target<0){if(!match)say('⚔️ Chegue perto de um amigo!');return}
- const q=models[target].root.position
- models[i].root.rotation.y=Math.atan2(q.x-p.x,q.z-p.z)
- if(!match){
-  match={ids:[i,target],score:[0,0],next:time+1.55}
-  duels.add(match)
- }
- const n=++match.score[match.ids.indexOf(i)]
- chime(520+n*90)
- const [a,b]=match.ids
- if(n===3){
-  duels.delete(match);chime(986,.14);chime(1318,.29)
-  let message='🏆 '+girls[i]+' venceu! '+match.score.join(' × ')
-  if(party().includes(i)&&!data.goldSword){
-   data.wins=(data.wins||0)+1
-   if(data.wins>=3){data.goldSword=true;message+=' • ⚔️ Espada dourada!'}
-   else message+=' • '+data.wins+'/3 vitórias'
-   save()
-  }
-  say(message)
- }else say('⚔️ '+girls[a]+' '+match.score.join(' × ')+' '+girls[b]+' • até 3')
-}
-function rivalFrame(i,dt){
- const d=duel(i)
- if(!d)return false
- const m=models[i],v=walkers[i].pos,p=models[d.ids[0]].root.position
- const dir=p.clone().sub(v),step=Math.min(dt*2.7,Math.max(0,dir.length()-1.85))
- if(step){
-  v.addScaledVector(dir.normalize(),step)
-  clearWalls(v,contacts[i].last);m.root.position.copy(v)
- }
- turn(m.root,Math.atan2(dir.x,dir.z),dt)
- animateFriend(m,step?Math.sin(time*9):0)
- if(time>=d.next){strike(i);d.next=time+1.65}
- return true
 }
 function playFrame(){
  const ids=party()
- for(const d of duels){
-  const [a,b]=d.ids
-  if(data[tool(ids.indexOf(a))]!==sword||!d.ids.every(canFence)||
-    models[a].root.position.distanceTo(models[b].root.position)>6)duels.delete(d)
- }
  if(show){
   for(const j of show.players)if(ids[j]==null||held(j)!==guitar)show.players.delete(j)
   if(!show.players.size||time-show.start>=8){muteShow();show=null}
@@ -5147,18 +5067,7 @@ function playFrame(){
  }
  const beat=show?Math.sin((time-show.start)*4*pi):0
  for(const [i,m] of models.entries()){
-  const j=ids.indexOf(i),{blade:plain,royal,at}=blades[i],match=duel(i)
-  plain.visible=royal.visible=false
-  const blade=j>=0&&data.goldSword?royal:plain
   m.head.rotation.x=audience(m.root.position)&&!ice.frozen(i)?.14+.39*beat:0
-  blade.visible=!!match||j>=0&&held(j)===sword
-  if(!blade.visible)continue
-  const swing=Math.sin(Math.min(1,(time-at)/.44)*pi)
-  const ready=j<0&&match.next-time<.44
-  m.arms[0].rotation.set(-1.18-.48*swing,0,-.62)
-  blade.rotation.set(ready?-.42:.34+1.18*swing,0,.38-.58*swing)
-  blade.position.set(-.5,.79,.35)
-  blade.translateY(.44)
  }
  for(const {root,head} of pets)if(audience(root.position))head.rotation.x=.13+.34*beat
  for(const {root,head} of yard.animals)if(audience(root.position))head.rotation.x=.13+.34*beat
@@ -5194,12 +5103,6 @@ function missionBook(j=0){
   if(data.rock)return dressRock(party()[j])
   if(!data.guitar)return questPath(j,guitarSpot,'Guitarra','guitar')
   equip(j,guitar);questPath(j,point(31,1),'Toque para a turma na escola','show')
- })
- entry('⚔️','Mestre dos balões',data.goldSword?'Usar espada dourada':'Vença 3 duelos • '+(data.wins||0)+'/3',data.goldSword,()=>{
-  equip(j,sword)
-  const friend=models.filter((m,i)=>i!==party()[j]&&canFence(i)).sort((a,b)=>posOf(j).distanceTo(a.root.position)-posOf(j).distanceTo(b.root.position))[0]
-  if(friend)questPath(j,friend.root.position,'Duelo','duel')
-  else questPath(j,point(0,2),'Procure um amigo no rancho','duel')
  })
  entry('🐙','Amigo do kraken',data.krakenFriend?'Montar no mar':krakenReady()?'Nade até o kraken':'Pesque 3 espécies • '+(data.catches?.length||0)+'/3',data.krakenFriend,()=>{
   if(!krakenReady())return questPath(j,gameSites[8].entry,'Pescaria','lake')
@@ -5386,7 +5289,7 @@ function localPrompt(j){
  if(games.has(j))return games.prompt(j)
  const prompt=missionPrompt(j)||bikePrompt(j)||carpetPrompt(j)||guitarPrompt(j)||
   (!lagoon.aboard(j)&&teacherPrompt(j,j?buddyPos():player.position))||lagoon.prompt(j)||animalPrompt(j)
- if(prompt||lagoon.aboard(j)||duel(party()[j])||(!j&&selected>=0))return prompt
+ if(prompt||lagoon.aboard(j)||(!j&&selected>=0))return prompt
  const pos=posOf(j)
  if(pos.distanceTo(toyChest.position)<2.75)return ['🧸 Abrir baú',()=>openToys(j)]
  const station=train.nearest(pos)
@@ -5409,15 +5312,15 @@ function updateLocalUI(){
  localUI.forEach(({arrow,bar,act,next,exit,use},j)=>{
   if(j&&!duo){bar.hidden=arrow.hidden=true;return}
   const prompt=localPrompt(j),pane=views[split?j:0]
-  const id=held(j),match=duel(party()[j])
-  use.hidden=id<0||games.has(j)||id===fishingRod&&prompt?.[0]==='🎣 Pescar'||id===sword&&!canFence(party()[j])
+  const id=held(j)
+  use.hidden=id<0||games.has(j)||id===fishingRod&&prompt?.[0]==='🎣 Pescar'
   act.hidden=!prompt
   bar.hidden=(!prompt&&use.hidden)||!!action
   if(!bar.hidden){
    act.title='Tecla '+schemes.caption(j?'KeyF':'KeyE')+' • A'
    const prefix=duo?'J'+(j+1)+' · ':''
    const label=prompt?prefix+prompt[0]:''
-   const title=prefix+(match?'⚔️ '+match.score.join(' × ')+' / 3':toolLabels[id]||'')
+   const title=prefix+(toolLabels[id]||'')
    if(use.textContent!==title)use.textContent=title
    use.title='Tecla '+schemes.caption(j?'Digit2':'Digit1')+' • RT / R2'
    if(act.textContent!==label)act.textContent=label
@@ -5684,7 +5587,6 @@ function objective(j){
  if(['letter','rudolf','santa'].includes(k)&&!data.rudolf)return task('💌',data.letter?'Tia Bela':'Papai Noel',data.letter?1:0,2,data.letter?'hintBela':'hintSanta')
  if(['school','19','ju'].includes(k)&&!data.schoolDone)return task('🎒','Escola',data.school?.length||0,5,'hintSchool')
  if(['guitar','show'].includes(k)&&!data.rock)return data.guitar?task('🎸','Show',data.fans?.length||0,5,'hintShow'):single('🎸','Guitarra','hintGuitar')
- if(k==='duel'&&!data.goldSword)return task('⚔️','Duelos',data.wins||0,3,'hintDuel')
  if(['lake','kraken','13'].includes(k)&&!data.krakenFriend)return krakenReady()?single('🐙','Kraken','hintOctopus'):task('🎣','Pescar',data.catches?.length||0,3,'hintFish')
  if(['wand','fairy','stone'].includes(k)&&!data.fairy)return data.hasWand?task('🌸','Cristais',data.blooms?.length||0,13,'hintFlowers'):single('🪄','Varinha','hintWand')
  if(k==='pipe'&&!data.trick)return single('🛹',unlocked('skate')?'Half-pipe':'Parque',unlocked('skate')?'hintPipe':'playPark')
