@@ -1108,10 +1108,12 @@ function showTeam(){
 
 let model,player,selected=-1,destination=null,action=null,time=0,keys={},closeUp=false
 // The miniature and the toy in the character's hand share the same geometry.
-const itemNames=['Larinha','João Macedo','Macaquinho',null,'Carrinho','Vara de pesca','Guitarra','Ursinho grande','Varinha mágica']
+const itemNames=['Larinha','João Macedo','Macaquinho',null,'Carrinho','Vara de pesca','Guitarra','Ursinho','Varinha mágica']
+const joao=1,smallBear=7
 function plush(i){
  const toy=group(world), fur=[0xeac389,0xb87139,0x883e20][i]
  const hair=0x3a1c1b, thread=0x241820, linen=0xffebcb, dress=0xd2ab68
+ const torso=i===joao?group(toy):toy
  const head=group(toy,0,.54,0)
  function stitch(p,f,coords,r=.012){
   const points=coords.map(a=>new T.Vector3(...a))
@@ -1153,10 +1155,11 @@ function plush(i){
   ball(toy,gold,.092,-.196,.35,.023)
  }else{
   const ape=i===2
-  ball(toy,fur,0,-.134,0,.374,.591,.327)
+  ball(torso,fur,0,-.134,0,.374,.591,.327)
   for(let s of sides){
-   ball(toy,fur,s*.435,-.104,0,.131,.41,.151).rotation.z=s*(ape?.36:.56)
-   ball(toy,ape?0xb67043:fur,s*(ape?.577:.619),-.43,.031,.111,.15,.124)
+   const arm=group(toy,s*.435,-.104,0)
+   ball(arm,fur,0,0,0,.131,.41,.151).rotation.z=s*(ape?.36:.56)
+   ball(arm,ape?0xb67043:fur,s*(ape?.142:.184),-.326,.031,.111,.15,.124)
    const leg=group(toy,s*.186,-.43,0)
    leg.rotation.x=-.17
    leg.rotation.z=s*.126
@@ -1183,17 +1186,18 @@ function plush(i){
     ball(head,fur,s*.336,.254,0,.145,.147,.096)
     ball(head,0xe5ad79,s*.336,.254,.062,.091,.093,.057)
     eye(s,.195,.05,.284,.037)
-    ball(toy,0x694027,.129*s,.189,.276,.145,.081,.054).rotation.z=s*.39
-    box(toy,0x704029,.066*s,.036,.307,.062,.254,.032).rotation.z=s*.29
+    ball(torso,0x694027,.129*s,.189,.276,.145,.081,.054).rotation.z=s*.39
+    box(torso,0x704029,.066*s,.036,.307,.062,.254,.032).rotation.z=s*.29
    }
-   ball(toy,0x512b20,0,.163,.326,.076)
+   ball(torso,0x512b20,0,.163,.326,.076)
    ball(head,linen,0,-.071,.277,.226,.193,.109)
    ball(head,hair,0,.034,.377,.083,.049,.041)
    stitch(head,hair,[[0,.021,.389],[0,-.047,.39],[0,-.108,.386]])
    stitch(head,hair,[[-.132,-.079,.367],[0,-.119,.387],[.132,-.079,.367]])
   }
  }
- bake(toy)
+ if(i===joao)for(const part of toy.children)bake(part)
+ else bake(toy)
  return toy
 }
 function toyCar(){
@@ -1253,10 +1257,12 @@ function sittingBear(){
  return toy
 }
 // Keep existing toy and equipment IDs stable in saved games.
-const newBear=7
 const toys=[plush(0),plush(1),plush(2)]
 toys[4]=toyCar()
-toys[newBear]=sittingBear()
+toys[smallBear]=sittingBear()
+// Match the former large bear's height despite the different heads and legs.
+const plushHeight=id=>new T.Box3().setFromObject(toys[id],true).getSize(new T.Vector3()).y
+const joaoScale=.88*plushHeight(smallBear)/plushHeight(joao)
 const buddyToys=toys.map(t=>t.clone())
 const toyChest=group(world,-2.65,0,2.56)
 box(toyChest,0x16aeaa,0,.55,0,1.84,1.06,1.13,.13)
@@ -1274,7 +1280,7 @@ function arrangeToys(){
  if(!data.toyVersion&&data.toy===3)data.toy=1
  for(const j of [0,1]){
   const key=hand(j)
-  if((data.toyVersion??0)<3&&(data[key]===0||data[key]==null))data[key]=newBear
+  if((data.toyVersion??0)<3&&(data[key]===0||data[key]==null))data[key]=smallBear
   if(tools.includes(data[key])){data[tool(j)]=data[key];data[key]=-1}
   if(!toys[data[key]])data[key]=-1
   if(!tools.includes(data[tool(j)]))data[tool(j)]=-1
@@ -1295,9 +1301,9 @@ function attachToy(j){
  if(!toy||j&&!duo)return
  const m=j?models[partnerId]:model
  m.body.add(toy)
- const big=data[hand(j)]===newBear
- toy.scale.setScalar(big?.88:.49)
- if(big)toy.userData.swing={phase:0,speed:0,bend:0,height:null}
+ const id=data[hand(j)]
+ toy.scale.setScalar(id===joao?joaoScale:.49)
+ if(id===joao||id===smallBear)toy.userData.swing={phase:0,speed:0,bend:0,height:null}
 }
 function equip(j,id,right=tools.includes(id)){
  if(right&&id!==fishingRod&&games.has(j,8))games.leave(j)
@@ -1383,7 +1389,7 @@ function itemsMenu(j){
   label.textContent=right?'Mão direita • Ações':'Mão esquerda • Brinquedos'
   label.className='wide';$('cards').append(label)
   const current=data[right?tool(j):hand(j)]
-  for(const id of right?tools:[newBear,0,1,2,4]){
+  for(const id of right?tools:[smallBear,0,1,2,4]){
    const locked=!found(id),name=itemNames[id]
    const b=card('',name,launch(()=>{
     if(locked){
@@ -1469,7 +1475,7 @@ function guitarPrompt(j){
 }
 const vertical=new T.Vector3(0,1,0),lineEnd=new T.Vector3()
 // Separate joints let the plush lag behind a step and settle after landing.
-function holdBear(toy,m,j,dt){
+function holdBear(toy,m,j,dt,big){
  const state=toy.userData.swing
  const moved=m.root.position.distanceTo(contacts[party()[j]].last)
  const stride=Math.min(1,moved/Math.max(.001,dt*4))
@@ -1486,13 +1492,16 @@ function holdBear(toy,m,j,dt){
  }
  const b=state.bend
  const [torso,head,armA,footA,armB,footB]=toy.children
- toy.position.set(.965,.975+.035*Math.sin(time*2)+.26*b,.37)
- toy.rotation.set(-.09+.36*b,-.19,-.105+.23*b)
+ if(big){
+  toy.position.set(.965,1.05+.035*Math.sin(time*2)+.26*b,.37)
+  toy.rotation.set(-.09+.36*b,-.19,-.105+.23*b)
+  m.arms[1].rotation.set(-.84+.35*b,0,1.31)
+ }
  head.rotation.set(.62*b,0,-.04+.53*b)
  torso.scale.y=1+.23*b
- armA.rotation.x=-.33+.95*b;armB.rotation.x=-.33-.95*b
- footA.rotation.x=-.12-1.25*b;footB.rotation.x=-.12+1.25*b
- m.arms[1].rotation.set(-.84+.35*b,0,1.31)
+ const arm=big?0:-.33,foot=big?-.17:-.12
+ armA.rotation.x=arm+.95*b;armB.rotation.x=arm-.95*b
+ footA.rotation.x=foot-1.25*b;footB.rotation.x=foot+1.25*b
 }
 function gearFrame(dt){
  prizeGuitar.visible=musicStar.visible=!data.guitar
@@ -1509,11 +1518,12 @@ function gearFrame(dt){
   const id=held(j),m=j?models[partnerId]:model
   if(!m.seat.visible)return
   const [right,left]=m.arms,toy=(j?buddyToys:toys)[data[hand(j)]]
-  if(toy&&data[hand(j)]===newBear)holdBear(toy,m,j,dt)
+  if(toy&&data[hand(j)]===joao)holdBear(toy,m,j,dt,true)
   else if(toy){
    left.rotation.set(-1.18,0,.72)
    toy.position.set(.23,-.31,.11).applyQuaternion(left.quaternion).add(left.position)
    toy.rotation.set(-.2,-.08,-.14)
+   if(data[hand(j)]===smallBear)holdBear(toy,m,j,dt,false)
   }
   if(id<0)return
   const obj=id===guitar?electric:id===wand?star:pole
@@ -1573,7 +1583,7 @@ function openToys(j=0){
  renderer.setViewport(0,0,size,size)
  renderer.setScissor(0,0,size,size);renderer.setScissorTest(true)
  $('shelf').replaceChildren()
- for(const i of [0,newBear,1,2,4]){
+ for(const i of [0,smallBear,1,2,4]){
   const sample=toys[i].clone()
   sample.scale.setScalar(.956);sample.rotation.set(.014,.09,0);sample.position.set(0,.03,0)
   studio.add(sample)
@@ -3447,6 +3457,22 @@ function avoidStill(pos,old,auto=false,second=false){
 const contacts=models.map(()=>({last:point(0,0),fall:-10,dance:0}))
 function seated(i){return time-contacts[i].fall<1.55}
 let lastSorry=-10
+const recentApologies=[],lastBump=new Map()
+function apologize(mover){
+ if(time-lastSorry<=1.5)return
+ const again=time-(lastBump.get(mover)??-Infinity)<30
+ const options=['sorry','sorryOops','sorryClumsy']
+ if(again)options.push('sorryAgain')
+ const fresh=options.filter(id=>!recentApologies.includes(id))
+ // When the repeat apology no longer fits, reuse the oldest ordinary line.
+ const line=again&&fresh.includes('sorryAgain')?'sorryAgain':
+  fresh.length?fresh[Math.floor(Math.random()*fresh.length)]:recentApologies.find(id=>options.includes(id))
+ speak(girlLine(line,mover))
+ recentApologies.push(line)
+ if(recentApologies.length>3)recentApologies.shift()
+ lastBump.set(mover,time)
+ lastSorry=time
+}
 function toggleDance(j=0,breakOnly=false,other=null){
  const i=j?partnerId:data.girl
  if(i<0||action||ice.frozen(i)||seated(i))return
@@ -3513,7 +3539,7 @@ function resolveBumps(dt){
    contacts[fallen].dance=0
    walkers[fallen].dance=0
    chime(209,0,.18);chime(148,.1,.21)
-   if(time-lastSorry>1.5){speak(girlLine('sorry',mover));lastSorry=time}
+   apologize(mover)
   }
   const weight=ice.frozen(a)?0:ice.frozen(b)?1:seated(a)&&!running(b)?0:seated(b)&&!running(a)?1:a===main?0:b===main?1:a===partnerId?0:b===partnerId?1:.5
   p.x-=dx*weight;p.z-=dz*weight;q.x+=dx*(1-weight);q.z+=dz*(1-weight)
@@ -5484,7 +5510,8 @@ function loadSlot(id,entry){
  for(const p of pets){
   p.root.scale.setScalar(1);p.head.position.z=.56;p.root.rotation.y=home[p.i][0]<0?.68:-.5
  }
- lastSorry=-10;contacts.forEach(c=>{c.fall=-10;c.dance=0})
+ lastSorry=-10;lastBump.clear();recentApologies.length=0
+ contacts.forEach(c=>{c.fall=-10;c.dance=0})
  walkers.forEach((w,i)=>{w.pos.copy(point(...paths[i][0]));w.target=1;w.rest=i+.4;w.dance=0})
  layout();showStars();beach();refreshHunt();questStatus();models.forEach((m,i)=>wear(m,i))
  awake=snowPal.visible;snowball.visible=false;$('snowInvite').hidden=true

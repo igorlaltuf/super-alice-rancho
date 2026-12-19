@@ -413,20 +413,65 @@ chooseKid|bella|Escolha quem vai começar a aventura!
 savedGames|bella|Qual aventura a gente vai continuar?
 backRanch|alice|Que bom que você voltou! Vamos brincar?
 g0sorry|alice|Opa! Desculpa! Você tá bem?
+g0sorryAgain|alice|Desculpa de novo!
+g0sorryOops|alice|Eita, desculpa!
+g0sorryClumsy|alice|Tô muito estabanada hoje, desculpa!
 g1sorry|clara|Opa! Desculpa! Você tá bem?
+g1sorryAgain|clara|Desculpa de novo!
+g1sorryOops|clara|Eita, desculpa!
+g1sorryClumsy|clara|Tô muito estabanada hoje, desculpa!
 g2sorry|liz|Opa! Desculpa! Você tá bem?
+g2sorryAgain|liz|Desculpa de novo!
+g2sorryOops|liz|Eita, desculpa!
+g2sorryClumsy|liz|Tô muito estabanada hoje, desculpa!
 g3sorry|helo|Opa! Desculpa! Você tá bem?
+g3sorryAgain|helo|Desculpa de novo!
+g3sorryOops|helo|Eita, desculpa!
+g3sorryClumsy|helo|Tô muito estabanada hoje, desculpa!
 g4sorry|maju|Opa! Desculpa! Você tá bem?
+g4sorryAgain|maju|Desculpa de novo!
+g4sorryOops|maju|Eita, desculpa!
+g4sorryClumsy|maju|Tô muito estabanada hoje, desculpa!
 g5sorry|carmen|Opa! Desculpa! Você tá bem?
+g5sorryAgain|carmen|Desculpa de novo!
+g5sorryOops|carmen|Eita, desculpa!
+g5sorryClumsy|carmen|Tô muito estabanada hoje, desculpa!
 g6sorry|theo|Opa! Desculpa! Você tá bem?
+g6sorryAgain|theo|Desculpa de novo!
+g6sorryOops|theo|Eita, desculpa!
+g6sorryClumsy|theo|Tô muito estabanado hoje, desculpa!
 g7sorry|lukas|Opa! Desculpa! Você tá bem?
+g7sorryAgain|lukas|Desculpa de novo!
+g7sorryOops|lukas|Eita, desculpa!
+g7sorryClumsy|lukas|Tô muito estabanado hoje, desculpa!
 g8sorry|davi|Opa! Desculpa! Você tá bem?
+g8sorryAgain|davi|Desculpa de novo!
+g8sorryOops|davi|Eita, desculpa!
+g8sorryClumsy|davi|Tô muito estabanado hoje, desculpa!
 g9sorry|rafa|Opa! Desculpa! Você tá bem?
+g9sorryAgain|rafa|Desculpa de novo!
+g9sorryOops|rafa|Eita, desculpa!
+g9sorryClumsy|rafa|Tô muito estabanado hoje, desculpa!
 g10sorry|leo|Opa! Desculpa! Você tá bem?
+g10sorryAgain|leo|Desculpa de novo!
+g10sorryOops|leo|Eita, desculpa!
+g10sorryClumsy|leo|Tô muito estabanado hoje, desculpa!
 g11sorry|henri|Opa! Desculpa! Você tá bem?
+g11sorryAgain|henri|Desculpa de novo!
+g11sorryOops|henri|Eita, desculpa!
+g11sorryClumsy|henri|Tô muito estabanado hoje, desculpa!
 g12sorry|dudu|Opa! Desculpa! Você tá bem?
+g12sorryAgain|dudu|Desculpa de novo!
+g12sorryOops|dudu|Eita, desculpa!
+g12sorryClumsy|dudu|Tô muito estabanado hoje, desculpa!
 g13sorry|mel|Opa! Desculpa! Você tá bem?
+g13sorryAgain|mel|Desculpa de novo!
+g13sorryOops|mel|Eita, desculpa!
+g13sorryClumsy|mel|Tô muito estabanada hoje, desculpa!
 g14sorry|vicente|Opa! Desculpa! Você tá bem?
+g14sorryAgain|vicente|Desculpa de novo!
+g14sorryOops|vicente|Eita, desculpa!
+g14sorryClumsy|vicente|Tô muito estabanado hoje, desculpa!
 village|bella|Bem-vindos à Vila da Música! Qual brincadeira vamos escolher?
 playNotes|alice|Escolha um instrumento e toque nas cores! No modo mágico, qualquer tecla toca a música.
 learnNotes|liz|Siga a luz! Toque na tecla que está brilhando.
