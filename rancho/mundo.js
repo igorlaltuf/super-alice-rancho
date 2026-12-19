@@ -22,6 +22,7 @@ export function landscape({T,world,group,box,cyl,ball,ring,bake,flower,wall}){
  glade(31,-57,17,16,0xf1cc77)
  glade(65,-64,22,20,0xcbe6ee)
  glade(64,-57,16,16,0xf3fbff)
+ glade(80,-62,13,11,0xe6f7ff)
  glade(65,-28,20,17,0x85c561)
  glade(34,-28,16,15,0xfbd49b)
  glade(-66,13,21,15,0xe9b960)

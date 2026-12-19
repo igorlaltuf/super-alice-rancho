@@ -1,3 +1,5 @@
+import {footprints,stickerAlbum} from './descobertas.js'
+import {rinkCenter,skatingRink} from './patinacao.js'
 import {controls} from './controles.js'
 import {prizes,santa,pipe,playground} from './premios.js'
 import {farmyard} from './quintal.js'
@@ -1068,6 +1070,7 @@ function hub(j=0){
  if(action||studio)return
  if(selected>=0)leave()
  beginBook('Aventuras','Escolha o que fazer agora.')
+ card('📒','Álbum de figurinhas',()=>album.open(j))
  card('🏅','Missões e prêmios',()=>missionBook(j))
  if(touchLayout.matches){
   card('🚲','Transportes',()=>travelMenu(j))
@@ -1078,6 +1081,7 @@ function hub(j=0){
  card('👗','Guarda-roupa',launch(()=>enterStudio('outfit')))
  card('🐴','Animais e ovos',()=>nursery(j),'Encontrar e cuidar')
  if(touchLayout.matches)card('🎮','Comandos',controlsHelp)
+ card('⛸️','Patinação no gelo',launch(()=>{stopRoute(j);guide(j,...rinkCenter,'Pista de patinação','rink')}),'Ao lado do Papai Noel')
  card('❄️','Montanha',launch(()=>go(64,-62,true,j)),'Boneco de neve')
  card('🦋','Bosque das Fadas',launch(()=>go(64,19,true,j)),'Flores mágicas')
  card('💞','Turma',friendsMenu)
@@ -1108,10 +1112,12 @@ function showTeam(){
 
 let model,player,selected=-1,destination=null,action=null,time=0,keys={},closeUp=false
 // The miniature and the toy in the character's hand share the same geometry.
-const itemNames=['Larinha','João Macedo','Macaquinho',null,'Carrinho','Vara de pesca','Guitarra','Ursinho grande','Varinha mágica']
+const itemNames=['Larinha','João Macedo','Macaquinho',null,'Carrinho','Vara de pesca','Guitarra','Ursinho','Varinha mágica']
+const joao=1,smallBear=7
 function plush(i){
  const toy=group(world), fur=[0xeac389,0xb87139,0x883e20][i]
  const hair=0x3a1c1b, thread=0x241820, linen=0xffebcb, dress=0xd2ab68
+ const torso=i===joao?group(toy):toy
  const head=group(toy,0,.54,0)
  function stitch(p,f,coords,r=.012){
   const points=coords.map(a=>new T.Vector3(...a))
@@ -1153,10 +1159,11 @@ function plush(i){
   ball(toy,gold,.092,-.196,.35,.023)
  }else{
   const ape=i===2
-  ball(toy,fur,0,-.134,0,.374,.591,.327)
+  ball(torso,fur,0,-.134,0,.374,.591,.327)
   for(let s of sides){
-   ball(toy,fur,s*.435,-.104,0,.131,.41,.151).rotation.z=s*(ape?.36:.56)
-   ball(toy,ape?0xb67043:fur,s*(ape?.577:.619),-.43,.031,.111,.15,.124)
+   const arm=group(toy,s*.435,-.104,0)
+   ball(arm,fur,0,0,0,.131,.41,.151).rotation.z=s*(ape?.36:.56)
+   ball(arm,ape?0xb67043:fur,s*(ape?.142:.184),-.326,.031,.111,.15,.124)
    const leg=group(toy,s*.186,-.43,0)
    leg.rotation.x=-.17
    leg.rotation.z=s*.126
@@ -1183,17 +1190,18 @@ function plush(i){
     ball(head,fur,s*.336,.254,0,.145,.147,.096)
     ball(head,0xe5ad79,s*.336,.254,.062,.091,.093,.057)
     eye(s,.195,.05,.284,.037)
-    ball(toy,0x694027,.129*s,.189,.276,.145,.081,.054).rotation.z=s*.39
-    box(toy,0x704029,.066*s,.036,.307,.062,.254,.032).rotation.z=s*.29
+    ball(torso,0x694027,.129*s,.189,.276,.145,.081,.054).rotation.z=s*.39
+    box(torso,0x704029,.066*s,.036,.307,.062,.254,.032).rotation.z=s*.29
    }
-   ball(toy,0x512b20,0,.163,.326,.076)
+   ball(torso,0x512b20,0,.163,.326,.076)
    ball(head,linen,0,-.071,.277,.226,.193,.109)
    ball(head,hair,0,.034,.377,.083,.049,.041)
    stitch(head,hair,[[0,.021,.389],[0,-.047,.39],[0,-.108,.386]])
    stitch(head,hair,[[-.132,-.079,.367],[0,-.119,.387],[.132,-.079,.367]])
   }
  }
- bake(toy)
+ if(i===joao)for(const part of toy.children)bake(part)
+ else bake(toy)
  return toy
 }
 function toyCar(){
@@ -1253,10 +1261,12 @@ function sittingBear(){
  return toy
 }
 // Keep existing toy and equipment IDs stable in saved games.
-const newBear=7
 const toys=[plush(0),plush(1),plush(2)]
 toys[4]=toyCar()
-toys[newBear]=sittingBear()
+toys[smallBear]=sittingBear()
+// Match the former large bear's height despite the different heads and legs.
+const plushHeight=id=>new T.Box3().setFromObject(toys[id],true).getSize(new T.Vector3()).y
+const joaoScale=.88*plushHeight(smallBear)/plushHeight(joao)
 const buddyToys=toys.map(t=>t.clone())
 const toyChest=group(world,-2.65,0,2.56)
 box(toyChest,0x16aeaa,0,.55,0,1.84,1.06,1.13,.13)
@@ -1274,7 +1284,7 @@ function arrangeToys(){
  if(!data.toyVersion&&data.toy===3)data.toy=1
  for(const j of [0,1]){
   const key=hand(j)
-  if((data.toyVersion??0)<3&&(data[key]===0||data[key]==null))data[key]=newBear
+  if((data.toyVersion??0)<3&&(data[key]===0||data[key]==null))data[key]=smallBear
   if(tools.includes(data[key])){data[tool(j)]=data[key];data[key]=-1}
   if(!toys[data[key]])data[key]=-1
   if(!tools.includes(data[tool(j)]))data[tool(j)]=-1
@@ -1295,9 +1305,9 @@ function attachToy(j){
  if(!toy||j&&!duo)return
  const m=j?models[partnerId]:model
  m.body.add(toy)
- const big=data[hand(j)]===newBear
- toy.scale.setScalar(big?.88:.49)
- if(big)toy.userData.swing={phase:0,speed:0,bend:0,height:null}
+ const id=data[hand(j)]
+ toy.scale.setScalar(id===joao?joaoScale:.49)
+ if(id===joao||id===smallBear)toy.userData.swing={phase:0,speed:0,bend:0,height:null}
 }
 function equip(j,id,right=tools.includes(id)){
  if(right&&id!==fishingRod&&games.has(j,8))games.leave(j)
@@ -1383,7 +1393,7 @@ function itemsMenu(j){
   label.textContent=right?'Mão direita • Ações':'Mão esquerda • Brinquedos'
   label.className='wide';$('cards').append(label)
   const current=data[right?tool(j):hand(j)]
-  for(const id of right?tools:[newBear,0,1,2,4]){
+  for(const id of right?tools:[smallBear,0,1,2,4]){
    const locked=!found(id),name=itemNames[id]
    const b=card('',name,launch(()=>{
     if(locked){
@@ -1469,7 +1479,7 @@ function guitarPrompt(j){
 }
 const vertical=new T.Vector3(0,1,0),lineEnd=new T.Vector3()
 // Separate joints let the plush lag behind a step and settle after landing.
-function holdBear(toy,m,j,dt){
+function holdBear(toy,m,j,dt,big){
  const state=toy.userData.swing
  const moved=m.root.position.distanceTo(contacts[party()[j]].last)
  const stride=Math.min(1,moved/Math.max(.001,dt*4))
@@ -1486,13 +1496,16 @@ function holdBear(toy,m,j,dt){
  }
  const b=state.bend
  const [torso,head,armA,footA,armB,footB]=toy.children
- toy.position.set(.965,.975+.035*Math.sin(time*2)+.26*b,.37)
- toy.rotation.set(-.09+.36*b,-.19,-.105+.23*b)
+ if(big){
+  toy.position.set(.965,1.05+.035*Math.sin(time*2)+.26*b,.37)
+  toy.rotation.set(-.09+.36*b,-.19,-.105+.23*b)
+  m.arms[1].rotation.set(-.84+.35*b,0,1.31)
+ }
  head.rotation.set(.62*b,0,-.04+.53*b)
  torso.scale.y=1+.23*b
- armA.rotation.x=-.33+.95*b;armB.rotation.x=-.33-.95*b
- footA.rotation.x=-.12-1.25*b;footB.rotation.x=-.12+1.25*b
- m.arms[1].rotation.set(-.84+.35*b,0,1.31)
+ const arm=big?0:-.33,foot=big?-.17:-.12
+ armA.rotation.x=arm+.95*b;armB.rotation.x=arm-.95*b
+ footA.rotation.x=foot-1.25*b;footB.rotation.x=foot+1.25*b
 }
 function gearFrame(dt){
  prizeGuitar.visible=musicStar.visible=!data.guitar
@@ -1509,11 +1522,12 @@ function gearFrame(dt){
   const id=held(j),m=j?models[partnerId]:model
   if(!m.seat.visible)return
   const [right,left]=m.arms,toy=(j?buddyToys:toys)[data[hand(j)]]
-  if(toy&&data[hand(j)]===newBear)holdBear(toy,m,j,dt)
+  if(toy&&data[hand(j)]===joao)holdBear(toy,m,j,dt,true)
   else if(toy){
    left.rotation.set(-1.18,0,.72)
    toy.position.set(.23,-.31,.11).applyQuaternion(left.quaternion).add(left.position)
    toy.rotation.set(-.2,-.08,-.14)
+   if(data[hand(j)]===smallBear)holdBear(toy,m,j,dt,false)
   }
   if(id<0)return
   const obj=id===guitar?electric:id===wand?star:pole
@@ -1573,7 +1587,7 @@ function openToys(j=0){
  renderer.setViewport(0,0,size,size)
  renderer.setScissor(0,0,size,size);renderer.setScissorTest(true)
  $('shelf').replaceChildren()
- for(const i of [0,newBear,1,2,4]){
+ for(const i of [0,smallBear,1,2,4]){
   const sample=toys[i].clone()
   sample.scale.setScalar(.956);sample.rotation.set(.014,.09,0);sample.position.set(0,.03,0)
   studio.add(sample)
@@ -1746,6 +1760,7 @@ function showMap(j=0){
    pin(marker,T.MathUtils.clamp(50+pos.x*(pos.z>32?.9:.625)+(k?5:-5),4,96),T.MathUtils.clamp(y-7,4,96))
   }
  }
+ $('rinkTab').onclick=()=>choose(...rinkCenter,'Pista de patinação','rink')
  $('santaTab').onclick=()=>choose(...santa,'Papai Noel e Rudolf','santa')
  $('pipeTab').onclick=()=>choose(...pipe,'Half-pipe','pipe')
  $('missionsTab').onclick=()=>{$('mapDialog').close();missionBook(traveler)}
@@ -1790,10 +1805,10 @@ function region(x,z){
  return x< -16?4:x>16?5:0
 }
 function guideText(){
- const nearPet=(area===1||area===2)&&wild(area+3)
- $('tip').textContent=guided?'Toque no chão para escolher outro caminho':area===9?'Nade até Ayla ou embarque na ilha pirata!':area>=6?(data.chest?(area===8?'Toque no baú para trocar de chapéu!':'Tesouro encontrado!'):'Toque no baú para seguir as pistas!'):area===5?(data.shells.length<3?'Toque nas conchas para fazer um castelo!':'Seu castelo de areia está pronto!'):wheels?'Use as setas ou toque no chão para passear':nearPet?'Toque em '+names[area+3]+' para fazer um convite':area===0&&mountId<0?(data.horseReady?'Aventuras → Animais e ovos para explorar':'Cuide de Canela para montar!'):data.stars.length<5?'Procure as estrelas nos caminhos!':'Visite o arco-íris no campo de flores!'
+ const nearbyWild=(area===1||area===2)&&wild(area+3)
+ $('tip').textContent=guided?'Toque no chão para escolher outro caminho':area===9?'Nade até Ayla ou embarque na ilha pirata!':area>=6?(data.chest?(area===8?'Toque no baú para trocar de chapéu!':'Tesouro encontrado!'):'Toque no baú para seguir as pistas!'):area===5?(data.shells.length<3?'Toque nas conchas para fazer um castelo!':'Seu castelo de areia está pronto!'):wheels?'Use as setas ou toque no chão para passear':nearbyWild?'Toque em '+names[area+3]+' para fazer um convite':area===0&&mountId<0?(data.horseReady?'Aventuras → Animais e ovos para explorar':'Cuide de Canela para montar!'):data.stars.length<5?'Procure as estrelas nos caminhos!':'Visite o arco-íris no campo de flores!'
  if(area===12)$('tip').textContent=!unlocked('cape')?'🦸 Resgate três bichinhos para ganhar a capa!':data.rings.length===3?'⭐ Toque na estrela para repetir!':'⚡ '+data.rings.length+' / 3 • Toque nos aros para voar!'
- if(area===13)$('tip').textContent='🐾 '+data.safari.length+' / 3 • Toque nos animais!'
+ if(area===13)$('tip').textContent='🐾 '+data.safari.length+' / 3 • Chegue perto dos animais!'
  if(area===10||area===11){
   const done=area===10?snowPal.visible:fairyBloom.visible
   $('tip').textContent=done?(area===10?'Toque no Floco para brincar!':'Aventura completa!'):area===10?'Toque nos três flocos de neve!':'Encontre as três borboletas!'
@@ -1903,7 +1918,7 @@ function collectStars(pos){
  }
 }
 function ride(i){
- if(!canRide(i)||i===p2Mount||action)return
+ if(!canRide(i)||!nearPet(i,0)||action)return
  if(flyingRide(wheels)){flying=false;altitude=0}
  wheels=''
  mountId=i
@@ -1953,7 +1968,7 @@ $('fly').onclick=toggleFlight
 $('off').onclick=dismount
 function invite(i,j=0){
  if(!wild(i))return
- if((j?buddyPos():player.position).distanceTo(pets[i].root.position)>4.5)return trackPet(i,j)
+ if(!nearPet(i,j))return trackPet(i,j)
  data.friends.push(i)
  conversation(petLine('friend',i),girlLine('yes',j?partnerId:data.girl))
  if(!j||selected===i)leave()
@@ -2658,10 +2673,18 @@ const nests=[6,7].map(i=>{
  bake(g);return g
 })
 const petIcons=['🦄','🪽','🦕','🐲','🦊','🐰','🦄','🐉','🐴']
-function nearMount(i,j){
+// Compare the acting player's feet with the animal, including flight height.
+function withinReach(j,p){
+ const pos=j?buddyPos():player.position
+ const y=j?buddyAltitude():altitude
+ return y<1.5&&Math.hypot(pos.x-p.x,pos.z-p.z)<2.65
+}
+function nearPet(i,j){
  const p=pets[i]
- return canRide(i)&&i!==mountId&&i!==p2Mount&&i!==selected&&
-  (j?buddyPos():player.position).distanceTo(p.root.position)<3.3
+ return p.root.visible&&i!==mountId&&i!==p2Mount&&withinReach(j,p.root.position)
+}
+function nearMount(i,j){
+ return canRide(i)&&i!==selected&&nearPet(i,j)
 }
 function trackPet(i,j){
  const [x,z]=resident(i)?[pets[i].root.position.x,pets[i].root.position.z]:discovery[i]
@@ -2685,7 +2708,7 @@ function nursery(j=0){
 }
 function incubator(i,j=0){
  if(resident(i))return
- if((j?buddyPos():player.position).distanceTo(point(...discovery[i]))>3.5)return trackPet(i,j)
+ if(!withinReach(j,point(...discovery[i])))return trackPet(i,j)
  const stage=eggStage(i)
  beginBook('Ovo de '+names[i],'💗'.repeat(stage)+'🤍'.repeat(3-stage),stage&&i!==3?petLine(stage===1?'crack':'last',i):'egg')
  card('💗','Dar carinho',()=>{
@@ -2748,6 +2771,7 @@ function journal(){
  $('journal').showModal();speak('journal')
 }
 $('goal').onclick=$('help').onclick=journal
+$('albumTab').onclick=()=>{$('journal').close();album.open()}
 $('back').onclick=()=>$('journal').close()
 $('next').onclick=()=>{
  data.day++;data.rings=[];data.safari=[];data.care.fill(0);save();refresh();leave();$('journal').close();say('Bom dia! As criaturas querem brincar.')
@@ -2770,6 +2794,7 @@ function visit(i){
 }
 function openCare(first=true){
  const i=selected
+ if(!nearPet(i,0))return leave()
  petChat(i,first)
  $('tip').hidden=true
  $('care').hidden=false
@@ -2792,7 +2817,7 @@ function openCare(first=true){
   if(k===[0,1,2].find(j=>!(data.care[i]&(1<<j))))b.classList.add('requested')
   b.innerHTML=icon(items[k])+task+(done?' ✓':'')
   b.classList.toggle('done',!!done)
-  b.onclick=()=>{speak(petLine(replies[k],i));action={k,i,start:time};$('care').hidden=true;chime(520)}
+  b.onclick=()=>{if(i!==selected||!nearPet(i,0))return leave();speak(petLine(replies[k],i));action={k,i,start:time};$('care').hidden=true;chime(520)}
   $('care').lastChild.appendChild(b)
  })
  $('care').lastChild.append(extra)
@@ -3019,7 +3044,7 @@ function pointWorld(e){
    if(Math.hypot((1+v.x)*pane.width/2-px,(1-v.y)*pane.height/2-py)<36||ray.intersectObject(g).length)return walkTo(g.position.x,g.position.z)
   }
  }
- if(here===13)for(const [i,a] of zoo.entries())if(ray.intersectObject(a.g).length)return helpWild(i)
+ for(const [i,a] of zoo.entries())if(ray.intersectObject(a.g).length)return helpWild(i,j)
  if(snowball.visible){
   const v=snowball.position.clone().project(cam)
   if(Math.hypot((1+v.x)*pane.width/2-px,(1-v.y)*pane.height/2-py)<33||ray.intersectObject(snowball).length)return walkTo(targetSnow.x,targetSnow.z)
@@ -3268,22 +3293,6 @@ function camera(dt){
   goal.y=1+Math.max(model.seat.position.y,models[partnerId].seat.position.y)*.5
   framing=Math.min(1,cam.right*1.45/(Math.abs(pos.x-buddy.x)+4),cam.top*1.48/(Math.abs(pos.z-buddy.z)*.65+5))
  }
- if(!duo&&area===21&&pos.z> -2&&!flying&&!near&&Math.abs(pos.x-32)<7.5){
-  goal.set(32,1.38,.45)
-  framing=Math.min(framing,cam.right/8.9,cam.top/7.2)
- }
- if(!duo&&area===12&&Math.abs(pos.x+64)<9){
-  goal.set(-64,2.1,-62.58)
-  framing=Math.min(framing,cam.right/7.7,cam.top/7.3)
- }
- if(!duo&&area===13&&Math.abs(pos.x+64)<9){
-  goal.set(-64,1.19,17.94)
-  framing=Math.min(framing,cam.right/7.55,cam.top/6.6)
- }
- if(!duo&&area===10&&(!$('snowInvite').hidden||snowball.visible)&&Math.abs(pos.x-64)<8){
-  goal.set(64,1.72,-62.64)
-  framing=Math.min(framing,cam.right/8.7,cam.top/7.3)
- }
  function follow({cam,focus},center,zoom){
   const ease=changed||focus.distanceTo(center)>12?1:1-Math.exp(-dt*(split?6:4))
   cam.zoom+=(zoom-cam.zoom)*ease
@@ -3447,6 +3456,22 @@ function avoidStill(pos,old,auto=false,second=false){
 const contacts=models.map(()=>({last:point(0,0),fall:-10,dance:0}))
 function seated(i){return time-contacts[i].fall<1.55}
 let lastSorry=-10
+const recentApologies=[],lastBump=new Map()
+function apologize(mover){
+ if(time-lastSorry<=1.5)return
+ const again=time-(lastBump.get(mover)??-Infinity)<30
+ const options=['sorry','sorryOops','sorryClumsy']
+ if(again)options.push('sorryAgain')
+ const fresh=options.filter(id=>!recentApologies.includes(id))
+ // When the repeat apology no longer fits, reuse the oldest ordinary line.
+ const line=again&&fresh.includes('sorryAgain')?'sorryAgain':
+  fresh.length?fresh[Math.floor(Math.random()*fresh.length)]:recentApologies.find(id=>options.includes(id))
+ speak(girlLine(line,mover))
+ recentApologies.push(line)
+ if(recentApologies.length>3)recentApologies.shift()
+ lastBump.set(mover,time)
+ lastSorry=time
+}
 function toggleDance(j=0,breakOnly=false,other=null){
  const i=j?partnerId:data.girl
  if(i<0||action||ice.frozen(i)||seated(i))return
@@ -3513,7 +3538,7 @@ function resolveBumps(dt){
    contacts[fallen].dance=0
    walkers[fallen].dance=0
    chime(209,0,.18);chime(148,.1,.21)
-   if(time-lastSorry>1.5){speak(girlLine('sorry',mover));lastSorry=time}
+   apologize(mover)
   }
   const weight=ice.frozen(a)?0:ice.frozen(b)?1:seated(a)&&!running(b)?0:seated(b)&&!running(a)?1:a===main?0:b===main?1:a===partnerId?0:b===partnerId?1:.5
   p.x-=dx*weight;p.z-=dz*weight;q.x+=dx*(1-weight);q.z+=dz*(1-weight)
@@ -3569,6 +3594,7 @@ function animate(dt){
    }
   }
  }
+ const gliding=rink.move(0,pos,dir,!!destination,dt)
  const remaining=dir.length()
  const walk=remaining>0
  const previous=pos.clone()
@@ -3577,7 +3603,9 @@ function animate(dt){
  altitude+=T.MathUtils.clamp((wheels==='carpet'?carpetHeight:flying?2.48:0)-altitude,-dt*3.7,dt*3.7)
  if(walk){
   const before=pos.clone()
-  pos.addScaledVector(dir.normalize(),destination?Math.min(remaining,pace):pace);limit(pos)
+  if(gliding)pos.addScaledVector(dir,pace*1.24)
+  else pos.addScaledVector(dir.normalize(),destination?Math.min(remaining,pace):pace)
+  limit(pos)
   if(destination&&dt>.001&&pos.distanceTo(before)<.001){
    if(guided){destination=route.shift()||point(0,5)}
    else leave()
@@ -3684,8 +3712,6 @@ function animate(dt){
 }
 // Two playgrounds across the trails west of the forest and picnic.
 const west=group(world)
-box(west,0x97d7ef,-64,.006,-62.5,26,.095,19)
-box(west,0xf3cb76,-64,.013,17.25,26,.112,12.5)
 for(let k=0;k<25;k++)ball(west,0xffe29b,-40-k,.081,19,1,.033,1.1)
 for(let j=-5;j<=5;j++){
  const x=-64+j*2.47,h=3+(j*j+1)%5
@@ -3773,17 +3799,23 @@ const zoo=['lion','giraffe','elephant'].map((voice,i)=>{
  bake(fx);fx.visible=false
  return {g,head,fx,y,voice,until:0}
 })
-function helpWild(i){
+function helpWild(i,j){
  if(action)return
- const a=zoo[i]
+ const a=zoo[i],p=a.g.position
+ if(!withinReach(j,p)){
+  stopRoute(j)
+  return guide(j,p.x,p.z,cast[a.voice][0],'safari')
+ }
+ stopRoute(j)
  beginBook(cast[a.voice][0],'O que vamos fazer?',a.voice+'Ask')
  const options=[['🪮','Escovar'],['🌿','Dar folhas'],['💦','Dar banho']]
  card(...options[i],launch(()=>{
+  if(!withinReach(j,p))return
   a.until=time+2.4
   const won=data.safari.length===2&&!data.safari.includes(i)
   if(!data.safari.includes(i))data.safari.push(i)
   save();guideText();chime(784)
-  conversation(a.voice+'Yes',won?'wildWin':girlLine('yes'))
+  conversation(a.voice+'Yes',won?'wildWin':girlLine('yes',party()[j]))
  }),'',true)
 }
 function heroFlight(v){
@@ -3832,8 +3864,6 @@ function replayHeroes(){
 }
 // Connected trails east of the city and beach.
 const peaks=group(world),grove=group(world)
-box(peaks,0xe4f8ff,64,.012,1.7,25,.082,20)
-box(grove,0x89d8a6,64,.015,17.55,25,.07,11.86)
 for(let j=0;j<8;j++){
  const x=51+j*3.57,h=5+rnd()*4
  wall(x,-72,8.9,8.8,h)
@@ -4510,7 +4540,7 @@ function friendsFrame(dt){
 function nearest(pos,j=0){
  const options=[]
  const add=(obj,fn,i=-1)=>options.push({d:pos.distanceTo(obj.position),fn,i})
- for(const p of pets)if(p.root.visible&&p.i!==mountId&&p.i!==p2Mount)add(p.root,()=>visit(p.i),p.i)
+ for(const p of pets)if(nearPet(p.i,j))add(p.root,()=>visit(p.i),p.i)
  add(millinery,()=>enterStudio('hats'))
  for(const person of staff)add(person.root,()=>talkTeacher(person,j))
  add(cottage,()=>enterStudio('house'))
@@ -4527,10 +4557,6 @@ function interact(j){
  if(here===12&&unlocked('cape')){
   const ring=hoops.find(g=>g.visible)
   return ring?go(ring.position.x,ring.position.z,false,j):replayHeroes()
- }
- if(here===13){
-  const i=zoo.findIndex((_,j)=>!data.safari.includes(j))
-  if(i>=0)return helpWild(i)
  }
  if(here===10&&snowball.visible)return guideQuest(j)
  if(!j&&mountId>=0)return walksOnly(mountId)?dismount():toggleFlight()
@@ -4549,7 +4575,7 @@ function interact(j){
  return careAsPartner(near.i)
 }
 function careAsPartner(i){
- if(i===selected||i===mountId||i===p2Mount)return
+ if(i===selected||!nearPet(i,1))return
  if(wild(i))return invite(i,1)
  if(time<helperUntil)return
  const k=[0,1,2].find(k=>!(data.care[i]&(1<<k)))
@@ -4575,7 +4601,7 @@ function partnerOff(force=false){
 }
 function secondPet(id){
  const v=pets[id].root.position
- if(buddyPos().distanceTo(v)<3)careAsPartner(id)
+ if(nearPet(id,1))careAsPartner(id)
  else go(v.x,v.z,false,1)
 }
 function mountPartner(p){
@@ -4601,12 +4627,14 @@ function partnerFrame(dt){
   dir.subVectors(next,v)
   if(next===target&&dir.length()<.1){secondRoute.shift();dir.setScalar(0)}
  }
+ const gliding=rink.move(1,v,dir,auto,dt)
  const fast=powered(1),running=isRunning(1)
  const move=dir.lengthSq()>.001
  if(move){
   const speed=games.has(1,1)?7.2:flyingRide(secondVehicle)?11:lagoon.aboard(1)||lagoon.mounted(1)?9:p2Mount>=0||secondVehicle?8.3:fast?12.5:running?8.15:auto?6.3:5.2
   const step=auto?Math.min(dir.length(),dt*speed):dt*speed
-  v.addScaledVector(dir.normalize(),step)
+  if(gliding)v.addScaledVector(dir,step*1.24)
+  else v.addScaledVector(dir.normalize(),step)
   limit(v,secondFlying)
   turn(m.root,Math.atan2(dir.x,dir.z),dt)
  }
@@ -4879,10 +4907,10 @@ function nearbyFriends(j){
  models.forEach((m,i)=>{
   if(i!==id&&m.seat.visible&&!seated(i)&&m.seat.position.y<1.7)add(m.root,girlVoices[i],m)
  })
- for(const p of pets)if(p.i!==mountId&&p.i!==p2Mount)add(p.root,castPets[p.i])
+ for(const p of pets)if(nearPet(p.i,j))add(p.root,castPets[p.i])
  for(const {id,root} of staff)add(root,id)
  if(awake)add(snowPal,'floco')
- for(const a of zoo)add(a.g,a.voice)
+ for(const a of zoo)if(withinReach(j,a.g.position))add(a.g,a.voice)
  return near.sort((a,b)=>a.d-b.d)
 }
 const trails=trailGames({T,$,world,group,box,cyl,ball,ring,bake,flower,wall,pet,models,girls,
@@ -5022,6 +5050,7 @@ let show=null
 const concert=j=>show?.players.has(j)
 function muteShow(){show?.stop?.()}
 function resetPlay(){
+ rink.reset();tracks.forEach(track=>track.hide())
  muteShow();show=null
  restoreOpacity();park.clear();tricks.fill(-10);invisibleUntil.fill(0);stationUsed.fill(null)
  for(const note of notes)note.visible=false
@@ -5268,25 +5297,43 @@ const localUI=[0,1].map(j=>{
  arrow.hidden=bar.hidden=true
  return {arrow,bar,act,next,exit,use}
 })
+function canSkate(j){
+ const i=j?partnerId:data.girl
+ return !action&&!games.has(j)&&!seated(i)&&!ice.frozen(i)&&!trails.transformed(j)&&
+  (j?p2Mount<0&&!secondVehicle:mountId<0&&!wheels)
+}
+const rink=skatingRink({T,world,group,ball,box,ring,cyl,bake,wall,chime,say,eligible:canSkate,speak,win:()=>album.dancePrize()})
+const tracks=footprints({world,group,ball,bake})
+const album=stickerAlbum({$,data,save,beginBook,card,launch,guide,stopRoute,party,posOf,withinReach,places,stops,
+ pets,names,petIcons,resident,trackPet,zoo,cast,yard,lagoon,rink,rinkCenter,say,chime,horse})
 function animalPrompt(j){
  if(selected>=0&&!j)return
  const pos=j?buddyPos():player.position
  for(const i of nestIds){
-  if(!resident(i)&&pos.distanceTo(i===3?egg.position:nests[i-6].position)<3.5)
+  if(!resident(i)&&withinReach(j,i===3?egg.position:nests[i-6].position))
    return ['🥚 '+names[i],()=>incubator(i,j)]
  }
- for(const p of pets){
-  const i=p.i
-  if(!wild(i)||pos.distanceTo(p.root.position)>3.5)continue
-  return ['💗 Convidar '+names[i],()=>invite(i,j)]
+ let best=Infinity,prompt
+ for(const [i,{g,voice}] of zoo.entries()){
+  const d=pos.distanceToSquared(g.position)
+  if(d>=best||!withinReach(j,g.position))continue
+  best=d
+  prompt=['🐾 '+cast[voice][0],()=>helpWild(i,j)]
  }
- if(j&&p2Mount<0&&!secondVehicle){
-  const near=pets.find(p=>nearMount(p.i,j)&&data.care[p.i]===7)
-  if(near)return ['🐴 Montar '+names[near.i],()=>mountPartner(near)]
+ for(const {i,root} of pets){
+  const d=pos.distanceToSquared(root.position)
+  if(d>=best||!nearPet(i,j)||i===selected)continue
+  if(wild(i))prompt=['💗 Convidar '+names[i],()=>invite(i,j)]
+  else if((j?p2Mount:mountId)>=0)continue
+  else if(canRide(i)&&data.care[i]===7)prompt=['🐴 Montar '+names[i],()=>j?mountPartner(pets[i]):ride(i)]
+  else prompt=['💗 Cuidar de '+names[i],()=>j?careAsPartner(i):visit(i)]
+  best=d
  }
+ return prompt
 }
 function localPrompt(j){
  if(games.has(j))return games.prompt(j)
+ if(rink.inside(posOf(j))&&canSkate(j))return [rink.label(j),()=>rink.spin(j,time)]
  const prompt=missionPrompt(j)||bikePrompt(j)||carpetPrompt(j)||guitarPrompt(j)||
   (!lagoon.aboard(j)&&teacherPrompt(j,j?buddyPos():player.position))||lagoon.prompt(j)||animalPrompt(j)
  if(prompt||lagoon.aboard(j)||(!j&&selected>=0))return prompt
@@ -5297,12 +5344,6 @@ function localPrompt(j){
  const site=gameSites.findIndex(({entry},i)=>entry.distanceTo(pos)<(i===8&&held(j)===fishingRod?3.5:2))
  if(site>=0)return [site===8?'🎣 Pescar':gameSites[site].icon+' '+gameSites[site].label,()=>startSite(site,j)]
  if((j?p2Mount:mountId)>=0)return
- const pet=pets.find(p=>p.root.visible&&p.i!==mountId&&p.i!==p2Mount&&p.i!==selected&&p.root.position.distanceTo(pos)<3.2)
- if(pet){
-  const i=pet.i
-  if(nearMount(i,j)&&data.care[i]===7)return ['🐴 Montar '+names[i],()=>j?mountPartner(pet):ride(i)]
-  return ['💗 Cuidar de '+names[i],()=>j?careAsPartner(i):visit(i)]
- }
  if(!(j?secondVehicle:wheels)){
   const friend=nearbyFriends(j).find(a=>a.child&&a.d<2.4)
   if(friend)return ['🤗 Abraçar '+friend.name,()=>trails.motion(j,'hug',friend)]
@@ -5310,7 +5351,7 @@ function localPrompt(j){
 }
 function updateLocalUI(){
  localUI.forEach(({arrow,bar,act,next,exit,use},j)=>{
-  if(j&&!duo){bar.hidden=arrow.hidden=true;return}
+  if(j&&!duo){tracks[j].hide();bar.hidden=arrow.hidden=true;return}
   const prompt=localPrompt(j),pane=views[split?j:0]
   const id=held(j)
   use.hidden=id<0||games.has(j)||id===fishingRod&&prompt?.[0]==='🎣 Pescar'
@@ -5337,6 +5378,7 @@ function updateLocalUI(){
    route.via=waypoint(pos,route.goal,h);route.next=time+.4
   }
   const goal=route?.via||games.target(j)
+  tracks[j].draw(pos,goal,time)
   arrow.hidden=!goal
   if(!goal)return
   const a=screenPoint(pos.clone(),split?j:0),b=screenPoint(goal.clone(),split?j:0)
@@ -5484,7 +5526,8 @@ function loadSlot(id,entry){
  for(const p of pets){
   p.root.scale.setScalar(1);p.head.position.z=.56;p.root.rotation.y=home[p.i][0]<0?.68:-.5
  }
- lastSorry=-10;contacts.forEach(c=>{c.fall=-10;c.dance=0})
+ lastSorry=-10;lastBump.clear();recentApologies.length=0
+ contacts.forEach(c=>{c.fall=-10;c.dance=0})
  walkers.forEach((w,i)=>{w.pos.copy(point(...paths[i][0]));w.target=1;w.rest=i+.4;w.dance=0})
  layout();showStars();beach();refreshHunt();questStatus();models.forEach((m,i)=>wear(m,i))
  awake=snowPal.visible;snowball.visible=false;$('snowInvite').hidden=true
@@ -5502,7 +5545,7 @@ function loadSlot(id,entry){
   else mate.position.copy(pos).add(point(1.65,0))
   limit(mate.position);clearWalls(mate.position)
  }
- arrangeBuddyToys();showTeam();leave();refresh()
+ arrangeBuddyToys();showTeam();leave();refresh();album.reset()
 }
 const picker=createPicker({$,girls,portrait,speak,voices:girlVoices,stopChat,
  finish:({mode,id,entry,ids})=>{
@@ -5576,12 +5619,14 @@ schemes.wire($('j2care'),'social',1,()=>interact(1))
 
 const tracked=[null,null]
 function objective(j){
+ if(rink.inside(posOf(j))&&canSkate(j))return rink.progress(j)
  const game=games.progress(j)
  if(game)return game
  const target=tracked[j],k=String(target?.key)
  const task=(icon,label,n,total,cue)=>[icon,label,n,total,cue]
  const single=(icon,label,cue)=>task(icon,label,null,null,cue)
  const care=i=>task('💗',names[i],[1,2,4].filter(n=>data.care[i]&n).length,3,i===horse?'hintCare':'hintPet')
+ if(k==='rink'&&(guides[j]||rink.inside(posOf(j))))return single('⛸️','Patinação',guides[j]?'hintRoute':'rinkSolo')
  const medal=k.startsWith('medal')?Number(k.slice(5)):prizeRides[k]
  if(medal!=null&&!data.medals[medal])return single(...games.list[medal].slice(0,2),guides[j]?'hintRoute':games.list[medal][2])
  if(['letter','rudolf','santa'].includes(k)&&!data.rudolf)return task('💌',data.letter?'Tia Bela':'Papai Noel',data.letter?1:0,2,data.letter?'hintBela':'hintSanta')
@@ -5599,6 +5644,7 @@ function objective(j){
  }
  if(['broom','10'].includes(k)&&!unlocked('broom'))return task('🦋','Borboletas',data.finds.filter(i=>i>=3).length,3,'hintButterfly')
  if(['6','7','8','keys'].includes(k)&&!data.chest)return task('🔑','Tesouro',data.keysFound.length,3,'hintKeys')
+ if((k==='safari'||k==='12')&&data.safari.length<3)return task('🐾','Savana',data.safari.length,3,guides[j]?'hintRoute':'wildHelp')
  if(k.startsWith('pet')){
   const i=Number(k.slice(3))
   if(!resident(i))return single('🐾',target.name,'hintPet')
@@ -5639,12 +5685,14 @@ function drawMini(canvas,j,yaw){
   const scale=Math.min(4,84/(r||1))
   ctx.fillText(icon,100+(dx*c-dz*s)*scale,100+(dx*s+dz*c)*scale)
  }
+ mark(point(...rinkCenter),'⛸️')
  for(const site of gameSites)mark(site.entry,site.icon)
  for(const station of train.stations)mark(station.root.position,'🚂')
  for(const {root} of staff)mark(root.position,'💬')
  for(const t of questItems)if(t.visible)mark(t.position,'✨')
  for(const t of locks)if(t.visible)mark(t.position,'🔑')
  for(const p of pets)if(p.root.visible)mark(p.root.position,'🐾')
+ for(const a of zoo)mark(a.g.position,'🐾')
  for(const {root,seat} of models)if(root.visible&&seat.visible&&root!==models[party()[j]].root)mark(root.position,'🙂')
  for(const t of treasures)if(t.visible)mark(t.position,'⭐')
  const target=guides[j]?.goal||games.target(j)
@@ -5743,7 +5791,9 @@ renderer.setAnimationLoop(now=>{
  trails.frame(dt,time)
  ice.frame(dt)
  games.frame(dt,time);lagoon.frame(time,dt);carpetFrame();gearFrame(dt);rewardFrame()
+ party().forEach((i,j)=>rink.frame(j,models[i],time,contacts[i].last))
  dashFrame()
  updateGameSites()
+ album.frame(time,area,secondArea())
  showArrivals();playerLabels();updateLocalUI();refreshHud(false);renderRanch()
 })

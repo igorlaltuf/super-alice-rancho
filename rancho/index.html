@@ -587,6 +587,12 @@ body:not(.inside,.playing,.starting, .stacked)>#speech{top:122px}
  body:not(.inside,.playing,.starting,.stacked)>#speech{top:95px}
  body.duo #duoTouch>div:last-child{display:flex;flex-wrap:wrap;justify-content:end;gap:3px}
 }
+#cards:has(.sticker){grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:10px}
+#cards button.sticker{flex-direction:column;text-align:center;justify-content:center;gap:3px;background:#fff8ee;border:2px dashed #c2a58e;padding:9px 4px;font-size:15px}
+#cards button.sticker i{font-size:32px;filter:grayscale(1);opacity:.48}
+#cards button.sticker.collected{background:linear-gradient(145deg,#fff4bd,#fbd7ec);border:3px solid white;box-shadow:0 3px 0 #dbad83}
+#cards button.sticker.collected i{filter:drop-shadow(0 2px 0 white);opacity:1}
+#cards button.sticker.collected small{color:#684567}
 </style>
 <dialog id="dial" aria-labelledby="dialTitle"><div id="dialCore"><b id="dialTitle"></b><span id="dialName"></span><button id="dialClose" autofocus>Voltar</button></div><div id="dialRing"></div></dialog>
 <div id="trainHUD" hidden>
@@ -616,9 +622,9 @@ body:not(.inside,.playing,.starting, .stacked)>#speech{top:122px}
 <div id="tip">Toque em uma criatura para cuidar dela</div>
 
 <div id="care" class="panel" hidden></div>
-<dialog id="journal" class="panel"><h2>Diário do rancho</h2><div id="entries"></div><p id="explain"></p><button id="back">Voltar</button> <button id="next" hidden>Novo dia</button></dialog>
+<dialog id="journal" class="panel"><h2>Diário do rancho</h2><div id="entries"></div><p id="explain"></p><button id="albumTab">📒 Álbum de figurinhas</button> <button id="back">Voltar</button> <button id="next" hidden>Novo dia</button></dialog>
 <div class="panel" id="riding" hidden><button id="fly">Voar</button><button id="off">Desmontar</button></div>
-<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><button id="miniToggle">🧭 Minimapa</button><div id="mapPlayers" hidden><button></button> <button></button></div><div id="atlasTabs"><button id="missionsTab">🏅 Missões</button><button id="santaTab">🎅 Natal</button><button id="pipeTab">🛹 Half-pipe</button><button id="guitarTab">🎸 Guitarra</button> <button id="bikeTab">🚲 Bike</button> <button id="carpetTab">✨ Tapete</button> <button id="juTab">🏄 Tia Ju</button> <button id="funTab">🧜‍♀️ Ayla</button> <button id="trainTab">🚂 Trem</button></div><div id="routes"></div><button id="starAction"></button><div id="atlasStars"></div><p id="mapTask"></p><button id="cancel">Voltar</button></dialog>
+<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><button id="miniToggle">🧭 Minimapa</button><div id="mapPlayers" hidden><button></button> <button></button></div><div id="atlasTabs"><button id="missionsTab">🏅 Missões</button><button id="rinkTab">⛸️ Patinação</button><button id="santaTab">🎅 Natal</button><button id="pipeTab">🛹 Half-pipe</button><button id="guitarTab">🎸 Guitarra</button> <button id="bikeTab">🚲 Bike</button> <button id="carpetTab">✨ Tapete</button> <button id="juTab">🏄 Tia Ju</button> <button id="funTab">🧜‍♀️ Ayla</button> <button id="trainTab">🚂 Trem</button></div><div id="routes"></div><button id="starAction"></button><div id="atlasStars"></div><p id="mapTask"></p><button id="cancel">Voltar</button></dialog>
 <dialog class="panel" id="toyBox"><h2 id="toyTitle">Baú de brinquedos</h2><div id="shelf"></div><button id="storeToy">Guardar brinquedo</button> <button id="putBack">Voltar</button></dialog>
 <div id="transport">
  <div id="wheels">
