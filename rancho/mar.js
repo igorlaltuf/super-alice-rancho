@@ -237,7 +237,7 @@ export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data
  function target(j){
   const i=dolphins.findIndex((_,k)=>!data.pearls.includes(k))
   const p=i<0?marina.position:dolphins[i].pearl.position
-  guide(j,p.x,p.z,i<0?'Marina':'Pérola '+(i+1),'pearl')
+  guide(j,p.x,p.z,i<0?'Ayla':'Pérola '+(i+1),'pearl')
  }
  function talk(j){
   const {id}=players()[j]
@@ -261,7 +261,7 @@ export function ocean({T,world,group,cyl,ball,box,ring,rod,bake,flower,boat,data
    const dx=p.x<0?2.6:-2.6
    p.x=T.MathUtils.clamp(p.x+dx,-86,86)
   }]
-  if(dist(marina.position,p)<3.7)return [data.marinaDone?'🧜‍♀️ Trocar':data.pearls.length===3?'🎁 Receber':'🧜‍♀️ Marina',()=>talk(j)]
+  if(dist(marina.position,p)<3.7)return [data.marinaDone?'🧜‍♀️ Trocar':data.pearls.length===3?'🎁 Receber':'🧜‍♀️ Ayla',()=>talk(j)]
   if(swimming||grounded){
    let craft,distance=4.9
    for(const c of fleet){

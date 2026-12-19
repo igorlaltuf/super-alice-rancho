@@ -47,7 +47,7 @@ Em **Aventuras → Animais e ovos**, escolha um amigo e siga a seta. Convide os 
 
 ## Itens de interação
 
-Toque no baú rosa e verde do rancho ou chegue perto dele e use **E** (J1), **F** (J2) ou **A** no controle. O baú guarda a boneca Larinha, o novo ursinho, o urso de laço, o macaquinho, a espada de balão e o carrinho. Os cinco enfeites ficam na mão esquerda. **Guardar brinquedo** libera essa mão.
+Toque no baú rosa e verde do rancho ou chegue perto dele e use **E** (J1), **F** (J2) ou **A** no controle. O baú guarda a boneca Larinha, o ursinho grande de pelúcia, o urso de laço, o macaquinho, a espada de balão e o carrinho. Os cinco enfeites ficam na mão esquerda. A cabeça e as patinhas do ursinho grande balançam ao andar e se acomodam quando a criança para. **Guardar brinquedo** libera essa mão.
 
 Em **🎒 Itens**, escolha uma ferramenta para a mão direita. Troque com **Q** (J1), **Z** (J2) ou **R3**. Use o botão roxo na tela, **1** (J1), **2** (J2) ou **RT/R2** no controle. Sem ferramenta, o gatilho continua soltando pum.
 
@@ -75,9 +75,11 @@ A descoberta fica salva para a dupla. Cada criança pode voar no seu próprio ta
 
 ## Roupas e mar
 
-Em **Aventuras → Guarda-roupa**, toque em **Roupa** para alternar entre 12 opções. Ao entrar no mar a pé, a criança veste uma roupa de natação azul-marinho. A roupa escolhida volta ao sair.
+Em **Aventuras → Guarda-roupa**, escolha a criança e toque em **Roupa** para mudar o visual. O botão **Abafador** coloca ou tira o abafador de orelhas. Em **Calçados**, experimente o tênis de cachorrinho, a sandália rosa de tucano e a galocha amarela. O mostruário exibe o par ampliado. A escolha fica salva por criança.
 
-Escolha **Marina** no mapa, fale com a sereia e nade até as três pérolas perto dos golfinhos. Volte para receber a cauda de sereia para as meninas ou a prancha para os meninos. A conquista vale para a partida inteira. Cada criança pode alternar entre a recompensa e a natação.
+Ao entrar no mar a pé, a criança veste uma roupa de natação azul-marinho. A roupa escolhida volta ao sair.
+
+Escolha **Ayla** no mapa, fale com a sereia e nade até as três pérolas perto dos golfinhos. Volte para receber a cauda de sereia para as meninas ou a prancha para os meninos. A conquista vale para a partida inteira. Cada criança pode alternar entre a recompensa e a natação.
 
 Escolha **Transportes → Canoa à vela** e siga a seta até a Praia das Conchas. Chegue perto da canoa e toque em **Navegar**. Use os controles de movimento para velejar. Toque em **Descer** para nadar. Em dupla, cada jogador pode pilotar uma embarcação ao mesmo tempo.
 

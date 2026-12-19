@@ -537,6 +537,10 @@ body.starting .areaName,body.inside .areaName{display:none}
  #book[data-page=menu] #cards button i{font-size:24px}
  #book[data-page=menu] #cards button small{display:none}
 }
+#edit button[aria-pressed=true]{background:#237865;color:white}
+#studioTitle{max-width:96vw;white-space:normal;text-align:center}
+#cards .pteroIcon{width:42px;height:38px}
+#notice .pteroIcon{margin-right:5px}
 </style>
 <div id="trainHUD" hidden>
  <div class="panel"><b id="trainName"></b><span id="trainCount"></span></div>
@@ -567,7 +571,7 @@ body.starting .areaName,body.inside .areaName{display:none}
 <div id="care" class="panel" hidden></div>
 <dialog id="journal" class="panel"><h2>Diário do rancho</h2><div id="entries"></div><p id="explain"></p><button id="back">Voltar</button> <button id="next" hidden>Novo dia</button></dialog>
 <div class="panel" id="riding" hidden><button id="fly">Voar</button><button id="off">Desmontar</button></div>
-<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="mapPlayers" hidden><button></button> <button></button></div><div id="atlasTabs"><button id="missionsTab">🏅 Missões</button><button id="santaTab">🎅 Natal</button><button id="pipeTab">🛹 Half-pipe</button><button id="guitarTab">🎸 Guitarra</button> <button id="bikeTab">🚲 Bike</button> <button id="carpetTab">✨ Tapete</button> <button id="juTab">🏄 Tia Ju</button> <button id="funTab">🧜‍♀️ Marina</button> <button id="trainTab">🚂 Trem</button></div><div id="routes"></div><button id="starAction"></button><div id="atlasStars"></div><p id="mapTask"></p><button id="cancel">Voltar</button></dialog>
+<dialog class="panel" id="mapDialog"><h2>Mapa de aventuras</h2><div id="mapPlayers" hidden><button></button> <button></button></div><div id="atlasTabs"><button id="missionsTab">🏅 Missões</button><button id="santaTab">🎅 Natal</button><button id="pipeTab">🛹 Half-pipe</button><button id="guitarTab">🎸 Guitarra</button> <button id="bikeTab">🚲 Bike</button> <button id="carpetTab">✨ Tapete</button> <button id="juTab">🏄 Tia Ju</button> <button id="funTab">🧜‍♀️ Ayla</button> <button id="trainTab">🚂 Trem</button></div><div id="routes"></div><button id="starAction"></button><div id="atlasStars"></div><p id="mapTask"></p><button id="cancel">Voltar</button></dialog>
 <dialog class="panel" id="toyBox"><h2 id="toyTitle">Baú de brinquedos</h2><div id="shelf"></div><button id="storeToy">Guardar brinquedo</button> <button id="putBack">Voltar</button></dialog>
 <div id="transport">
  <div id="wheels">

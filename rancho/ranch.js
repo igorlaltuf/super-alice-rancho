@@ -832,7 +832,7 @@ const cast={
  carol:['Tia Carol','👩🏻‍🏫'],ju:['Tia Ju','🏄🏽‍♀️'],anna:['Miss Anna Clara','👩🏻‍🏫'],maga:['Magá','👵🏼'],
  ...Object.fromEntries(girlVoices.map((voice,i)=>[voice,[girls[i],i]])),
  lion:['Juba','🦁'],giraffe:['Lili','🦒'],elephant:['Tico','🐘'],
- marina:['Marina','🧜‍♀️'],bella:['Tia Bela','👩🏻'],estrela:['Estrela','🦄'],nuvem:['Nuvem','🪽'],pipoca:['Pipoca','🦕'],
+ marina:['Ayla','🧜‍♀️'],bella:['Tia Bela','👩🏻'],estrela:['Estrela','🦄'],nuvem:['Nuvem','🪽'],pipoca:['Pipoca','🦕'],
  faisca:['Faísca','🐲'],lua:['Lua','🦊'],algodao:['Algodão','🐰'],amora:['Amora','🦄'],
  canela:['Canela','🐴'],trovao:['Trovão','🐉'],floco:['Floco','⛄']
 }
@@ -1143,7 +1143,7 @@ function showTeam(){
 
 let model,player,selected=-1,destination=null,action=null,time=0,keys={},closeUp=false
 // The miniature and the toy in the character's hand share the same geometry.
-const itemNames=['Larinha','Urso de laço','Macaquinho','Espada de balão','Carrinho','Vara de pesca','Guitarra','Ursinho','Varinha mágica']
+const itemNames=['Larinha','Urso de laço','Macaquinho','Espada de balão','Carrinho','Vara de pesca','Guitarra','Ursinho grande','Varinha mágica']
 function plush(i){
  const toy=group(world), fur=[0xeac389,0xb87139,0x883e20][i]
  const hair=0x3a1c1b, thread=0x241820, linen=0xffebcb, dress=0xd2ab68
@@ -1261,14 +1261,14 @@ function toyCar(){
 }
 // The sitting bear has a broad rounded head, an embroidered muzzle and cream paws.
 function sittingBear(){
- const toy=group(world),head=group(toy,0,.36,0)
+ const toy=group(world),torso=group(toy),head=group(toy,0,.36,0)
  const fur=0xb85822,cream=0xffdfb8,thread=0x221923
  function seam(parent,coords){
   const line=new T.CatmullRomCurve3(coords.map(p=>new T.Vector3(...p)))
   mesh(parent,new T.TubeGeometry(line,14,.012,5,false),thread,0,0,0)
  }
- ball(toy,fur,0,-.5,0,.419,.532,.367)
- ball(toy,cream,0,-.737,.268,.299,.264,.123)
+ ball(torso,fur,0,-.5,0,.419,.532,.367)
+ ball(torso,cream,0,-.737,.268,.299,.264,.123)
  ball(head,fur,0,0,0,.778,.654,.565)
  for(const s of sides){
   ball(head,fur,s*.58,.474,-.075,.21,.205,.131)
@@ -1297,7 +1297,7 @@ function sittingBear(){
   seam(head,[[0,-.124,.643],[s*.035,-.197,.64],[s*.115,-.212,.635],[s*.158,-.156,.626]])
   for(const [x,y] of [[.062,-.133],[.107,-.146],[.132,-.118]])ball(head,thread,x*s,y,.637-x*.04,.012)
  }
- bake(toy)
+ for(const part of toy.children)bake(part)
  return toy
 }
 // Keep existing toy and equipment IDs stable in saved games.
@@ -1335,7 +1335,10 @@ function attachToy(j){
  const toy=list[data[hand(j)]]
  if(!toy||j&&!duo)return
  const m=j?models[partnerId]:model
- m.body.add(toy);toy.scale.setScalar(.49)
+ m.body.add(toy)
+ const big=data[hand(j)]===newBear
+ toy.scale.setScalar(big?.88:.49)
+ if(big)toy.userData.swing={phase:0,speed:0,bend:0,height:null}
 }
 function equip(j,id,right=tools.includes(id)){
  if(right&&id!==sword)duels.delete(duel(party()[j]))
@@ -1437,6 +1440,32 @@ function guitarPrompt(j){
  }]
 }
 const vertical=new T.Vector3(0,1,0),lineEnd=new T.Vector3()
+// Separate joints let the plush lag behind a step and settle after landing.
+function holdBear(toy,m,j,dt){
+ const state=toy.userData.swing
+ const moved=m.root.position.distanceTo(contacts[party()[j]].last)
+ const stride=Math.min(1,moved/Math.max(.001,dt*4))
+ const height=m.seat.position.y+m.body.position.y
+ const drop=state.height===null?0:T.MathUtils.clamp((state.height-height)/Math.max(.001,dt),-5,5)
+ state.height=height
+ state.phase+=Math.min(.86,moved*2.35)
+ const target=.17*stride*Math.sin(state.phase)+.041*drop
+ // Semi-implicit damped spring with bounded substeps for slow frames.
+ const n=Math.max(1,Math.ceil(dt*90)),h=dt/n
+ for(let k=0;k<n;k++){
+  state.speed+=((target-state.bend)*165-11*state.speed)*h
+  state.bend+=state.speed*h
+ }
+ const b=state.bend
+ const [torso,head,armA,footA,armB,footB]=toy.children
+ toy.position.set(.965,.975+.035*Math.sin(time*2)+.26*b,.37)
+ toy.rotation.set(-.09+.36*b,-.19,-.105+.23*b)
+ head.rotation.set(.62*b,0,-.04+.53*b)
+ torso.scale.y=1+.23*b
+ armA.rotation.x=-.33+.95*b;armB.rotation.x=-.33-.95*b
+ footA.rotation.x=-.12-1.25*b;footB.rotation.x=-.12+1.25*b
+ m.arms[1].rotation.set(-.84+.35*b,0,1.31)
+}
 function gearFrame(dt){
  prizeGuitar.visible=musicStar.visible=!data.guitar
  if(!data.guitar){
@@ -1452,7 +1481,8 @@ function gearFrame(dt){
   const id=held(j),m=j?models[partnerId]:model
   if(!m.seat.visible)return
   const [right,left]=m.arms,toy=(j?buddyToys:toys)[data[hand(j)]]
-  if(toy){
+  if(toy&&data[hand(j)]===newBear)holdBear(toy,m,j,dt)
+  else if(toy){
    left.rotation.set(-1.18,0,.72)
    toy.position.set(.23,-.31,.11).applyQuaternion(left.quaternion).add(left.position)
    toy.rotation.set(-.2,-.08,-.14)
@@ -1702,7 +1732,7 @@ function showMap(j=0){
  $('juTab').onclick=()=>choose(39,27.6,'Tia Ju','ju')
  $('bikeTab').onclick=()=>choose(bikeSpot.x,bikeSpot.z,'Bicicleta • Campinho','bike')
  $('carpetTab').onclick=()=>choose(carpetSpot.x,carpetSpot.z,'Tapete • Vale da Lua','carpet')
- $('funTab').onclick=()=>choose(32,29,'Marina','marina')
+ $('funTab').onclick=()=>choose(32,29,'Ayla','marina')
  draw()
  const stars=$('atlasStars');stars.replaceChildren()
  starSpots.forEach(([x,z],i)=>{
@@ -1733,7 +1763,7 @@ function region(x,z){
 }
 function guideText(){
  const nearPet=(area===1||area===2)&&wild(area+3)
- $('tip').textContent=guided?'Toque no chão para escolher outro caminho':area===9?'Nade até Marina ou embarque na ilha pirata!':area>=6?(data.chest?(area===8?'Toque no baú para trocar de chapéu!':'Tesouro encontrado!'):'Toque no baú para seguir as pistas!'):area===5?(data.shells.length<3?'Toque nas conchas para fazer um castelo!':'Seu castelo de areia está pronto!'):wheels?'Use as setas ou toque no chão para passear':nearPet?'Toque em '+names[area+3]+' para fazer um convite':area===0&&mountId<0?(data.horseReady?'Aventuras → Animais e ovos para explorar':'Cuide de Canela para montar!'):data.stars.length<5?'Procure as estrelas nos caminhos!':'Visite o arco-íris no campo de flores!'
+ $('tip').textContent=guided?'Toque no chão para escolher outro caminho':area===9?'Nade até Ayla ou embarque na ilha pirata!':area>=6?(data.chest?(area===8?'Toque no baú para trocar de chapéu!':'Tesouro encontrado!'):'Toque no baú para seguir as pistas!'):area===5?(data.shells.length<3?'Toque nas conchas para fazer um castelo!':'Seu castelo de areia está pronto!'):wheels?'Use as setas ou toque no chão para passear':nearPet?'Toque em '+names[area+3]+' para fazer um convite':area===0&&mountId<0?(data.horseReady?'Aventuras → Animais e ovos para explorar':'Cuide de Canela para montar!'):data.stars.length<5?'Procure as estrelas nos caminhos!':'Visite o arco-íris no campo de flores!'
  if(area===12)$('tip').textContent=!unlocked('cape')?'🦸 Resgate três bichinhos para ganhar a capa!':data.rings.length===3?'⭐ Toque na estrela para repetir!':'⚡ '+data.rings.length+' / 3 • Toque nos aros para voar!'
  if(area===13)$('tip').textContent='🐾 '+data.safari.length+' / 3 • Toque nos animais!'
  if(area===10||area===11){
@@ -2115,7 +2145,16 @@ const flyingRide=id=>['broom','carpet','cape','rudolf','ptero','unicorn','balloo
 const buddyAltitude=()=>secondVehicle==='carpet'?carpetHeight:secondFlying?2.18:0
 const prizeRides={unicorn:1,cape:2,sled:3,skate:4,springs:6,ptero:7,balloons:9}
 const vehicles=['bike','skate','broom','carpet','cape','sled','springs','ptero','unicorn','balloons','fairy','rudolf']
-const rides={sled:['🛷','Trenó'],springs:['👟','Tênis de molas'],ptero:['🦖','Pterodáctilo'],unicorn:['🦄','Unicórnio dourado'],balloons:['🎈','Balões voadores'],fairy:['🦋','Asas de fada'],rudolf:['🦌','Rudolf'],'':['🚶','A pé'],cape:['🦸','Capa de herói'],bike:['🚲','Bicicleta'],skate:['🛹','Skate'],broom:['🧹','Vassoura'],carpet:['✨','Tapete']}
+const pteroIcon=`<svg class="pteroIcon" role="img" aria-label="Pterodáctilo" viewBox="0 0 64 56">
+ <g stroke="#24475e" stroke-width="2.4" stroke-linejoin="round">
+ <path fill="#20b6b5" d="M31 29Q21 7 2 5Q13 18 13 36L24 32L31 45L41 33Q47 30 54 36Q52 21 62 6Q47 9 34 28Z"/>
+ <path fill="#82ecbe" d="M9 11L24 32L30 36L23 22ZM55 13L41 33L35 37L43 22Z"/>
+ <path fill="#fa8350" d="M35 21L17 4L39 11Z"/>
+ <path fill="#35c8c5" d="M24 51Q29 43 25 35Q22 28 30 23Q27 11 38 10Q48 10 48 22L40 27Q44 40 24 51Z"/>
+ <path fill="#ffd43b" d="M42 18Q54 19 62 28L40 25Z"/>
+ </g><circle fill="white" cx="39" cy="16" r="4"/><circle fill="#233349" cx="40" cy="16" r="2.1"/>
+</svg>`
+const rides={sled:['🛷','Trenó'],springs:['👟','Tênis de molas'],ptero:[pteroIcon,'Pterodáctilo'],unicorn:['🦄','Unicórnio dourado'],balloons:['🎈','Balões voadores'],fairy:['🦋','Asas de fada'],rudolf:['🦌','Rudolf'],'':['🚶','A pé'],cape:['🦸','Capa de herói'],bike:['🚲','Bicicleta'],skate:['🛹','Skate'],broom:['🧹','Vassoura'],carpet:['✨','Tapete']}
 function unlocked(id){
  if(!id)return true
  if(Object.hasOwn(prizeRides,id))return !!data.medals[prizeRides[id]]
@@ -2179,11 +2218,11 @@ function travelMenu(j){
  card('🏴‍☠️','Barco pirata',launch(()=>guide(j,boat.position.x,boat.position.z,'Barco pirata','boat')),'Embarque no píer')
  const child=party()[j],surf=shorts(child)
  card(surf?'🏄':'🧜‍♀️',surf?'Prancha':'Cauda',launch(()=>{
-  if(!data.marinaDone)return guide(j,32,29,'Marina','marina')
+  if(!data.marinaDone)return guide(j,32,29,'Ayla','marina')
   data.plainSwim??={}
   data.plainSwim[child]=!data.plainSwim[child];save()
   say(data.plainSwim[child]?'Natação':'Entre no mar para usar!')
- }),data.marinaDone?(data.plainSwim?.[child]?'Usar no mar':'Trocar por natação'):'🔒 Ajude Marina')
+ }),data.marinaDone?(data.plainSwim?.[child]?'Usar no mar':'Trocar por natação'):'🔒 Ajude Ayla')
  card('🎒','Itens de interação',()=>itemsMenu(j))
  if(duo)card('🎮','Mudar para J'+(2-j),()=>travelMenu(1-j))
 }
@@ -2243,7 +2282,7 @@ function cycleVehicle(j=0){
  }
  const next=nextVehicle(id)
  if(next||id){
-  useVehicle(j,next);return say(rides[next].join(' '))
+  useVehicle(j,next);return say(next==='ptero'?rides[next][1]:rides[next].join(' '))
  }
  travelMenu(j)
 }
@@ -2456,6 +2495,7 @@ function changeHat(i,n){
  if(studio==='hats')stopChat()
  data.looks[i][2]=n
  if(n&&data.looks[i][1]!==3)data.looks[i][1]=0
+ if(n)data.looks[i][4]=false
  wear(models[i],i);save();chime(830)
 }
 function nextClue(){
@@ -2666,7 +2706,9 @@ refresh()
 let noteTimeout
 function say(s){
  cue(s)
- $('notice').textContent=s;$('notice').hidden=false
+ $('notice').textContent=s
+ if(s.includes('Pterodáctilo'))$('notice').insertAdjacentHTML('afterbegin',pteroIcon)
+ $('notice').hidden=false
  clearTimeout(noteTimeout);noteTimeout=setTimeout(()=>$('notice').hidden=true,3400)
 }
 function journal(){
@@ -3954,6 +3996,100 @@ bake(room)
 const outfitNames=['Original','Rosa','Turquesa','Violeta','Laranja','Azul','Jardineira','Marinheiro','Jaqueta','Céu de inverno','Futebol','Jardim','Capa de gelo','Estrela do rock']
 const iceOutfit=outfitNames.indexOf('Capa de gelo'),rockOutfit=outfitNames.indexOf('Estrela do rock')
 const outfitColors=[0,0xd052ab,0x26bead,0x624ccf,0xff8238,0x4689ff,0xffd447,0x17569a,0xea4957,0x9554d4,0x46be8c,0xff9dc4,0x228cee,0x352346]
+// Each shoe replaces the baked lower leg. The same geometry is shared by the
+// wardrobe display and the walking, riding and train models.
+const shoeNames=['Original','Tênis de cachorrinho','Sandália de tucano','Galocha']
+const shoeIcons=['👟','🐶','🩴','🌧️']
+const footwear=new Map()
+function shoe(style,side,tone){
+ const key=[style,side,style===2?tone:0].join('/')
+ if(footwear.has(key))return footwear.get(key)
+ const g=new T.Group(),navy=0x242849,blue=0x4485ec,rose=0xff639b
+ if(style===1){
+  box(g,white,0,-.424,.074,.333,.1,.46,.046)
+  ball(g,0x83cef7,0,-.342,.078,.163,.123,.222)
+  box(g,blue,0,-.27,.105,.288,.064,.163,.03).rotation.x=.27
+  ball(g,cream,0,-.304,.217,.146,.116,.103)
+  for(const s of sides){
+   ball(g,0x985239,s*.125,-.296,.203,.056,.095,.064).rotation.z=s*.37
+   ball(g,navy,s*.058,-.279,.303,.016,.022,.015)
+   ball(g,white,s*.053,-.271,.314,.006)
+   ball(g,white,s*.032,-.337,.305,.041,.031,.026)
+  }
+  ball(g,navy,0,-.321,.336,.028,.018,.017)
+  ball(g,0xf45c85,0,-.365,.307,.016,.026,.015)
+ }else if(style===2){
+  box(g,0xf13e88,0,-.446,.07,.324,.056,.454,.027)
+  box(g,0xffb3c2,0,-.411,.07,.314,.036,.438,.018)
+  ball(g,tone,0,-.352,.055,.128,.07,.196)
+  for(let i=-2;i<=2;i++)ball(g,tone,i*.043,-.364,.232-.012*Math.abs(i),.028,.035,.042)
+  box(g,rose,0,-.324,.147,.315,.085,.125,.04)
+  cyl(g,rose,0,-.251,0,.143,.062)
+  ball(g,gold,side*.133,-.25,.02,.026)
+  // The two birds face each other over the open toes.
+  const bird=group(g,0,-.251,.161)
+  bird.rotation.x=-.43
+  ball(bird,navy,side*.061,-.008,0,.08,.097,.049)
+  ball(bird,white,side*.046,.014,.023,.054,.064,.036)
+  ball(bird,navy,side*.045,.033,.058,.014)
+  ball(bird,0xff9127,-side*.062,.019,.032,.098,.043,.032).rotation.z=side*.16
+  ball(bird,gold,-side*.046,.037,.037,.074,.028,.034)
+  ball(bird,navy,-side*.141,.003,.038,.024,.033,.032)
+  ball(bird,0x23cdc6,side*.092,-.053,.035,.04,.057,.019)
+ }else{
+  box(g,0x187973,0,-.433,.067,.332,.082,.45,.039)
+  ball(g,0xffbc22,0,-.345,.073,.166,.121,.227)
+  cyl(g,0xffbc22,0,-.236,-.015,.14,.264,.162)
+  cyl(g,0xff8838,0,-.123,-.015,.171,.058)
+  box(g,0x187973,0,-.104,-.148,.056,.116,.04,.019)
+  for(const s of sides)ball(g,white,s*.06,-.284,.204,.021)
+  ball(g,0xff813d,0,-.315,.286,.063,.024,.027)
+ }
+ bake(g);footwear.set(key,g)
+ return g
+}
+function dressFeet(m,i,style){
+ if(m.shoeStyle===style)return
+ m.shoeStyle=style
+ m.legs.forEach((leg,k)=>{
+  leg.children[0].visible=!style
+  if(leg.footwear)leg.footwear.removeFromParent()
+  if(!style)return
+  const pair=group(leg)
+  leg.footwear=pair
+  ball(pair,skin[i],0,-.19,0,.122,.212,.122)
+  pair.add(shoe(style,sides[k],skin[i]).clone())
+ })
+}
+const display=group(interior,1,0,1),samples=group(display,0,1.32,0)
+cyl(display,0x8660c6,0,.22,0,.84,.22)
+cyl(display,cream,0,.34,0,.87,.08)
+function displayShoes(){
+ display.visible=studio==='shoes'&&!!data.looks[stylist][3]
+ if(!display.visible)return
+ samples.clear()
+ for(const side of sides){
+  const item=shoe(data.looks[stylist][3],side,skin[stylist]).clone()
+  samples.add(item);item.scale.setScalar(1.96);item.position.x=side*.351
+ }
+}
+function earmuffs(){
+ const g=new T.Group()
+ const arch=new T.CatmullRomCurve3(Array.from({length:21},(_,i)=>{
+  const a=pi*i/20
+  return new T.Vector3(.723*Math.cos(a),.785*Math.sin(a),.054)
+ }))
+ mesh(g,new T.TubeGeometry(arch,24,.063,8,false),0x8452ba,0,0,0)
+ for(const s of sides){
+  ball(g,0xffe7f5,s*.703,-.062,.068,.192,.293,.262)
+  ball(g,0xe85396,s*.806,-.062,.068,.143,.251,.226)
+  ball(g,0xff9ccf,s*.882,-.048,.068,.094,.208,.191)
+  const star=group(g,s*.969,-.04,.07)
+  star.rotation.y=s*pi/2;badge(star,.124)
+ }
+ bake(g);return g
+}
+const earPair=earmuffs()
 const outfitCache=new Map()
 function addOutfits(m){
  m.styles=[m.baseDress]
@@ -4028,6 +4164,7 @@ function addOutfits(m){
   bake(g);m.styles[i]=g;outfitCache.set(key,g)
  }
  m.hat=group(m.head,0,-1.51,0)
+ m.muffs=earPair.clone();m.head.add(m.muffs);m.muffs.visible=false
  m.accessories=[]
  for(let i=m.shorts?2:1;i<=3;i++){
   const g=group(m.head,0,-1.51,0)
@@ -4048,7 +4185,9 @@ function addOutfits(m){
  }
 }
 function wear(m,i,look=data.looks[i]){
- const [color,extra,hat]=look
+ const [color,extra,hat,style=0,muffs=false]=look
+ dressFeet(m,i,style)
+ m.muffs.visible=!!muffs
  m.hat.clear()
  if(hat&&hats[hat])m.hat.add((m.shorts&&hat===1?cap:hats[hat]).clone())
  m.styles.forEach((g,j)=>g.visible=j===color)
@@ -4068,22 +4207,30 @@ function updateStudio(){
  insideGirls.forEach((m,i)=>{
   m.root.visible=studio==='house'?i===data.girl||i===partnerId:i===stylist
   m.root.position.set(studio!=='house'?0:i===partnerId?1.02:duo?-.93:0,data.room[2]===0?.166:.113,.91)
+  if(studio==='shoes'&&data.looks[stylist][3])m.root.position.x=-.71
   m.root.rotation.y=.17
   wear(m,i)
  })
+ displayShoes()
+ if(studio==='shoes'){
+  $('studioTitle').textContent=girls[stylist]+' • '+shoeNames[data.looks[stylist][3]||0]
+  Array.from($('edit').children).slice(1,5).forEach((button,k)=>button.setAttribute('aria-pressed',k===(data.looks[stylist][3]||0)))
+  return
+ }
+ if(studio==='outfit')$('muffs').setAttribute('aria-pressed',!!data.looks[stylist][4])
  if(studio==='hats')$('edit').children[2].textContent=shorts(stylist)?'🧢 Boné':'👒 Flores'
  $('studioTitle').textContent=studio==='house'?'Casa da Alice':(studio==='hats'?'Chapelaria':'Guarda-roupa')+' • '+girls[stylist]+(studio==='outfit'?' • '+outfitNames[data.looks[stylist][0]]:'')
 }
-function enterStudio(mode){
+function enterStudio(mode,child=data.girl){
  if(action)return
- leave();keys={};studio=mode;stylist=data.girl
+ leave();keys={};studio=mode;stylist=child
  document.body.classList.add('inside');$('studio').hidden=false
  $('edit').replaceChildren()
  const edit=(text,fn,done=false)=>{
   const b=document.createElement('button');b.textContent=text
   if(done)b.className='primary7'
   b.onclick=()=>{fn();if(studio){updateStudio();save();chime(760)}}
-  $('edit').append(b)
+  $('edit').append(b);return b
  }
  if(mode==='house'){
   ;['🌷 Parede','🛏 Cama','🌼 Tapete','🧸 Enfeite'].forEach((s,j)=>edit(s,()=>{
@@ -4092,20 +4239,32 @@ function enterStudio(mode){
   edit('👗 Roupas',()=>enterStudio('outfit'))
  }else{
   edit('🙂 Criança',()=>{stylist=(stylist+1)%girls.length})
-  if(mode==='hats'){
+  if(mode==='shoes'){
+   shoeNames.forEach((name,k)=>edit(shoeIcons[k]+' '+name,()=>data.looks[stylist][3]=k))
+   edit('👗 Roupas',()=>enterStudio('outfit',stylist))
+  }else if(mode==='hats'){
    ;['🚫 Tirar','👒 Flores','🪄 Magia','❄️ Gorro',data.chest?'🏴‍☠️ Pirata':'🔒 Pirata'].forEach((name,i)=>edit(name,()=>changeHat(stylist,i)))
   }else{
   edit('👕 Roupa',()=>{const look=data.looks[stylist]
    do{look[0]=(look[0]+1)%outfitColors.length}
    while(look[0]===iceOutfit&&!data.icePower||look[0]===rockOutfit&&!data.rock)})
-  edit('👑 Acessório',()=>{const look=data.looks[stylist];look[1]=(look[1]+1)%4;if(shorts(stylist)&&look[1]===1)look[1]=2;if(look[1]!==3)look[2]=0})
+  edit('👟 Calçados',()=>enterStudio('shoes',stylist))
+  edit('🎧 Abafador',()=>{
+   const look=data.looks[stylist]
+   look[3]??=0
+   look[4]=!look[4]
+   if(look[4]){look[2]=0;if(look[1]!==3)look[1]=0}
+  }).id='muffs'
+  edit('👑 Acessório',()=>{const look=data.looks[stylist];look[1]=(look[1]+1)%4;if(shorts(stylist)&&look[1]===1)look[1]=2;if(look[1]!==3)look[2]=0;if(look[1]===1||look[1]===2)look[4]=false})
   edit('↺ Original',()=>data.looks[stylist]=[0,0,0])
   edit('🏠 Casa',()=>enterStudio('house'))
-  edit('👒 Chapéus',()=>{const i=stylist;enterStudio('hats');stylist=i})
+  edit('👒 Chapéus',()=>enterStudio('hats',stylist))
   }
  }
  edit('Sair',exitStudio,true)
- updateStudio();speak(mode==='house'?'house':mode==='hats'?'hats':'closet')
+ updateStudio()
+ if(mode==='shoes')stopChat()
+ else speak(mode==='house'?'house':mode==='hats'?'hats':'closet')
 }
 function exitStudio(){
  stopChat();studio='';keys={};document.body.classList.remove('inside');$('studio').hidden=true
@@ -4114,12 +4273,13 @@ function exitStudio(){
 function insideFrame(now){
  park.aquarium(now*.001,studio==='house')
  const wide=innerWidth/innerHeight,closet=studio!=='house'
- const w=closet?Math.max(3.66,wide*4.86):Math.max(11.6,wide*10.1),h=w/wide
+ const w=closet?Math.max(studio==='shoes'?4.25:3.66,wide*4.86):Math.max(11.6,wide*10.1),h=w/wide
  Object.assign(roomCam,{left:-w/2,right:w/2,top:h/2,bottom:-h/2})
  roomCam.updateProjectionMatrix()
  roomCam.position.set(closet?0:3.3,closet?3.4:9,15)
  roomCam.lookAt(0,closet?1.34:1.03,closet?.95:0)
  insideGirls.forEach((m,i)=>{if(m.root.visible)m.root.rotation.y=.16+.31*Math.sin(now*.0018+i)})
+ if(display.visible)samples.rotation.y=.56*Math.sin(now*.0018)
  renderer.render(interior,roomCam)
 }
 
@@ -4148,7 +4308,7 @@ function setBuddyVehicle(id){
  buddyVehicleControls()
 }
 function buddyVehicleControls(){
- $('j2ride').textContent='J2 ↻ '+(secondVehicle?rides[secondVehicle][0]:'🚲')
+ $('j2ride').innerHTML='J2 ↻ '+(secondVehicle?rides[secondVehicle][0]:'🚲')
  $('j2ride').ariaLabel='J2 Transportes'
 }
 
@@ -4942,7 +5102,7 @@ function missionBook(j=0){
   if(unlocked('skate')&&(j?secondVehicle:wheels)!=='skate')useVehicle(j,'skate')
   questPath(j,unlocked('skate')?point(...pipe):gameSites[4].entry,unlocked('skate')?'Half-pipe':'Parque','pipe')
  })
- games.list.forEach(([icon,title],k)=>entry(icon,title,prizes[k],data.medals[k],()=>questPath(j,gameSites[medalSites[k]].entry,title,'medal'+k)))
+ games.list.forEach(([icon,title],k)=>entry(k===7?pteroIcon:icon,title,prizes[k],data.medals[k],()=>questPath(j,gameSites[medalSites[k]].entry,title,'medal'+k)))
 }
 function guideStone(j){
  const p=trails.stones.find((_,k)=>!data.blooms?.includes(k))

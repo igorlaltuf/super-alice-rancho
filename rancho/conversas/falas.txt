@@ -457,7 +457,7 @@ valleyTrain|alice|Piuí! Vamos dar uma volta no trenzinho do vale?
 trainTrip|clara|O trem dá a volta no mapa todo! Se quiser descer na próxima estação, toque no botão amarelo.
 superRun|estrela|Cinco estrelinhas! Você ganhou a supercorrida! Corra para fazer um arco-íris!
 starGuide|alice|Vamos atrás da estrela! Toque de novo na estrelinha para buscar a próxima.
-seaHello|marina|Eu sou a sereia Marina! Pode buscar três pérolas? Siga os golfinhos e nade até as conchinhas brilhantes.
+seaHello|marina|Eu sou a sereia Ayla! Pode buscar três pérolas? Siga os golfinhos e nade até as conchinhas brilhantes.
 seaBack|marina|Você achou todas as pérolas! Volte até mim para ganhar seu presente!
 seaTail|marina|Obrigada! Você ganhou uma cauda de sereia. Experimente nadar com ela!
 seaBoard|marina|Obrigada! Aqui está sua prancha de surfe. Vamos pegar uma onda?
