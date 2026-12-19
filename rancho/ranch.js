@@ -1108,7 +1108,7 @@ function showTeam(){
 
 let model,player,selected=-1,destination=null,action=null,time=0,keys={},closeUp=false
 // The miniature and the toy in the character's hand share the same geometry.
-const itemNames=['Larinha','Urso de laço','Macaquinho','Espada de balão','Carrinho','Vara de pesca','Guitarra','Ursinho grande','Varinha mágica']
+const itemNames=['Larinha','Urso de laço','Macaquinho','Espada de balão','Carrinho','Vara de pesca','Guitarra','João Macedo','Varinha mágica']
 function plush(i){
  const toy=group(world), fur=[0xeac389,0xb87139,0x883e20][i]
  const hair=0x3a1c1b, thread=0x241820, linen=0xffebcb, dress=0xd2ab68

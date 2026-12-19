@@ -47,7 +47,7 @@ Em **Aventuras → Animais e ovos**, escolha um amigo e siga a seta. Convide os 
 
 ## Itens de interação
 
-Toque no baú rosa e verde do rancho ou chegue perto dele e use **E** (J1), **F** (J2) ou **A** no controle. O baú guarda a boneca Larinha, o ursinho grande de pelúcia, o urso de laço, o macaquinho, a espada de balão e o carrinho. Os cinco enfeites ficam na mão esquerda. A cabeça e as patinhas do ursinho grande balançam ao andar e se acomodam quando a criança para. **Guardar brinquedo** libera essa mão.
+Toque no baú rosa e verde do rancho ou chegue perto dele e use **E** (J1), **F** (J2) ou **A** no controle. O baú guarda a boneca Larinha, o ursinho grande de pelúcia João Macedo, o urso de laço, o macaquinho, a espada de balão e o carrinho. Os cinco enfeites ficam na mão esquerda. A cabeça e as patinhas de João Macedo balançam ao andar e se acomodam quando a criança para. **Guardar brinquedo** libera essa mão.
 
 Em **🎒 Itens**, escolha uma ferramenta para a mão direita. Troque com **Q** (J1), **Z** (J2) ou **R3**. Use o botão roxo na tela, **1** (J1), **2** (J2) ou **RT/R2** no controle. Sem ferramenta, o gatilho continua soltando pum.
 
