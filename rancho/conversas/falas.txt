@@ -652,3 +652,99 @@ hintBoat|theo|Chegue perto do barco e toque no botão para embarcar. Use os cont
 hintPet|bella|Aproxime-se do animal ou do ovo. Use o botão de ação para cuidar dele!
 hintAyla|maju|Nade até a sereia Ayla, perto da praia. Ela tem uma missão para você!
 hintHug|alice|Chegue perto de uma criança e use o botão de ação para dar um abraço!
+joke2alice|alice|Misericórdia!
+joke3alice|alice|Corre, que a nuvem tá vindo!
+joke4alice|alice|Foi um pum ou uma trombeta?
+joke2clara|clara|Misericórdia!
+joke3clara|clara|Corre, que a nuvem tá vindo!
+joke4clara|clara|Foi um pum ou uma trombeta?
+joke2liz|liz|Misericórdia!
+joke3liz|liz|Corre, que a nuvem tá vindo!
+joke4liz|liz|Foi um pum ou uma trombeta?
+joke2helo|helo|Misericórdia!
+joke3helo|helo|Corre, que a nuvem tá vindo!
+joke4helo|helo|Foi um pum ou uma trombeta?
+joke2maju|maju|Misericórdia!
+joke3maju|maju|Corre, que a nuvem tá vindo!
+joke4maju|maju|Foi um pum ou uma trombeta?
+joke2carmen|carmen|Misericórdia!
+joke3carmen|carmen|Corre, que a nuvem tá vindo!
+joke4carmen|carmen|Foi um pum ou uma trombeta?
+joke2theo|theo|Misericórdia!
+joke3theo|theo|Corre, que a nuvem tá vindo!
+joke4theo|theo|Foi um pum ou uma trombeta?
+joke2lukas|lukas|Misericórdia!
+joke3lukas|lukas|Corre, que a nuvem tá vindo!
+joke4lukas|lukas|Foi um pum ou uma trombeta?
+joke2davi|davi|Misericórdia!
+joke3davi|davi|Corre, que a nuvem tá vindo!
+joke4davi|davi|Foi um pum ou uma trombeta?
+joke2rafa|rafa|Misericórdia!
+joke3rafa|rafa|Corre, que a nuvem tá vindo!
+joke4rafa|rafa|Foi um pum ou uma trombeta?
+joke2leo|leo|Misericórdia!
+joke3leo|leo|Corre, que a nuvem tá vindo!
+joke4leo|leo|Foi um pum ou uma trombeta?
+joke2henri|henri|Misericórdia!
+joke3henri|henri|Corre, que a nuvem tá vindo!
+joke4henri|henri|Foi um pum ou uma trombeta?
+joke2dudu|dudu|Misericórdia!
+joke3dudu|dudu|Corre, que a nuvem tá vindo!
+joke4dudu|dudu|Foi um pum ou uma trombeta?
+joke2mel|mel|Misericórdia!
+joke3mel|mel|Corre, que a nuvem tá vindo!
+joke4mel|mel|Foi um pum ou uma trombeta?
+joke2vicente|vicente|Misericórdia!
+joke3vicente|vicente|Corre, que a nuvem tá vindo!
+joke4vicente|vicente|Foi um pum ou uma trombeta?
+joke2bella|bella|Misericórdia!
+joke3bella|bella|Corre, que a nuvem tá vindo!
+joke4bella|bella|Foi um pum ou uma trombeta?
+joke2estrela|estrela|Misericórdia!
+joke3estrela|estrela|Corre, que a nuvem tá vindo!
+joke4estrela|estrela|Foi um pum ou uma trombeta?
+joke2nuvem|nuvem|Misericórdia!
+joke3nuvem|nuvem|Corre, que a nuvem tá vindo!
+joke4nuvem|nuvem|Foi um pum ou uma trombeta?
+joke2pipoca|pipoca|Misericórdia!
+joke3pipoca|pipoca|Corre, que a nuvem tá vindo!
+joke4pipoca|pipoca|Foi um pum ou uma trombeta?
+joke2faisca|faisca|Misericórdia!
+joke3faisca|faisca|Corre, que a nuvem tá vindo!
+joke4faisca|faisca|Foi um pum ou uma trombeta?
+joke2lua|lua|Misericórdia!
+joke3lua|lua|Corre, que a nuvem tá vindo!
+joke4lua|lua|Foi um pum ou uma trombeta?
+joke2algodao|algodao|Misericórdia!
+joke3algodao|algodao|Corre, que a nuvem tá vindo!
+joke4algodao|algodao|Foi um pum ou uma trombeta?
+joke2amora|amora|Misericórdia!
+joke3amora|amora|Corre, que a nuvem tá vindo!
+joke4amora|amora|Foi um pum ou uma trombeta?
+joke2trovao|trovao|Misericórdia!
+joke3trovao|trovao|Corre, que a nuvem tá vindo!
+joke4trovao|trovao|Foi um pum ou uma trombeta?
+joke2floco|floco|Misericórdia!
+joke3floco|floco|Corre, que a nuvem tá vindo!
+joke4floco|floco|Foi um pum ou uma trombeta?
+joke2lion|lion|Misericórdia!
+joke3lion|lion|Corre, que a nuvem tá vindo!
+joke4lion|lion|Foi um pum ou uma trombeta?
+joke2giraffe|giraffe|Misericórdia!
+joke3giraffe|giraffe|Corre, que a nuvem tá vindo!
+joke4giraffe|giraffe|Foi um pum ou uma trombeta?
+joke2elephant|elephant|Misericórdia!
+joke3elephant|elephant|Corre, que a nuvem tá vindo!
+joke4elephant|elephant|Foi um pum ou uma trombeta?
+joke2carol|carol|Misericórdia!
+joke3carol|carol|Corre, que a nuvem tá vindo!
+joke4carol|carol|Foi um pum ou uma trombeta?
+joke2ju|ju|Misericórdia!
+joke3ju|ju|Corre, que a nuvem tá vindo!
+joke4ju|ju|Foi um pum ou uma trombeta?
+joke2anna|anna|Goodness gracious!
+joke3anna|anna|Quick, open the windows!
+joke4anna|anna|Was that a trumpet?
+joke2maga|maga|Misericórdia!
+joke3maga|maga|Corre, que a nuvem tá vindo!
+joke4maga|maga|Foi um pum ou uma trombeta?
